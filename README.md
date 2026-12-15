@@ -1,44 +1,30 @@
-# hackathon13
+# hackathon13 — 2.11 Single-Bond Kinetics from Particle Diffusion
 
-# Problem 
-2.11. Single-bond kinetics from particle diffusion
-Horacio Andrés Vargas Guzman, ICMAB
+Single-particle tracking analysis pipeline for inferring simultaneous phage–LPS bond counts $k(t) \in \{1, \dots, N\}$ and per-movie binding/cleavage kinetics ($k_{\text{on}}, k_{\text{off}}, k_{\text{dig}}, D_{\text{anchor}}$) from trajectories of bacteriophages **P22** and **9NA** diffusing on LPS-containing supported lipid bilayers.
 
-Challenge
-Bacteriophages such as P22 and 9NA infect bacteria by delivering their DNA across the cell outer membranes into the cytoplasm. Before genome delivery, they must traverse the glycan-rich layer formed by the O-antigen chains of lipopolysaccharide (LPS). These phages carry six trimeric tailspikes that bind and cleave O-antigen chains, helping position the particle near the outer membrane. Attachment need not involve all six tailspikes simultaneously.
+- **Challenge author:** Horacio Andrés Vargas Guzman (ICMAB), `hguzman@icmab.es`
+- **Data:** [zenodo.org/records/24957323](https://zenodo.org/records/24957323) (unpacked locally under `Phage_tracking_kinetics_hackaton/`, gitignored)
 
-This process can be characterised by incorporating LPS into a supported lipid bilayer and tracking phage attachment, motion and detachment. While attached, phage particles diffuse laterally with the LPS molecules to which they are bound. Their mobility is expected to depend on the number of LPS molecules engaged by each particle. Experimentally, particles exhibit relatively high mobility immediately after attachment, slow down considerably, and then become more mobile again before detaching.
+## Repository Map
 
-Input
-Trajectories of P22 and 9NA bacteriophages tracked during attachment, motion and detachment on a supported lipid bilayer containing LPS.
+| File / Folder | Role |
+|---|---|
+| [PROJECT_PLAN.md](PROJECT_PLAN.md) | **Start here.** Authoritative execution plan, 9 ground-truth verification findings (A–I), cross-field tactical transplants, wave/gate schedule, compute setup, and agent brief template. |
+| [HANDOVER.md](HANDOVER.md) | Current repo state, verified local/Hub environment setup, golden sanity numbers, and immediate next experiment. |
+| [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) | Consolidated review & physical analysis covering supported-membrane/near-wall hydrodynamics, multivalent binding kinetics, statistical & cross-field SPT inference, and ML/SBI methods (2019–2026). |
+| [TASK_2.11.md](TASK_2.11.md) | Original verbatim challenge specification. |
+| `scratch/` | 13 ground-truth verification & diagnostic scripts producing the golden numbers for Wave 0 (`tests/test_golden.py`). |
 
-Expected output
-An analysis pipeline that can reliably infer the number of simultaneous phage–LPS bonds from viral trajectories and resolve individual binding and bond-loss events at each tail fibre, including bond loss through dissociation or enzymatic cleavage. The goal is to enable the estimation of single-molecule binding kinetics from particle motion alone.
+## Verified Headline Findings (Summary)
 
-Data and references
-https://zenodo.org/records/24957323
+1. **Exact mobility law:** $D(k) = (D_{\text{body}}^{-1} + k D_{\text{anchor}}^{-1})^{-1}$ to 0.34%–1.29% RMS, with $D_{\text{body}} \approx 2.13\ \mu\text{m}^2/\text{s}$ (9NA) and $3.09\ \mu\text{m}^2/\text{s}$ (P22). Correcting for $D_{\text{body}}$ halves `D_anchor` $\log_{10}$ error (`0.134 → 0.065`).
+2. **Information-limited bond ceiling:** Median constant-$k$ runs are 7–27 frames; an oracle-parameter HMM reaches `share_exact` **0.468 / 0.500 / 0.544**, and the exact Fourier/Feynman–Kac sub-frame emission kernel adds only `+0.001`. Marginal-MAP decoding (not Viterbi), exact boundaries, and kinetic priors carry the score.
+3. **`kdig` identifiability:** Landing-rate decay is confounded by surface accumulation (refuted on ground truth). The working depletion observable is the **posterior-expected per-site bond-gain rate** $k_{\text{on}} c(t)$ (~10σ signal with flat $k_{\text{loss}}$ control), paired with a high-priority `kdig = 0` vs. `> 0` classifier (`share_cens` cleanly separates `C04` / `C09` / `C12`).
+4. **Per-movie parameters:** `D_anchor` varies 1.6–2.1× *within* conditions and must be estimated per movie; condition-level shrinkage applies to rates (`kdig`) only.
 
-Contact
-Horacio Andrés Vargas Guzman (ICMAB), hguzman@icmab.es
+## Quick Start (Diagnostics)
 
-## Project Documents & Modeling Strategy
-
-**Start here:** [PROJECT_PLAN.md](PROJECT_PLAN.md) — the current plan. It keeps the physics from
-the documents below but reorders the work after nine verification experiments against the
-ground-truth splits, three of which contradict assumptions made in the earlier documents
-(notably: the bond-accuracy ceiling is ~0.5, and the `kdig` identifiability route must be moved
-from the landing rate to the bond-gain rate). Includes a cross-field literature survey
-(ion-channel missed-events theory, intermittently observed CTMCs, fisheries depletion
-estimators, jump-Markov-linear-system filtering).
-
-- [TASK_2.11.md](TASK_2.11.md) — Original challenge specification.
-- [hydrodynamics_literature_review_and_analysis.md](hydrodynamics_literature_review_and_analysis.md) — Deep literature review of supported-membrane & near-wall hydrodynamics plus empirical forensic analysis of the `hackathon13` dataset (`examples_bonds/`, `examples_kinetics/`, and all 15 conditions `C01`–`C15`).
-- [spt_kinetics_and_ml_literature_analysis.md](spt_kinetics_and_ml_literature_analysis.md) — Broad literature review of multivalent binding kinetics, statistical SPT inference (vbSPT, Berglund, SLDS, BNP), and modern ML/SBI approaches (AnDi 2, DeepSPT, Neural-CRFs, Set Transformers, BayesFlow) with a prioritization matrix for `hackathon13`.
-- [2.11 Single-bond kinetics hackathon plan.md](2.11%20Single-bond%20kinetics%20hackathon%20plan.md) — Updated 2-day execution plan (having dropped the 2D Brinkman FEM route after empirical verification showed the dataset follows additive 3D near-wall body + free-draining 2D anchor drag $D(k) = (D_{\text{body}}^{-1} + k D_{\text{anchor}}^{-1})^{-1}$).
-
-**Core pipeline pillars** (as stated in the earlier plan; see `PROJECT_PLAN.md` §3 for which of
-these survive verification and in what order to build them):
-1. **Random-Effect Continuous-Time HMM (RE-CTHMM):** Exact additive body + anchor drag, per-track latent mobility heterogeneity $s_i$ ($\sigma_{\ln D} \approx 0.13\text{–}0.14$), Berglund lag-1 noise/wobble covariance, matrix-exponential transitions $\exp(\mathbf{Q}(c(t))\Delta t)$, and exact landing/absorbing-exit boundaries.
-2. **Coupled Global Mass-Balance ODE:** Separates enzymatic cleavage (`kdig`) from reversible dissociation (`koff`) using global LPS depletion $c(t)$ scaled by `label_fraction`.
-3. **Unsupervised Regime & Model Selection (`test/`):** Infers hidden multivalency ($N \in \{6, 18\}$), phage morphology (`9NA` vs. `P22`), and noise level without `condition_id`.
-4. **Physics-Guided Neural Segmenter (1D Dilated ResNet / BiGRU):** Trained on an exact calibrated Gillespie forward simulator and ensembled with RE-CTHMM on `examples_bonds/`.
+```bash
+cd scratch
+py -3.13 -E ceiling_hmm.py ../Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public
+```
