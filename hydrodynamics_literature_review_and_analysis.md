@@ -142,7 +142,7 @@ $$\operatorname{Tr}\mathbf{G}_{\text{Brinkman}}(\mathbf{r}) = \frac{2A(z) + B(z)
 For any rotationally symmetric ring (or orientationally averaged multivalent configuration), the positive longitudinal backflow and negative transverse backflow cancel identically at $O(1/r^2)$! Only exponentially screened $K_0(r/\ell_B)$ interactions survive at first reflection (with higher-order reflections decaying as $O((\ell_B/r)^4)$). This rigorously explains why SLB experiments (Knight et al., 2010; Ziemba & Falke, 2013; Block et al., 2016) observe crisp free-draining $D(k) \propto 1/k$ scaling as soon as $d \gtrsim 2\ell_B$.
 
 #### Quantitative Ring-Mobility Table: Analytical Brinkman–Oseen vs. NGSolve Taylor–Hood FEM
-Using the grand mobility matrix $\mathbf{M}_{ij} = \delta_{ij}\,\zeta_{\text{ES}}^{-1}\mathbf{I} + (1-\delta_{ij})\mathbf{G}_{\text{Brinkman}}(\mathbf{r}_i - \mathbf{r}_j)$ projected onto torque-free rigid-body translation (Sokolov & Diamant, 2018, *J. Chem. Phys.* 149, 034901; averaged over all $\binom{6}{k}$ occupied subsets of a 6-site hexagonal ring, $R_{\text{ring}} = 12\text{ nm}$, $a = 0.8\text{ nm}$), and cross-checking against a direct **NGSolve 2D Brinkman Taylor–Hood ($\mathbb{P}_2\text{–}\mathbb{P}_1$) FEM** simulation (`scratch/ngsolve_brinkman_verify.py`, ~2,500 curved elements, including the solid-disk underside friction $k\pi a^2 b_s$):
+Using the grand mobility matrix $\mathbf{M}_{ij} = \delta_{ij}\,\zeta_{\text{ES}}^{-1}\mathbf{I} + (1-\delta_{ij})\mathbf{G}_{\text{Brinkman}}(\mathbf{r}_i - \mathbf{r}_j)$ projected onto torque-free rigid-body translation (Sokolov & Diamant, 2018, *J. Chem. Phys.* 149, 034901; averaged over all $\binom{6}{k}$ occupied subsets of a 6-site hexagonal ring, $R_{\text{ring}} = 12\text{ nm}$, $a = 0.8\text{ nm}$), and cross-checking against a direct **NGSolve 2D Brinkman Taylor–Hood ($\mathbb{P}_2\text{–}\mathbb{P}_1$) FEM** simulation (~2,500 curved elements, including the solid-disk underside friction $k\pi a^2 b_s$):
 
 | $\ell_B$ (nm) | $\epsilon = a/\ell_B$ | $d/\ell_B$ | $1\cdot\frac{D(1)}{D(1)}$ | $2\cdot\frac{D(2)}{D(1)}$ | $3\cdot\frac{D(3)}{D(1)}$ | $4\cdot\frac{D(4)}{D(1)}$ | $5\cdot\frac{D(5)}{D(1)}$ | $6\cdot\frac{D(6)}{D(1)}$ (Analytical) | $6\cdot\frac{D(6)}{D(1)}$ (**NGSolve FEM**) | Physical Regime |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -231,13 +231,13 @@ $$\mathrm{Da}_{\text{wake}} = \frac{\tau_{\text{heal}}}{\tau_{\text{dig}}} = \fr
 ### 4.1 Dataset Architecture & Scoring Structure
 
 Inspecting `Phage_tracking_kinetics_hackaton/public/` reveals:
-- **15 experimental conditions (`C01`–`C15`)** defined in [conditions.csv](file:///C:/Users/timur/Desktop/TU%20Wien/26WS/hackathon13/Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public/conditions.csv): varying particle (`9NA` vs. `P22`), `max_multivalency` ($N \in \{6, 18\}$), `rel_particle_conc` ($0.167, 1.0, 6.0$), `rel_lps_conc` ($0.167, 1.0, 6.0$), frame interval `dt_s` ($0.2, 1.0, 5.0\text{ s}$), and `noise` (`standard` vs. `high`), all over a $3600\text{ s}$ movie on a $100 \times 100\ \mu\text{m}^2$ field of view (tracks wander beyond $[0, 100]\ \mu\text{m}$ without reflecting walls, e.g. $[-52, 138]\ \mu\text{m}$).
+- **15 experimental conditions (`C01`–`C15`)** defined in [conditions.csv](Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public/conditions.csv): varying particle (`9NA` vs. `P22`), `max_multivalency` ($N \in \{6, 18\}$), `rel_particle_conc` ($0.167, 1.0, 6.0$), `rel_lps_conc` ($0.167, 1.0, 6.0$), frame interval `dt_s` ($0.2, 1.0, 5.0\text{ s}$), and `noise` (`standard` vs. `high`), all over a $3600\text{ s}$ movie on a $100 \times 100\ \mu\text{m}^2$ field of view (tracks wander beyond $[0, 100]\ \mu\text{m}$ without reflecting walls, e.g. $[-52, 138]\ \mu\text{m}$).
 - **Splits:**
   - `examples_bonds/`: 3 labeled movies (`8PXAOX` [C09, 9NA], `BWPU3Z` [C12, 9NA], `9HV39E` [C06, P22]) containing ground-truth frame-by-frame `bonds` ($\sim 3.5\text{–}4.0 \times 10^5$ rows each).
-  - `examples_kinetics/`: 3 movies (`SAUJ7P` [C09], `FZKVZK` [C12], `X6BIQ3` [C06]) with ground-truth [kinetics.csv](file:///C:/Users/timur/Desktop/TU%20Wien/26WS/hackathon13/Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public/examples_kinetics/kinetics.csv).
+  - `examples_kinetics/`: 3 movies (`SAUJ7P` [C09], `FZKVZK` [C12], `X6BIQ3` [C06]) with ground-truth [kinetics.csv](Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public/examples_kinetics/kinetics.csv).
   - `data/`: 75 movies (5 replicates per condition, `condition_id` given).
   - `test/`: 75 shuffled movies (`condition_id` hidden; `dt_s`, `n_frames`, `label_fraction`, `n_tracks` given).
-- **Scoring ([score.py](file:///C:/Users/timur/Desktop/TU%20Wien/26WS/hackathon13/Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public/score.py)):**
+- **Scoring ([score.py](Phage_tracking_kinetics_hackaton/Phage_tracking_kinetics_hackaton/public/score.py)):**
   - *Params:* Mean absolute $\log_{10}$ error with floor $\epsilon$ (`kon, koff, kdig`: $\epsilon = 10^{-4}\text{ s}^{-1}$; `D_anchor`: $\epsilon = 10^{-3}\ \mu\text{m}^2/\text{s}$).
   - *Bonds:* Exact-match accuracy and mean absolute error across all track positions.
   - Note: Only a fraction `label_fraction` $\in [0.023, 1.0]$ of surface-bound particles is fluorescently labeled and tracked—crucial for estimating total surface LPS consumption rate!
@@ -336,7 +336,7 @@ Every single condition cleanly exhibits the hallmark **fast–slow–fast** mobi
 
 ## 5. Modeling Roadmap: Dropping 2D FEM to Target the Four Core Research Gaps
 
-Evaluating the initial plan against both the hydrodynamics literature and our empirical findings led to a decisive pivot in [2.11 Single-bond kinetics hackathon plan.md](file:///C:/Users/timur/Desktop/TU%20Wien/26WS/hackathon13/2.11%20Single-bond%20kinetics%20hackathon%20plan.md): **dropping the NGSolve 2D Brinkman FEM pipeline** and concentrating the entire 2-day effort on four concrete statistical, kinetic-identifiability, and hybrid-ML research gaps.
+Evaluating the initial plan against both the hydrodynamics literature and our empirical findings led to a decisive pivot in [2.11 Single-bond kinetics hackathon plan.md](2.11%20Single-bond%20kinetics%20hackathon%20plan.md): **dropping the NGSolve 2D Brinkman FEM pipeline** and concentrating the entire 2-day effort on four concrete statistical, kinetic-identifiability, and hybrid-ML research gaps.
 
 ### 5.1 Why the NGSolve 2D Brinkman FEM Route Was Dropped
 - **Initial hypothesis:** Use NGSolve to solve the 2D Brinkman equation on a 6-anchor ring to produce a physics-based $D(k)$ table for the HMM.
