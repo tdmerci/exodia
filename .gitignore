@@ -5,4 +5,5 @@ Phage_tracking_kinetics_hackaton.zip.download/
 __pycache__/
 *.pyc
 scratch/__pycache__/
+.pytest_cache/
 Screenshot*.png
