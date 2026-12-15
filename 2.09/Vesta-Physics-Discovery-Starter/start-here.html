@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How does pulse width change laser heating in a TEM?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192a32;
+      --muted: #415865;
+      --line: #cad6dc;
+      --accent: #075c57;
+      --tint: #edf6f4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    main { width: min(49rem, 100%); margin-inline: auto; padding: 2.25rem 1.25rem; }
+    header, section, footer { margin-block-end: 1.5rem; }
+    section, footer { border-top: 1px solid var(--line); padding-top: 1rem; }
+    h1, h2 { line-height: 1.17; }
+    h1 { font-size: clamp(1.85rem, 5vw, 2.7rem); margin: .35rem 0 .75rem; }
+    h2 { font-size: 1.4rem; margin: 0 0 .65rem; }
+    p, ul, ol { margin: .5rem 0 .8rem; }
+    li + li { margin-top: .45rem; }
+    a { color: var(--accent); text-underline-offset: .15em; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: .2em; }
+    .eyebrow, summary { color: var(--accent); font-weight: 650; }
+    .table-wrap { overflow-x: auto; margin: .8rem 0; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .5rem .55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead { background: var(--tint); }
+    .setting { white-space: nowrap; }
+    code { overflow-wrap: anywhere; }
+    details { margin-top: .85rem; }
+    summary { cursor: pointer; }
+    figure { margin: .85rem 0; }
+    svg { display: block; width: 100%; height: auto; }
+    figcaption, footer { color: var(--muted); font-size: .92rem; }
+    @media print {
+      main { padding: 0; }
+      figure, .table-wrap { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Category 2 · Physics Discovery · Waviks Vesta</p>
+    <h1>How does pulse width change laser heating in a TEM?</h1>
+    <p>Model how tungsten selenide heats and cools on two substrates. Use the results and the TEM movies to decide whether a shorter pulse is worth testing on MoSe<sub>2</sub>.</p>
+  </header>
+
+  <section aria-labelledby="runs">
+    <h2 id="runs">What to run</h2>
+    <p>Model one pulse near the imaged area, starting at 298 K. Use the reported power as nominal pulse-on power and show heating and cooling on an elapsed time axis starting at laser turn-on.</p>
+    <div class="table-wrap">
+      <table aria-label="Required pulsed model runs">
+        <thead>
+          <tr><th scope="col">Case</th><th scope="col">Substrate</th><th scope="col">Power</th><th scope="col">Pulse width</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">S1 published setting</th><td>Graphene</td><td class="setting">9.2 mW</td><td class="setting">10 ms</td></tr>
+          <tr><th scope="row">S2 published setting</th><td>MoSe<sub>2</sub></td><td class="setting">9.2 mW</td><td class="setting">10 ms</td></tr>
+          <tr><th scope="row">S2 shorter-pulse test</th><td>MoSe<sub>2</sub></td><td class="setting">9.2 mW</td><td class="setting">300 µs</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Change only the pulse width for the hypothetical third case. For a one-temperature heat balance, use <code>C dΔT/dt = P_abs(t) − G ΔT</code>, where <code>ΔT</code> is the rise above the starting temperature, <code>C</code> is effective heat capacity, <code>P_abs</code> is absorbed power, and <code>G</code> is effective thermal conductance to the support. Use the Gaussian beam profile and the sample’s absorptance to estimate <code>P_abs</code> for the region you model.</p>
+    <p><strong>Two checks.</strong> Verify that zero power keeps the film at its starting temperature. For the separate continuous-wave experiment on bare, suspended MoSe<sub>2</sub> (77 K mount), compare the modeled steady-state temperature rise per mW with the published estimate of about 17 K/mW. State which values you used to fit the model. Movie temperatures are predictions. <a href="figure-s10-cw-mose2-eels.csv">EELS data</a> · <a href="https://doi.org/10.1021/acsnano.1c00571.s001">Note S1 and Figure S10</a></p>
+  </section>
+
+  <section aria-labelledby="submit">
+    <h2 id="submit">What to submit</h2>
+    <ol>
+      <li><strong>Runnable notebook or script.</strong> Include a Run All path or one command, list dependencies, and make power and pulse width easy to change.</li>
+      <li><strong>Results for all three cases.</strong> Plot heating and cooling, give an end-of-pulse temperature range for each case, and summarize both checks. Explain how your assumptions about absorbed power and heat loss affect the ranges.</li>
+      <li><strong>Next experiment.</strong> Show one labeled region from each movie at 9.2 mW. Recommend a follow-up test on MoSe<sub>2</sub> and name one measurement that could change your recommendation. Explain any overlap in the predicted ranges.</li>
+    </ol>
+    <p><strong>Stretch goal.</strong> Estimate the center-to-edge temperature difference at the end of the 300 µs pulse and explain whether it changes your recommendation.</p>
+    <p><a href="https://kaliningroup.github.io/mic_hackathon_3/agenda/">Hackathon submission instructions</a></p>
+  </section>
+
+  <section aria-labelledby="inputs">
+    <h2 id="inputs">Movies and input files</h2>
+    <ul>
+      <li><a href="https://ndownloader.figshare.com/files/27830016">Movie S1 (graphene)</a> and <a href="https://ndownloader.figshare.com/files/27830019">Movie S2 (MoSe<sub>2</sub>)</a>. Both show 9.2 mW at zero-based frames 76–80 (19–20 s of playback).</li>
+      <li><a href="published-exposure-metadata.csv">Exposure metadata</a>. Start with rows <code>S1-c</code> and <code>S2-c</code> for geometry, beam size and absorptance estimates. <a href="https://par.nsf.gov/servlets/purl/10084719#page=4">Beam-radius reference</a></li>
+      <li><a href="movie-frame-pulse-map.csv">Frame-to-power map</a> and <a href="figure-s5-pulse-schedule.csv">digitized pulse schedule</a>. The map gives playback times and inferred pulse numbers. The schedule powers are approximate readings from Figure S5.</li>
+    </ul>
+    <details>
+      <summary>Worked image example</summary>
+      <p>In the graphene image at 9.2 mW, the intensity peaks across the fringes are about 0.46, 1.16, 1.84 and 2.61 nm along the line. Subtract adjacent positions to get spacings of 0.70, 0.68 and 0.77 nm, or about 0.7 nm on average. This is evidence of local layered order. <a href="https://trace.tennessee.edu/server/api/core/bitstreams/e766c9eb-a0e3-4f67-b7de-2b4e2ac0d5e8/content#page=68">Published micrograph and line profile</a></p>
+      <figure>
+        <svg viewBox="0 0 760 212" role="img" aria-labelledby="profile-title profile-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="profile-title">Spacing between four peaks in the published line profile</title>
+          <desc id="profile-desc">Approximate peak positions are 0.46, 1.16, 1.84 and 2.61 nanometres. The adjacent distances are 0.70, 0.68 and 0.77 nanometres.</desc>
+          <g font-family="system-ui, sans-serif" font-size="20" text-anchor="middle" fill="#192a32">
+            <path d="M90 145H690 M90 145v9 M290 145v9 M490 145v9 M690 145v9" fill="none" stroke="#415865" stroke-width="2"/>
+            <path d="M182 72H322 M322 72H458 M458 72H612 M182 64v16 M322 64v16 M458 64v16 M612 64v16" fill="none" stroke="#075c57" stroke-width="2"/>
+            <path d="M182 87v14 m0 27v9 M322 87v14 m0 27v9 M458 87v14 m0 27v9 M612 87v14 m0 27v9" fill="none" stroke="#74948f" stroke-dasharray="4 4"/>
+            <text x="252" y="50">0.70 nm</text><text x="390" y="50">0.68 nm</text><text x="535" y="50">0.77 nm</text>
+            <text x="182" y="121">0.46</text><text x="322" y="121">1.16</text><text x="458" y="121">1.84</text><text x="612" y="121">2.61</text>
+            <g fill="#075c57">
+              <circle cx="182" cy="145" r="6"/><circle cx="322" cy="145" r="6"/><circle cx="458" cy="145" r="6"/><circle cx="612" cy="145" r="6"/>
+            </g>
+            <text x="90" y="175">0</text><text x="290" y="175">1</text><text x="490" y="175">2</text><text x="690" y="175">3</text>
+            <text x="390" y="202" font-size="18">Position along the published line (nm)</text>
+          </g>
+        </svg>
+        <figcaption>Peak positions read approximately from the published line profile.</figcaption>
+      </figure>
+    </details>
+  </section>
+
+  <footer>
+    <p>Movies and experimental data from Chenze Liu and coauthors, <cite>ACS Nano</cite> 15 (2021), 8638–8652. <a href="https://doi.org/10.1021/acsnano.1c00571">Study</a> · <a href="https://acs.figshare.com/collections/Understanding_Substrate-Guided_Assembly_in_van_der_Waals_Epitaxy_by_i_in_Situ_i_Laser_Crystallization_within_a_Transmission_Electron_Microscope/5409492">Supporting materials</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">Video license</a></p>
+  </footer>
+</main>
+</body>
+</html>

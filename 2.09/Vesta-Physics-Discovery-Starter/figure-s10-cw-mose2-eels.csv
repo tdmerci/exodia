@@ -1,0 +1,8 @@
+reported_laser_power_mW,approx_exciton_A_peak_eV,mount_temperature_K,irradiation_mode,sample,source_figure,source_doi_url
+0,1.56,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
+5.4,1.541,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
+9.2,1.513,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
+13.5,1.505,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
+16.1,1.484,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
+23.5,1.429,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
+27.5,1.404,77,continuous wave,bare suspended monolayer MoSe2 on holey SiNx,Figure S10a (power labels) and S10b (digitized peaks),https://doi.org/10.1021/acsnano.1c00571.s001
