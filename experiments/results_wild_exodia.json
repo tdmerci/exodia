@@ -71,7 +71,7 @@
             "mean_abs_err": 0.44589724679255405
           }
         },
-        "3_voltron": {
+        "3_exodia": {
           "mean": {
             "share_exact": 0.587447500371149,
             "mean_abs_err": 0.4350441308168631
@@ -128,61 +128,61 @@
       },
       "information_efficiency": {
         "bayes_vs_particle_bayes": {
-          "voltron_exact": 0.5885992596175489,
+          "exodia_exact": 0.5885992596175489,
           "movie_oracle_exact": 0.5889524498230457,
           "particle_oracle_exact": 0.6297800403235462,
           "info_efficiency_exact": 0.8755373503741551,
           "movie_oracle_efficiency_exact": 0.8766048140803891,
-          "voltron_vs_movie_oracle_exact": 0.9987822748756475,
+          "exodia_vs_movie_oracle_exact": 0.9987822748756475,
           "gap_to_particle_ceiling_pp": 4.118078070599729,
           "gap_estimation_pp": 0.0353190205496845,
           "gap_irreducible_heterogeneity_pp": 4.082759050050044,
-          "voltron_mae": 0.43512314964249965,
+          "exodia_mae": 0.43512314964249965,
           "particle_oracle_mae": 0.3857854710719263,
           "info_efficiency_mae": 0.9138033094810294,
           "gap_mae_to_particle_ceiling": 0.04933767857057336
         },
         "bayes_vs_particle_map": {
-          "voltron_exact": 0.5885992596175489,
+          "exodia_exact": 0.5885992596175489,
           "movie_oracle_exact": 0.5889524498230457,
           "particle_oracle_exact": 0.6299009630718688,
           "info_efficiency_exact": 0.8752174840933672,
           "movie_oracle_efficiency_exact": 0.8762845578155012,
-          "voltron_vs_movie_oracle_exact": 0.9987822748756475,
+          "exodia_vs_movie_oracle_exact": 0.9987822748756475,
           "gap_to_particle_ceiling_pp": 4.130170345431994,
           "gap_estimation_pp": 0.0353190205496845,
           "gap_irreducible_heterogeneity_pp": 4.09485132488231,
-          "voltron_mae": 0.43512314964249965,
+          "exodia_mae": 0.43512314964249965,
           "particle_oracle_mae": 0.38586688440743067,
           "info_efficiency_mae": 0.9139333030691634,
           "gap_mae_to_particle_ceiling": 0.049256265235068986
         },
         "median_vs_particle_median": {
-          "voltron_exact": 0.5883969235337219,
+          "exodia_exact": 0.5883969235337219,
           "movie_oracle_exact": 0.5889536470779796,
           "particle_oracle_exact": 0.6296639065949591,
           "info_efficiency_exact": 0.8752330240824733,
           "movie_oracle_efficiency_exact": 0.8769162271636399,
-          "voltron_vs_movie_oracle_exact": 0.9980805428967704,
+          "exodia_vs_movie_oracle_exact": 0.9980805428967704,
           "gap_to_particle_ceiling_pp": 4.126698306123721,
           "gap_estimation_pp": 0.05567235442577312,
           "gap_irreducible_heterogeneity_pp": 4.071025951697949,
-          "voltron_mae": 0.4349052492445321,
+          "exodia_mae": 0.4349052492445321,
           "particle_oracle_mae": 0.3857387781295047,
           "info_efficiency_mae": 0.9141094285953317,
           "gap_mae_to_particle_ceiling": 0.04916647111502742
         },
         "mean_vs_particle_mean": {
-          "voltron_exact": 0.587447500371149,
+          "exodia_exact": 0.587447500371149,
           "movie_oracle_exact": 0.5879108380305635,
           "particle_oracle_exact": 0.6290557010885441,
           "info_efficiency_exact": 0.8739696320230934,
           "movie_oracle_efficiency_exact": 0.8753730720831476,
-          "voltron_vs_movie_oracle_exact": 0.9983967520765581,
+          "exodia_vs_movie_oracle_exact": 0.9983967520765581,
           "gap_to_particle_ceiling_pp": 4.160820071739513,
           "gap_estimation_pp": 0.04633376594145311,
           "gap_irreducible_heterogeneity_pp": 4.11448630579806,
-          "voltron_mae": 0.4350441308168631,
+          "exodia_mae": 0.4350441308168631,
           "particle_oracle_mae": 0.3858812514666373,
           "info_efficiency_mae": 0.9140943219784059,
           "gap_mae_to_particle_ceiling": 0.049162879350225785
@@ -219,7 +219,7 @@
             "mean_abs_err": 0.5160384907666735
           }
         },
-        "3_voltron": {
+        "3_exodia": {
           "mean": {
             "share_exact": 0.5549401048869363,
             "mean_abs_err": 0.4886352345992626
@@ -276,61 +276,61 @@
       },
       "information_efficiency": {
         "bayes_vs_particle_bayes": {
-          "voltron_exact": 0.5552119892266669,
+          "exodia_exact": 0.5552119892266669,
           "movie_oracle_exact": 0.5556295498669445,
           "particle_oracle_exact": 0.585226677694206,
           "info_efficiency_exact": 0.9019450883722356,
           "movie_oracle_efficiency_exact": 0.9033092161967149,
-          "voltron_vs_movie_oracle_exact": 0.9984898550795012,
+          "exodia_vs_movie_oracle_exact": 0.9984898550795012,
           "gap_to_particle_ceiling_pp": 3.0014688467539075,
           "gap_estimation_pp": 0.04175606402775367,
           "gap_irreducible_heterogeneity_pp": 2.959712782726154,
-          "voltron_mae": 0.49061428406475815,
+          "exodia_mae": 0.49061428406475815,
           "particle_oracle_mae": 0.4482466481024487,
           "info_efficiency_mae": 0.932982268351269,
           "gap_mae_to_particle_ceiling": 0.04236763596230947
         },
         "bayes_vs_particle_map": {
-          "voltron_exact": 0.5552119892266669,
+          "exodia_exact": 0.5552119892266669,
           "movie_oracle_exact": 0.5556295498669445,
           "particle_oracle_exact": 0.5856502802086998,
           "info_efficiency_exact": 0.9006986421375381,
           "movie_oracle_efficiency_exact": 0.9020608848007006,
-          "voltron_vs_movie_oracle_exact": 0.9984898550795012,
+          "exodia_vs_movie_oracle_exact": 0.9984898550795012,
           "gap_to_particle_ceiling_pp": 3.043829098203288,
           "gap_estimation_pp": 0.04175606402775367,
           "gap_irreducible_heterogeneity_pp": 3.002073034175534,
-          "voltron_mae": 0.49061428406475815,
+          "exodia_mae": 0.49061428406475815,
           "particle_oracle_mae": 0.44838158329327793,
           "info_efficiency_mae": 0.9331814488505106,
           "gap_mae_to_particle_ceiling": 0.042232700771480225
         },
         "median_vs_particle_median": {
-          "voltron_exact": 0.555352294972355,
+          "exodia_exact": 0.555352294972355,
           "movie_oracle_exact": 0.5553919028144393,
           "particle_oracle_exact": 0.5849252553027516,
           "info_efficiency_exact": 0.9032929399367754,
           "movie_oracle_efficiency_exact": 0.9034224622409553,
-          "voltron_vs_movie_oracle_exact": 0.9998566315211395,
+          "exodia_vs_movie_oracle_exact": 0.9998566315211395,
           "gap_to_particle_ceiling_pp": 2.957296033039658,
           "gap_estimation_pp": 0.003960784208423274,
           "gap_irreducible_heterogeneity_pp": 2.9533352488312348,
-          "voltron_mae": 0.48974224021954826,
+          "exodia_mae": 0.48974224021954826,
           "particle_oracle_mae": 0.4482385922701604,
           "info_efficiency_mae": 0.934349773499073,
           "gap_mae_to_particle_ceiling": 0.04150364794938788
         },
         "mean_vs_particle_mean": {
-          "voltron_exact": 0.5549401048869363,
+          "exodia_exact": 0.5549401048869363,
           "movie_oracle_exact": 0.5539935445930596,
           "particle_oracle_exact": 0.5841753915805812,
           "info_efficiency_exact": 0.9041621644223297,
           "movie_oracle_efficiency_exact": 0.9010591919507572,
-          "voltron_vs_movie_oracle_exact": 1.0034436943757876,
+          "exodia_vs_movie_oracle_exact": 1.0034436943757876,
           "gap_to_particle_ceiling_pp": 2.9235286693644835,
           "gap_estimation_pp": -0.09465602938767415,
           "gap_irreducible_heterogeneity_pp": 3.0181846987521577,
-          "voltron_mae": 0.4886352345992626,
+          "exodia_mae": 0.4886352345992626,
           "particle_oracle_mae": 0.4484319322450799,
           "info_efficiency_mae": 0.9363871981984851,
           "gap_mae_to_particle_ceiling": 0.040203302354182735
@@ -367,7 +367,7 @@
             "mean_abs_err": 0.4908389709778876
           }
         },
-        "3_voltron": {
+        "3_exodia": {
           "mean": {
             "share_exact": 0.5666189789612052,
             "mean_abs_err": 0.469381654198468
@@ -424,61 +424,61 @@
       },
       "information_efficiency": {
         "bayes_vs_particle_bayes": {
-          "voltron_exact": 0.5672069743914441,
+          "exodia_exact": 0.5672069743914441,
           "movie_oracle_exact": 0.567601408780273,
           "particle_oracle_exact": 0.6012332849287352,
           "info_efficiency_exact": 0.8919796538422147,
           "movie_oracle_efficiency_exact": 0.8932318301300651,
-          "voltron_vs_movie_oracle_exact": 0.9985981508432495,
+          "exodia_vs_movie_oracle_exact": 0.9985981508432495,
           "gap_to_particle_ceiling_pp": 3.4026310537291105,
           "gap_estimation_pp": 0.03944343888289126,
           "gap_irreducible_heterogeneity_pp": 3.363187614846219,
-          "voltron_mae": 0.4706780830402676,
+          "exodia_mae": 0.4706780830402676,
           "particle_oracle_mae": 0.4258063322849494,
           "info_efficiency_mae": 0.9265241898960901,
           "gap_mae_to_particle_ceiling": 0.044871750755318185
         },
         "bayes_vs_particle_map": {
-          "voltron_exact": 0.5672069743914441,
+          "exodia_exact": 0.5672069743914441,
           "movie_oracle_exact": 0.567601408780273,
           "particle_oracle_exact": 0.601548144222762,
           "info_efficiency_exact": 0.8910889603400555,
           "movie_oracle_efficiency_exact": 0.8923398862571399,
-          "voltron_vs_movie_oracle_exact": 0.9985981508432495,
+          "exodia_vs_movie_oracle_exact": 0.9985981508432495,
           "gap_to_particle_ceiling_pp": 3.4341169831317964,
           "gap_estimation_pp": 0.03944343888289126,
           "gap_irreducible_heterogeneity_pp": 3.394673544248905,
-          "voltron_mae": 0.4706780830402676,
+          "exodia_mae": 0.4706780830402676,
           "particle_oracle_mae": 0.4259220387741478,
           "info_efficiency_mae": 0.9266997671040451,
           "gap_mae_to_particle_ceiling": 0.04475604426611979
         },
         "median_vs_particle_median": {
-          "voltron_exact": 0.5672241798173472,
+          "exodia_exact": 0.5672241798173472,
           "movie_oracle_exact": 0.567449570896678,
           "particle_oracle_exact": 0.6009984308651576,
           "info_efficiency_exact": 0.8926998451718348,
           "movie_oracle_efficiency_exact": 0.8934159083548451,
-          "voltron_vs_movie_oracle_exact": 0.9991985108208685,
+          "exodia_vs_movie_oracle_exact": 0.9991985108208685,
           "gap_to_particle_ceiling_pp": 3.37742510478104,
           "gap_estimation_pp": 0.02253910793308389,
           "gap_irreducible_heterogeneity_pp": 3.354885996847956,
-          "voltron_mae": 0.47004105214620484,
+          "exodia_mae": 0.47004105214620484,
           "particle_oracle_mae": 0.4257843953669229,
           "info_efficiency_mae": 0.9275339862716733,
           "gap_mae_to_particle_ceiling": 0.04425665677928192
         },
         "mean_vs_particle_mean": {
-          "voltron_exact": 0.5666189789612052,
+          "exodia_exact": 0.5666189789612052,
           "movie_oracle_exact": 0.5661789501937331,
           "particle_oracle_exact": 0.6002994604378437,
           "info_efficiency_exact": 0.8927596096166014,
           "movie_oracle_efficiency_exact": 0.8913585353226854,
-          "voltron_vs_movie_oracle_exact": 1.001571841451441,
+          "exodia_vs_movie_oracle_exact": 1.001571841451441,
           "gap_to_particle_ceiling_pp": 3.368048147663849,
           "gap_estimation_pp": -0.04400287674720671,
           "gap_irreducible_heterogeneity_pp": 3.412051024411056,
-          "voltron_mae": 0.469381654198468,
+          "exodia_mae": 0.469381654198468,
           "particle_oracle_mae": 0.42595946057548706,
           "info_efficiency_mae": 0.9288799526007252,
           "gap_mae_to_particle_ceiling": 0.04342219362298094
@@ -534,7 +534,7 @@
               "mean_abs_err": 0.5187715735439523
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.5373921692846021,
               "mean_abs_err": 0.504171131859869
@@ -591,18 +591,18 @@
         },
         "logliks": {
           "hmm_1d": -366831.2489898918,
-          "voltron_p2": -366816.10275609867,
+          "exodia_p2": -366816.10275609867,
           "movie_oracle_p2": -366818.9277161369,
           "particle_oracle": -366578.6331402526
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "TWIN_8PXAOX",
           "kon": 0.016045214827265366,
           "koff": 0.010423587786510724,
           "kdig": 0.010814003909491344,
           "D_anchor": 0.6695689648492162
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 6,
           "L_min_used": 5,
@@ -669,7 +669,7 @@
               "mean_abs_err": 0.44842514190669047
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.5788967021825007,
               "mean_abs_err": 0.43828874629390707
@@ -726,18 +726,18 @@
         },
         "logliks": {
           "hmm_1d": -603806.0295125667,
-          "voltron_p2": -603781.4819358734,
+          "exodia_p2": -603781.4819358734,
           "movie_oracle_p2": -603783.6628926382,
           "particle_oracle": -603569.7092238846
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "TWIN_BWPU3Z",
           "kon": 0.006681666558505859,
           "koff": 0.0036928699917103728,
           "kdig": 0.0,
           "D_anchor": 0.6115510499154477
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 6,
           "L_min_used": 5,
@@ -804,7 +804,7 @@
               "mean_abs_err": 0.4040363666355786
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.6237905809652512,
               "mean_abs_err": 0.39439273682407355
@@ -861,18 +861,18 @@
         },
         "logliks": {
           "hmm_1d": -547280.9776233217,
-          "voltron_p2": -547267.0078701767,
+          "exodia_p2": -547267.0078701767,
           "movie_oracle_p2": -547267.5224069455,
           "particle_oracle": -546920.5861725886
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "TWIN_9HV39E",
           "kon": 0.00823616626370803,
           "koff": 0.002337977319347718,
           "kdig": 0.008237247153769056,
           "D_anchor": 0.40476948684116604
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "P22",
           "N": 6,
           "L_min_used": 5,
@@ -939,7 +939,7 @@
               "mean_abs_err": 0.4852301502780736
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.5537380191693291,
               "mean_abs_err": 0.4804591172642291
@@ -996,18 +996,18 @@
         },
         "logliks": {
           "hmm_1d": -436351.5317051809,
-          "voltron_p2": -436344.25171625306,
+          "exodia_p2": -436344.25171625306,
           "movie_oracle_p2": -436346.1960681689,
           "particle_oracle": -436079.9448843456
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "SIM01_9NA_ACTIVE",
           "kon": 0.016324302459538375,
           "koff": 0.007289074608636245,
           "kdig": 0.012089619159824719,
           "D_anchor": 0.6020546545554369
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 6,
           "L_min_used": 1,
@@ -1074,7 +1074,7 @@
               "mean_abs_err": 0.43495186250276513
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.5964457118675041,
               "mean_abs_err": 0.41915208756119376
@@ -1131,18 +1131,18 @@
         },
         "logliks": {
           "hmm_1d": -670174.5009645403,
-          "voltron_p2": -670159.4814013732,
+          "exodia_p2": -670159.4814013732,
           "movie_oracle_p2": -670159.4214990626,
           "particle_oracle": -669898.9023985029
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "SIM02_9NA_INACTIVE",
           "kon": 0.0068755213416372305,
           "koff": 0.0015245226356376555,
           "kdig": 0.0018868179354714811,
           "D_anchor": 0.5549605499107237
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 6,
           "L_min_used": 1,
@@ -1209,7 +1209,7 @@
               "mean_abs_err": 0.4288609395444863
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.607517322570956,
               "mean_abs_err": 0.4137841747482315
@@ -1266,18 +1266,18 @@
         },
         "logliks": {
           "hmm_1d": -522121.3071767059,
-          "voltron_p2": -522113.79855293635,
+          "exodia_p2": -522113.79855293635,
           "movie_oracle_p2": -522115.9122593096,
           "particle_oracle": -521828.58657226193
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "SIM03_P22_ACTIVE",
           "kon": 0.00982096800563472,
           "koff": 0.0016241258367218226,
           "kdig": 0.009203379741423663,
           "D_anchor": 0.442475705941634
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "P22",
           "N": 6,
           "L_min_used": 1,
@@ -1344,7 +1344,7 @@
               "mean_abs_err": 0.7140457406964699
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.46915292055143837,
               "mean_abs_err": 0.6361590564985258
@@ -1401,18 +1401,18 @@
         },
         "logliks": {
           "hmm_1d": -572757.4789114986,
-          "voltron_p2": -572708.4260885314,
+          "exodia_p2": -572708.4260885314,
           "movie_oracle_p2": -572708.8604154234,
           "particle_oracle": -572377.3032010508
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "SIM04_9NA_N18",
           "kon": 0.004387100664601126,
           "koff": 0.0035343786385278967,
           "kdig": 0.011966707817847033,
           "D_anchor": 0.6256259188255434
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 18,
           "L_min_used": 1,
@@ -1479,7 +1479,7 @@
               "mean_abs_err": 0.4947059961849999
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.5550041928141616,
               "mean_abs_err": 0.4790635741206609
@@ -1536,18 +1536,18 @@
         },
         "logliks": {
           "hmm_1d": -431327.52596652,
-          "voltron_p2": -431311.21111887484,
+          "exodia_p2": -431311.21111887484,
           "movie_oracle_p2": -431311.83974506776,
           "particle_oracle": -431044.0945692297
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "SIM05_9NA_HIGHNOISE",
           "kon": 0.014996033693676492,
           "koff": 0.00518013666313381,
           "kdig": 0.0115261394685881,
           "D_anchor": 0.54110871139428
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 6,
           "L_min_used": 1,
@@ -1614,7 +1614,7 @@
               "mean_abs_err": 0.7062560978511767
             }
           },
-          "3_voltron": {
+          "3_exodia": {
             "mean": {
               "share_exact": 0.4279323227756229,
               "mean_abs_err": 0.6814125597886872
@@ -1671,18 +1671,18 @@
         },
         "logliks": {
           "hmm_1d": -149068.8369083912,
-          "voltron_p2": -149044.94094867134,
+          "exodia_p2": -149044.94094867134,
           "movie_oracle_p2": -149045.5049431454,
           "particle_oracle": -148863.95154824696
         },
-        "voltron_params": {
+        "exodia_params": {
           "movie_id": "SIM06_9NA_SLOWDT",
           "kon": 0.013786206465937681,
           "koff": 0.005164853839278999,
           "kdig": 0.010542972511673422,
           "D_anchor": 0.5196876151730672
         },
-        "voltron_diag": {
+        "exodia_diag": {
           "particle": "9NA",
           "N": 6,
           "L_min_used": 1,
@@ -1703,7 +1703,7 @@
       }
     ]
   },
-  "part_b_voltron_real": {
+  "part_b_exodia_real": {
     "examples_bonds": {
       "rolling_baseline": {
         "overall": {
@@ -1792,7 +1792,7 @@
         },
         "score_py_verified": true
       },
-      "voltron_mean": {
+      "exodia_mean": {
         "overall": {
           "positions": 1109999,
           "answered": 1109999,
@@ -1821,7 +1821,7 @@
         },
         "score_py_verified": true
       },
-      "voltron_median": {
+      "exodia_median": {
         "overall": {
           "positions": 1109999,
           "answered": 1109999,
@@ -1850,7 +1850,7 @@
         },
         "score_py_verified": true
       },
-      "voltron_bayes_T1_lam1": {
+      "exodia_bayes_T1_lam1": {
         "overall": {
           "positions": 1109999,
           "answered": 1109999,
@@ -1879,7 +1879,7 @@
         },
         "score_py_verified": true
       },
-      "voltron_map": {
+      "exodia_map": {
         "overall": {
           "positions": 1109999,
           "answered": 1109999,
@@ -1988,7 +1988,7 @@
         ],
         "score_py_verified": true
       },
-      "voltron_dl_sd_eb": {
+      "exodia_dl_sd_eb": {
         "metrics": {
           "kon_log10_err": 0.0047344481759204965,
           "koff_log10_err": 0.06089529613819155,
@@ -2066,7 +2066,7 @@
         ],
         "score_py_verified": true
       },
-      "voltron_tight_eb": {
+      "exodia_tight_eb": {
         "metrics": {
           "kon_log10_err": 0.0047344481759204965,
           "koff_log10_err": 0.011479710818362401,
