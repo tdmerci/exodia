@@ -1,8 +1,9 @@
 """Core data schemas, physical constants, path resolution, and CLI contracts.
 
-All Wave 1-3 modules pass the immutable dataclasses defined here and expose
-the standardized CLI interface:
+All pipeline modules pass the immutable dataclasses defined here. Per-module CLI tools
+(`io`, `features`, `hmm`, `fit`, `kdig`, `regime`) use `build_cli_parser`:
     python -m src.<module> --movies <ids> --out <dir> [--split <split>] [--public-dir <path>]
+Batch orchestrators (`run_all`, `run_fallback`) and `scoring` expose multi-split subcommand CLIs.
 """
 
 from __future__ import annotations

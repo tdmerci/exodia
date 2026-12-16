@@ -6,6 +6,10 @@ CMA-ES, starting from the heuristic init (never from the EM answer). Then compar
 log-likelihood, parameters, truth errors (kinetics movies) and bond accuracy (bond movies)
 against single-start EM.
 
+Verified finding (16 Dec): CMA-ES from both default and deliberately `far` starts converges to
+a single global optimum 5–34 log-likelihood units above 40-iter EM (~900 evals), confirming that
+EM suffers from slow convergence along the `D_anchor`/valency ridge rather than local optima.
+
     py -3.13 -E -m experiments.cmaes_check --split examples_kinetics --movie FZKVZK --out <dir>
 """
 

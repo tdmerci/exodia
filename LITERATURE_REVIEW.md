@@ -1,8 +1,11 @@
 # Literature Review & Physical Analysis — 2.11 Single-Bond Kinetics from Particle Diffusion
 
-**Date:** 15 Dec 2026 · **Companion to:** [PROJECT_PLAN.md](PROJECT_PLAN.md) · [HANDOVER.md](HANDOVER.md) · [TASK_2.11.md](TASK_2.11.md)
+**Date:** 15 Dec 2026 · **Companion to:** [HANDOVER.md](HANDOVER.md) · [WORKPLAN.md](WORKPLAN.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [TASK_2.11.md](TASK_2.11.md)
 
 This document consolidates the biophysical, hydrodynamic, statistical, cross-field, and machine-learning literature for Challenge 2.11, reconciled with all nine ground-truth verification experiments documented in [PROJECT_PLAN.md](PROJECT_PLAN.md) (§1, Findings A–I).
+
+> [!NOTE]
+> **16 Dec implementation follow-up:** The physical model and statistical architecture below are now implemented and tested in `src/` (13/13 `pytest` passing; see [HANDOVER.md](HANDOVER.md)). Two empirical refinements from implementation complement §1 below: (i) marginalizing per-track diffusion heterogeneity ($\sigma_{\ln D} = 0.14$) + L-BFGS likelihood polish lifts `examples_bonds` `share_exact` from the fixed-scale oracle (`0.468–0.544`) to **`0.5067–0.5830`** (`0.5577` weighted), and (ii) post-hoc count regression on HMM posteriors is attenuated by a constant-$k_{\text{on}}$ prior, so `src/kdig.py` tests $k_{\text{on}}(t)$ depletion directly inside the HMM likelihood (`8PXAOX` $z = 6.54$, `C12` null) alongside condition/regime `C12` zero-calling and an empirical `0.64 * kloss` active split.
 
 ---
 

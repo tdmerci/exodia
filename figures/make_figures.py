@@ -3,6 +3,12 @@
     py -3.13 -E -m figures.make_figures [--runs runs/v2] [--polish-report <compare_polish dir>]
 
 Every figure is computed from the dataset / pipeline outputs, nothing is simulated.
+Outputs in `figures/`:
+  - `fig1_bond_ceiling.png`: rolling baseline vs fixed-scale oracle HMM vs EM+random-effect+polish
+  - `fig2_dk_law.png`: empirical D(k) vs additive body+anchor drag law (1/D_body + k/D_anchor)^-1
+  - `fig3_depletion_signal.png`: ground-truth binned bond-gain rate kon*c(t) vs flat kloss control
+  - `fig4_regime_confusion.png`: 15-condition LOMO-CV confusion matrix on `data/` (src.regime)
+  - `fig5_polish.png`: EM (40 iter) vs EM + L-BFGS polish mean |log10 error| on `examples_kinetics`
 """
 
 from __future__ import annotations

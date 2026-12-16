@@ -3,23 +3,30 @@
 Supersedes the wave schedule in PROJECT_PLAN.md §5 (the findings in §1 still stand).
 **Assumed hard freeze: 17 Dec 10:00** (final submission + slides). Shift every time below if it differs.
 
-## 0. Where we actually are (16 Dec, ~10:45)
+## 0. Where we actually are (16 Dec, ~15:50)
 
-- Wave 0 is done: contracts, scoring runner, stubs. `pytest`: 6 contract tests pass, 7 golden tests
-  fail honestly on `NotImplementedError`. **No pipeline code and no submission exist yet.**
+- **Waves 0–2, Gate 1, Gate 2, validation experiments, and G5 figures are complete (`main` @ `0542dac`).**
+  `py -3.13 -E -m pytest -q`: **13/13 passed** (6 contract/scoring tests + all 7 read-only golden tests).
+  `numba` is installed locally; Gate-1 fallback submission (`runs/v2/submission_fallback/`, 150 movies,
+  validated), blind `test/` regime predictions (`runs/v2/regime/regime_test.csv`), example fits, and all
+  5 presentation figures (`figures/fig1_bond_ceiling.png` .. `fig5_polish.png`) are on disk.
+- **Remaining before freeze (17 Dec 10:00):** Finish the 75 `data/` + 75 regime-guided `test/` EM+polish
+  batch fits (`runs/v2/fits/` currently has 3/75 `data/` and 0/75 `test/`), run `src.kdig` over all 150
+  fits, assemble `submission/`, and pass `python -m src.scoring validate submission`.
 - The 4 PDFs in `papers/` are the organiser's own MD/software papers (ESPResSo++, polysomes,
   2Danalysis, a BPS abstract). **No priors, no rates, nothing about phages/LPS/SPT.** Ignore them.
-- New facts from a data scan today (not in PROJECT_PLAN):
+- Data-scan facts established on 16 Dec morning (not in `PROJECT_PLAN.md`):
   1. **Frame gaps are real.** 50–95 % of tracks have ≥1 missing frame; 0.05–4.3 % of steps have
-     `dframe ≥ 2`, and a gap step is ~2× likelier to contain a bond change. → HMM must use
-     `expm(Q·dt·g)` and emission var `4·D(k)·dt·g + 4σ²` per gap `g`. Cheap, must-have.
+     `dframe ≥ 2`, and a gap step is ~2× likelier to contain a bond change. → Implemented in `src/hmm.py`:
+     `expm(Q·dt·g)` and emission var `4·D(k)·dt·g + 4σ²` per gap `g`.
   2. **No left-censoring:** no track starts at frame 0 → landing prior `k=1` is correct everywhere.
   3. **The bonds score is position-weighted, and C10 (dt = 0.2 s) is 32 % of all test positions.**
      dt = 1 s is 67 %, C11 (dt = 5 s) is 1.3 %. → C10 correctness matters most; C11 barely at all.
   4. Test `movies.csv` has no particle / N / condition. dt identifies C10 and C11 exactly; the
-     other 65 test movies need regime ID (phage, N ∈ {6, 18}, condition match for the kdig call).
-  5. `numba` is not installed; the laptop has 22 cores. **With numba the whole dataset runs locally
-     → drop JupyterHub entirely.**
+     other 65 test movies are classified by `src/regime.py` (stratified RDA, 96 % condition / 100 %
+     phage / 98.7 % N / 100 % `C12` LOMO accuracy).
+  5. `numba` is installed locally on 22 cores, and `hub/` (`setup.sh`, `run.sh`, `README.md`) is also
+     ready if we offload the 150-movie sweep to JupyterHub.
 
 ## Status log
 
@@ -52,34 +59,74 @@ New findings (these change §1):
   The c(t) round from kdig.py should fix it.
 - Runtime ~1 min per 350k-row movie (40 EM iterations × 7 quadrature nodes).
 
-## 1. Decisions: what we build, what we cut
+**16 Dec, ~15:50 — Polish, T3 runner code, G2–G5, Gate 1 & Gate 2 done (`f399d7e`..`0542dac`).**
+- **L-BFGS likelihood polish + CMA-ES cross-check (`src/fit.py`, `experiments/`):** 40-iter EM crawls
+  along the `D_anchor`/valency ridge and stops 5–34 log-lik units short of the global maximum. CMA-ES
+  (including from a deliberately bad start) confirms a single global optimum (convergence speed, not
+  local optima). `fit_movie()` now runs (multi-start) EM + `polish_mle()` (central-difference L-BFGS-B,
+  reaching the CMA-ES optimum in 73–190 evals vs ~900 for CMA-ES; on by default):
 
-**Build (in this order of value):**
-1. **Fallback submission** (rolling-MAP bonds + D_body-corrected D_anchor + condition-default
-   rates). It's the floor; nothing ships unless it beats it.
-2. **Gap-aware HMM + per-movie EM** for `kon, kloss, D_anchor, σ` with `D_body` fixed per phage
-   (2.13 9NA / 3.09 P22), `D(k) = (1/D_body + k/D_anchor)^-1`, emission var `4D(k)·dt·g + 4σ²`,
-   landing `k=1`, absorbing exit, right-censoring, **argmax of marginal posterior** (not Viterbi).
-   M-step: emission = 2-param optimisation on per-state sufficient stats (Σγ, Σγ·r²);
-   transitions = maximise `Σ_g Σ_ij ξ_ij(g)·log expm(Q(θ)·g·dt)_ij` + exit terms over
-   `(log kon, log kloss)`. That is exact discrete-observation EM, so we skip Van Loan.
-3. **kdig from depletion (Leslie–DeLury).** Model `c(t) = 1 − a·S(t)`, where
-   `S(t) = ∫ (posterior-expected bound bonds)/label_fraction dt`. Fit `kon, a` by Poisson MLE
-   on per-bin expected gains vs exposure `Σ(N−k)dt`. Then `kdig = a·M0`, `M0 = m·rel_lps_conc`,
-   `m` calibrated on SAUJ7P + X6BIQ3, `koff = kloss − kdig`. Feed `c(t)` back into the EM as a
-   per-bin `kon_c` array for one more round (otherwise the constant-kon prior flattens the decline).
-4. **Binary kdig call.** A wrong 0/non-0 call costs 1.9; a 2× error costs 0.3. Use an LRT for
-   `a > 0`, pooled over the 5 movies of a condition on `data/`, and via the condition match on
-   `test/`. The null set for calibrating the threshold is all C12 movies + FZKVZK + BWPU3Z.
-5. **Regime ID for test.** Fit EM under the 4 hypotheses {9NA, P22} × {N=6, 18} and pick by
-   likelihood. Validate on the 75 `data/` movies, where the truth is known (confusion matrix).
-   Condition match = nearest neighbour on (dt, landings/s/label_fraction, share_cens, fitted
-   kon/kloss/D_anchor).
+  | metric (official `score.py`) | EM (40 iter) | EM + polish |
+  |---|---:|---:|
+  | `examples_bonds` `share_exact` (`8PXAOX` / `BWPU3Z` / `9HV39E`) | 0.491 / 0.584 / 0.575 | **0.5067 / 0.5830 / 0.5789** |
+  | `examples_bonds` position-weighted `share_exact` | 0.5517 | **0.5577** |
+  | `examples_kinetics` `kon` mean `\|log10 err\|` | 0.0734 | **0.0284** |
+  | `examples_kinetics` `kloss` mean `\|log10 err\|` | 0.0509 | **0.0305** |
+  | `examples_kinetics` `D_anchor` mean `\|log10 err\|` | 0.0147 | **0.0201** |
 
-**Cut (do not start, even if tempted):** simulator (A3), NPE/SBI (C2), neural STEP net (C3),
-sub-frame Fourier kernel (measured +0.001), Van Loan stats, JupyterHub, CRF, Brinkman FEM.
-**Stretch only after Gate 2:** per-track random effect `s_i` (refine.py), kept only if it gains
-≥ +0.01 on examples_bonds.
+- **G2 (`src/features.py`, `src/submit.py`, `src/run_fallback.py`) + Gate 1:** All 13 `pytest` tests
+  pass (all 7 golden tests green). Validated 150-movie Gate-1 floor submission written to
+  `runs/v2/submission_fallback/`.
+- **G3 (`src/kdig.py`) + Gate 2:** Posterior-expected count regression is attenuated by the plain HMM's
+  constant-`kon` prior (`8PXAOX` 0.90 vs oracle 0.831). Moving the depletion test inside the HMM
+  likelihood (`likelihood_depletion_fit`, `--method lik`) detects `8PXAOX` at $z = 6.54$ and stays null
+  on `C12` (`BWPU3Z` $z = 0.37$, `FZKVZK` $z = -0.22$), but lower-flux active movies remain below
+  single-movie SNR (`SAUJ7P` $z = 0.98$, `X6BIQ3` $z = -0.52$). **Gate-2 call:** `kdig = 0` by condition
+  (`C12` on `data/`, `p_c12 >= 0.5` via `src.regime` on `test/`), active `kdig = 0.64 * kloss` (mean of
+  `SAUJ7P` 0.55 and `X6BIQ3` 0.73), with condition-pooled IVW depletion in `kdig_conditions.csv` as a
+  check. On `examples_kinetics`: **3/3** zero-calls, `kdig` err `0.0365`, `koff` err `0.0811`, 4-param
+  mean `|log10 err|` **~0.042**.
+- **G4 (`src/regime.py`):** 17 physical movie features + regularised discriminant analysis per `dt_s`
+  stratum. LOMO-CV on `data/` (75 movies): **96.0%** condition (72/75; `C04/C09/C12` 93.3%), **100%**
+  particle, **98.7%** $N$ (74/75), **100%** `rel_lps_conc`, **100%** `kdig = 0` call (0 FP, 0 FN).
+  `run_all fit --split test --regime-csv` fits only the predicted `(particle, N)` → **75 test jobs
+  instead of 270**.
+- **G5 (`figures/make_figures.py`):** All 5 presentation figures (`fig1_bond_ceiling.png` ..
+  `fig5_polish.png`) rendered directly from dataset and pipeline outputs.
+- **T3/T4 batch runner (`src/run_all.py`, `hub/`):** Checkpointed parallel runner and JupyterHub scripts
+  committed; full 75 `data/` + 75 `test/` production sweep is the remaining compute step.
+
+## 1. Decisions: what we built, what we cut
+
+**Built (in order of value):**
+1. **Fallback submission (`src/run_fallback.py`, DONE):** 31-frame rolling-MAP bonds + `D_body`-corrected
+   `D_anchor` + median rates (`kdig = 0` on `C12`). Validated 150-movie floor on disk.
+2. **Gap-aware random-effect HMM + per-movie EM + L-BFGS polish (`src/hmm.py`, `src/fit.py`, DONE):**
+   Fits `kon, kloss, D_anchor, σ` with `D_body` fixed per phage (2.13 9NA / 3.09 P22), fixed per-track
+   log-normal diffusion scale $\tau = 0.14$ (7-node Gauss–Hermite; promoted from stretch to core),
+   `D(k) = (1/D_body + k/D_anchor)^-1`, emission var `s_i * (4D(k)·dt·g + 4σ²)`, landing `k=1`,
+   absorbing exit, right-censoring, **rounded posterior mean (`bonds_mean_round`)**, exact discrete-time
+   `expm` EM M-steps (no Van Loan), plus central-difference L-BFGS-B `polish_mle` (default on) to finish
+   the ridge climb.
+3. **`kdig` split & depletion diagnostics (`src/kdig.py`, DONE):** Implements both posterior-expected
+   Leslie–DeLury regression (`--method poisson`) and in-likelihood depletion LRT (`--method lik`, default).
+   Gate 2 showed single-movie depletion is below noise in lower-flux movies, so production uses the
+   condition/regime `C12` zero-call + empirical active share `kdig = 0.64 * kloss` (`--value ratio`,
+   default), with condition-pooled IVW depletion as a diagnostic (`--value depletion` + `c_profiles.csv`
+   kept available).
+4. **Binary `kdig` call (`src/regime.py` + `src/kdig.py`, DONE):** A wrong 0/non-0 call costs 1.9; a 2×
+   error costs 0.3. Known `C12` on `data/` and `p_c12 >= 0.5` from `src.regime` on `test/` (100% LOMO
+   accuracy, 0 FP / 0 FN).
+5. **Regime ID for `test/` (`src/regime.py`, DONE):** Replaced the planned 4-hypothesis EM selection with
+   a 17-feature `dt_s`-stratified RDA classifier (96% condition, 100% phage, 98.7% $N$, 100% `C12` in
+   LOMO-CV on `data/`), plus a diagnostic 5-per-condition Hungarian column (`condition_balanced`).
+   `--regime-csv` guides `run_all fit --split test` (75 jobs instead of 270), while 4-hypothesis EM
+   remains available via `--hypotheses auto|all`.
+
+**Cut (confirmed de-scoped — `src/simulate.py`, `src/npe.py`, `src/net.py`, `src/refine.py` kept as stubs):**
+simulator (A3), NPE/SBI (C2), neural STEP net (C3), Berglund lag-1 (`refine.py` — note `s_i` random
+effect was promoted into `src/hmm.py` + `src/fit.py`), sub-frame Fourier kernel (+0.001), Van Loan stats,
+CRF, Brinkman FEM. (`hub/` scripts are retained as an optional compute fallback alongside local 22-core execution.)
 
 ## 2. Work packages
 
@@ -89,35 +136,39 @@ and push small commits often. **Only Timur edits `src/contracts.py`.** Nobody ed
 
 ### Timur — engine (hmm.py, fit.py, contracts.py, run_all.py)
 
-| WP | When | Deliverable | Acceptance |
+| WP | Status | Deliverable | Acceptance |
 |---|---|---|---|
-| **T0** | 10:45–11:00 | `py -3.13 -m pip install numba`. Contract change: add per-row `exp_gain`, `exp_loss`, `exp_bonds` (posterior-expected) to `HMMResult`. Push immediately so Gregor can code against it | contract tests still green |
-| **T1** | 11:00–13:00 | `src/hmm.py`: generator, oracle params, numba forward–backward (scaled, per track), gap-aware when `scale_for_frame_gaps=True`, exit/censoring, marginal decoding, expected gain/loss counts | golden oracle `share_exact` **0.468 / 0.500 / 0.544** (gaps off); brute-force check on 5-frame toy tracks |
-| **T2** | 13:00–16:00 | `src/fit.py`: `fit_movie_em(movie, n_max, particle)`, which fits `kon, kloss, D_anchor, σ` with gaps on, accepts a per-bin `kon_c` array, and returns params, result and log-lik | examples_bonds `share_exact` > rolling (0.413/0.442/0.488), expected 0.45–0.53, **> 0.56 = leak**. Kinetics: D_anchor err ≤ 0.065; kloss within ~25 % of 0.0205 / 0.0038 / 0.0106 (SAUJ7P/FZKVZK/X6BIQ3) |
-| **T3** | 16:00–18:00 | `run_all.py`: multiprocessing over movies (22 cores), checkpoints one output file per movie, `--split --movies --out --n-max --particle`, writes bonds + params via `submit.py` | all 75 data movies in < ~30 min; submission **v1** validates against templates |
-| **T4** | evening / overnight | Test run: 4-hypothesis EM per test movie (300 fits) + second EM round with `c(t)` from kdig. Unattended is safe: it's mechanical | per-movie log-liks saved for Gregor's regime ID |
+| **T0** | **DONE** | `py -3.13 -m pip install numba`. Contract change: per-row `exp_gain`, `exp_loss`, `exp_bonds`, `xi_by_bin_gap`, `exit_post*`, `track_scale_sd` in `src/contracts.py` | contract tests green (6/6) |
+| **T1** | **DONE** | `src/hmm.py`: generator, oracle params, numba forward–backward (scaled, per track), gap-aware, 7-node Gauss–Hermite random scale, exit/censoring, marginal decoding, expected gain/loss counts | golden oracle `share_exact` **0.468 / 0.500 / 0.544** (gaps off) green |
+| **T2** | **DONE** | `src/fit.py`: `fit_movie_em`, `fit_movie_em_multistart`, `polish_mle`, `fit_movie` (EM + L-BFGS polish, validated vs CMA-ES in `experiments/`) | `examples_bonds` **0.5067 / 0.5830 / 0.5789** (`0.5577` weighted); `examples_kinetics` `kon 0.028`, `kloss 0.031`, `D_anchor 0.020` |
+| **T3** | **IN PROGRESS** (code done; 3/75 `data/` fits on disk) | `src/run_all.py` + `hub/`: parallel checkpointed EM+polish runner and `assemble` | finish all 75 `data/` fits; `assemble` validates against templates |
+| **T4** | **PENDING** (0/75 `test/` fits on disk) | Regime-guided `test/` batch run (`run_all fit --split test --regime-csv runs/v2/regime/regime_test.csv` — 75 single-hypothesis fits) | all 75 `test/` fits complete, `src.kdig` + `assemble` + `scoring validate` green |
 
 ### Gregor — data, kdig, regime ID, slides (io.py, submit.py, features.py, kdig.py, regime.py, figures/)
 
-| WP | When | Deliverable | Acceptance |
+| WP | Status | Deliverable | Acceptance |
 |---|---|---|---|
-| **G1** | 10:45–11:30 | `src/io.py` **first and push** (Timur's golden test needs `load_movie`) | `load_movie` on all 6 example movies, `validate()` passes |
-| **G2** | 11:30–13:00 | `src/features.py` + `src/submit.py` + `run_fallback.py`. Bonds = rolling MAP with D(k) ladder from the boundary D_anchor. Params = boundary D_anchor; kon/koff/kdig = medians of the 3 kinetics movies, kdig = 0 for C12. Test movies default to 9NA, N=6 | golden: rolling 0.413/0.442/0.488, D_anchor 0.134→0.065, transition shares 9.2/2.4/6.2 %, share_cens 0.641/0.203/0.783. **Full fallback submission on disk**, scored on examples |
-| **G3** | 13:00–16:00 | `src/kdig.py`: binned rates from true bonds; the same from `exp_gain/exp_loss` (use Timur's oracle-HMM posteriors from T1, then the EM ones); Leslie–DeLury Poisson fit `(kon, a)` + LRT; `m` calibration; condition pooling | golden 0.831 / 0.903 / 0.999 from true bonds. **Posterior version within ~0.05 of those.** FZKVZK + BWPU3Z + C12 → kdig = 0; SAUJ7P/X6BIQ3 → non-zero, within 2× |
-| **G4** | 16:00–18:00 | `src/regime.py`: test movie → (phage, N, condition) from the 4-hypothesis log-liks + feature NN. Validate on `data/` with labels masked | confusion matrix for phage, N and condition; **C04/C09/C12 separation** reported explicitly |
-| **G5** | evening + 17th 08:00–09:30 | `figures/` + slides: ceiling plot (oracle vs rolling vs ours); D(k) law fit; landing-rate refuted vs bond-gain depletion with kloss flat; kdig call per condition with uncertainty; regime confusion; final score table | — |
+| **G1** | **DONE** | `src/io.py` (`load_movie`, `load_conditions`, `load_movies_table`) | `load_movie` on all splits, `validate()` passes |
+| **G2** | **DONE** | `src/features.py` + `src/submit.py` + `src/run_fallback.py` | all 7 golden tests green (`13/13` pytest); validated 150-movie floor in `runs/v2/submission_fallback/` |
+| **G3** | **DONE** | `src/kdig.py`: oracle/posterior binned rates, Leslie–DeLury count regression, in-likelihood depletion LRT, calibration, condition pooling & `finalize` | golden `0.831 / 0.903 / 0.999` green; Gate-2 decision settled (`C12` zero-call + `0.64 * kloss` active share → 3/3 zero-call, ~0.042 4-param mean err) |
+| **G4** | **DONE** | `src/regime.py`: 17-feature `dt_s`-stratified RDA + LOMO-CV + diagnostic balanced assignment | LOMO on `data/`: **96.0%** condition, **100%** phage, **98.7%** $N$, **93.3%** `C04/C09/C12`, **100%** `C12` zero-call; `regime_test.csv` on disk |
+| **G5** | **DONE** (figures rendered; slides wrap-up 17 Dec morning) | `figures/make_figures.py` + `fig1_bond_ceiling.png` .. `fig5_polish.png` | all 5 figures generated from real dataset and pipeline outputs |
 
 ## 3. Gates (both of us, short, numbers only)
 
-- **Gate 1 — 13:00 (15 min).** Golden suite green except whatever is still owned by an unfinished WP.
-  Fallback submission on disk → commit + tag `fallback-v0`. **This is what we submit if all else fails.**
-- **Gate 2 — 18:00 (45 min, the important one).** (a) EM bonds beat the fallback on examples_bonds.
-  (b) Kinetics errors on the 3 rate-labelled movies vs fallback. (c) kdig: does the posterior
-  depletion signal survive (≤ 0.05 off the oracle ratios) and is the C12 null clean? **If not,**
-  kdig = condition-level binary call from share_cens + kloss alone, and we say so in the talk.
-  (d) Regime confusion matrix. → Decide what goes into v1.
-- **Gate 3 — 17 Dec 09:00 (20 min).** v2 (test regime + c(t) round) vs v1 on everything we can
-  score; keep whichever is better per component. **10:00 freeze**, tag `final`.
+- **Gate 1 — DONE.** Full golden + contract suite green (`13/13` passed). Validated 150-movie
+  fallback submission on disk (`runs/v2/submission_fallback/`). **This is the floor.**
+- **Gate 2 — DONE.** (a) EM + polish beats fallback and fixed-scale oracle on all 3 `examples_bonds`
+  movies (`0.5067 / 0.5830 / 0.5789`, `0.5577` weighted). (b) `examples_kinetics` mean `|log10 err|`:
+  `kon 0.0284`, `kloss 0.0305`, `D_anchor 0.0201`, `kdig 0.0365`, `koff 0.0811` (~0.042 4-param mean).
+  (c) `kdig` depletion finding: constant-`kon` HMM attenuates count regression; in-likelihood LRT detects
+  high-flux depletion (`8PXAOX` $z = 6.54$) and stays null on `C12`, while single-movie depletion is noisy
+  on lower-flux movies → production uses condition/regime `C12` zero-call + `0.64 * kloss` active share,
+  reported honestly in the talk. (d) LOMO regime confusion matrix: 96% condition / 100% phage / 98.7% N /
+  100% `C12`.
+- **Gate 3 — PENDING (17 Dec 09:00, 20 min).** Verify full 150-movie `data/` + `test/` EM+polish fits,
+  run `src.kdig` + `src.run_all assemble`, pass `src.scoring validate submission`, compare final summary
+  tables against fallback, and freeze by **10:00** (tag `final`).
 
 ## 4. Traps (put these in every agent brief)
 

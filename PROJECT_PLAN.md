@@ -2,10 +2,33 @@
 
 **Date:** 15 Dec 2026 · **Hackathon:** 15–17 Dec 2026 · **Author:** @Timur
 
-This is the authoritative execution plan for Challenge 2.11. It pairs the hydrodynamic and
-biophysical foundations in [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) with nine ground-truth
-verification experiments run against `examples_bonds/`, `examples_kinetics/`, and `data/`.
+This is the 15 Dec foundational design and verification document for Challenge 2.11. It pairs the
+hydrodynamic and biophysical foundations in [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) with nine
+ground-truth verification experiments run against `examples_bonds/`, `examples_kinetics/`, and `data/`.
 All diagnostic scripts live in `scratch/`.
+
+> [!IMPORTANT]
+> **16 Dec Implementation Status:** For the live pipeline state, achieved benchmark scores, and
+> remaining batch-run commands, see [HANDOVER.md](HANDOVER.md) and [WORKPLAN.md](WORKPLAN.md).
+> Sections §1–§4 below remain authoritative on the physics and ground-truth verification (A–I);
+> §5 was superseded by `WORKPLAN.md` with five empirical updates from 16 Dec implementation:
+> 1. **Per-track random diffusion scale ($\tau = 0.14$ fixed)** was promoted from Wave 3 into core
+>    `src/hmm.py` + `src/fit.py` (7-node Gauss–Hermite quadrature) with blink-gap scaling and
+>    rounded-posterior-mean decoding, lifting `examples_bonds` `share_exact` to **0.5067 / 0.5830 / 0.5789**
+>    (`0.5577` weighted; leak-guard ceiling is now `~0.60`).
+> 2. **Exact discrete-time `expm` M-step + L-BFGS-B likelihood polish (`src/fit.py`)** replaced Van Loan
+>    and resolved EM's slow crawl along the `D_anchor`/valency ridge (single global optimum confirmed by
+>    CMA-ES in `experiments/`), cutting `examples_kinetics` errors to `kon 0.028`, `kloss 0.031`, `D_anchor 0.020`.
+> 3. **Stratified RDA regime ID (`src/regime.py`)** on 17 physical movie features achieved LOMO-CV
+>    **96.0%** condition, **100%** phage, **98.7%** $N$, and **100%** `C12` (`kdig = 0`) accuracy on `data/`,
+>    allowing regime-guided single-hypothesis `test/` fits (75 jobs instead of 270).
+> 4. **Gate-2 `kdig` outcome (`src/kdig.py`):** Constant-`kon` HMM priors attenuate post-hoc count
+>    regressions; moving depletion inside the HMM likelihood (`--method lik`) detects `8PXAOX` ($z = 6.54$)
+>    and stays null on `C12`, while low-flux active movies sit below single-movie SNR. Production calls
+>    `kdig = 0` via condition/regime (`C12`) and splits active movies as `kdig = 0.64 * kloss` (~0.042
+>    4-parameter mean `|log10 err|` on `examples_kinetics`).
+> 5. **Wave 3 de-scoped:** Standalone Gillespie simulator (`src/simulate.py`), NPE/SBI (`src/npe.py`),
+>    STEP neural net (`src/net.py`), and Berglund lag-1 (`src/refine.py`) were cut and remain stubs.
 
 ---
 

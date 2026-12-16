@@ -4,7 +4,7 @@
 # - checks/installs Python deps (numba, pyarrow) into the user site
 # - unpacks the dataset zip into ./data_hub/ (upload Phage_tracking_kinetics_hackaton.zip to the
 #   repo root first, or let it try the Zenodo download)
-# - runs the golden oracle-HMM test as an end-to-end sanity check
+# - runs a 7-test smoke check (golden oracle-HMM + 6 contract tests; `pytest -q` runs all 13)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$PWD"

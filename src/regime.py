@@ -3,21 +3,25 @@
 `test/movies.csv` hides the condition, so particle (9NA / P22), max multivalency N (6 / 18),
 rel. LPS concentration and the kdig = 0 condition (C12) must be inferred from the tracks.
 
-Method (ported from Gregor's `pipeline/regime.py`, branch `exp/ngsolve-and-ml`, where it
-reached LOMO condition accuracy 0.96 on `data/`):
-  1. `extract_regime_features`: ~17 cheap, physically motivated movie summaries (arrival flux,
+Method (ported from Gregor's `pipeline/regime.py`, branch `exp/ngsolve-and-ml`):
+  1. `extract_regime_features`: 17 cheap, physically motivated movie summaries (arrival flux,
      localisation noise, censoring-aware survival, landing trend, diffusivity dynamic range,
      track-age relaxation, log(r^2) autocorrelations).
   2. Regularised discriminant analysis per exact `dt_s` stratum (pooled covariance shrunk
      toward its diagonal, blended toward class-diagonal variances), softmax with temperature.
-     dt identifies C10 (0.2 s) and C11 (5 s) exactly; the other 13 conditions share dt = 1 s.
+     `dt_s` identifies C10 (0.2 s) and C11 (5 s) exactly; the other 13 conditions share dt = 1 s.
 Condition probabilities map to particle / N / rel_lps_conc through `conditions.csv`.
+
+Verified LOMO-CV on `data/` (75 movies): condition 96.0% (72/75; C04/C09/C12 93.3%), particle
+100% (75/75), `n_max` 98.7% (74/75), `rel_lps_conc` 100%, `kdig = 0` (C12) call 100% (0 FP, 0 FN).
 
 CLI:
     python -m src.regime --out runs/v2            # features (cached), LOMO report, test predictions
 Writes `<out>/regime/{features_data.csv, features_test.csv, lomo_data.csv, lomo_report.json,
-regime_test.csv}`; `regime_test.csv` has movie_id, condition_id, particle, n_max, rel_lps_conc,
-p_condition, p_c12, and is what `python -m src.run_all assemble --regime-csv` consumes.
+regime_test.csv}`; `regime_test.csv` carries `movie_id, condition_id, particle, n_max,
+rel_lps_conc, p_condition, p_c12` (plus diagnostic 5-per-condition Hungarian `condition_balanced`,
+applied to output columns only with `--balanced`) and feeds `src.run_all fit --regime-csv`,
+`src.kdig --regime-csv`, `src.run_all assemble --regime-csv`, and `src.run_fallback --regime-csv`.
 """
 
 from __future__ import annotations

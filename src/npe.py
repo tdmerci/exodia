@@ -1,4 +1,8 @@
-"""Wave 3 (Agent C2) — Summary-statistic NPE / SBI for `kdig` debiasing and uncertainty."""
+"""[DE-SCOPED / SUPERSEDED STUB — see WORKPLAN.md §1] Wave 3 (C2) Summary-statistic NPE / SBI.
+
+Cut in favor of exact HMM in-likelihood depletion LRTs and condition-level `kdig` calling/pooling
+implemented in `src/kdig.py` and `src/regime.py`.
+"""
 
 from __future__ import annotations
 

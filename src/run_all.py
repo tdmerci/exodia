@@ -1,36 +1,42 @@
-"""Batch runner: parallel, checkpointed per-movie EM fits + submission assembly.
+"""Batch runner: parallel, checkpointed per-movie EM + L-BFGS polish fits & submission assembly.
 
-Fit (one job = one movie x one (particle, N) hypothesis; safe to kill and restart, finished
-jobs are skipped):
+Each job runs `src.fit.fit_movie` (gap-aware random-effect EM + central-difference L-BFGS-B
+likelihood polish by default; pass `--no-polish` to skip polish, `--n-starts` for multi-start).
+Safe to kill and restart: finished jobs (`<tag>.json`) are skipped.
 
-    python -m src.run_all fit --split data --out runs/v1 [--workers 32] [--hypotheses auto]
-    python -m src.run_all fit --split test --out runs/v1
+Fit:
+    python -m src.run_all fit --split data --out runs/v2 [--workers 16] [--hypotheses auto]
+    python -m src.run_all fit --split test --out runs/v2 [--workers 16]
+        [--regime-csv runs/v2/regime/regime_test.csv]
 
 Assemble a submission from whatever fits exist:
+    python -m src.run_all assemble --out runs/v2 --submission submission
+        --regime-csv runs/v2/regime/regime_test.csv --kdig-csv runs/v2/kdig/kdig.csv
 
-    python -m src.run_all assemble --out runs/v1 --submission submission
-        [--kdig-csv kdig.csv] [--regime-csv regime.csv]
+Hypotheses (`--hypotheses` / `--regime-csv`):
+  --regime-csv : overrides `auto` on blind `test/` movies so each movie is fitted ONLY under
+                 its `src.regime`-predicted `(particle, n_max)` (**75 jobs instead of 270**).
+  auto         : data/examples -> the known `(particle, N)` from `conditions.csv`;
+                 test with `dt != 1 s` -> `(9NA, 6)` (C10 and C11 are the only `dt != 1` conditions);
+                 other test movies -> all four `{9NA, P22} x {6, 18}`, chosen by max log-likelihood.
+  known        : only the known hypothesis (fails on test).
+  all          : all four everywhere (use on `data/` to validate likelihood-based regime selection).
 
-Hypotheses (`--hypotheses`):
-  auto  : data/examples -> the known (particle, N) from conditions.csv;
-          test with dt != 1 s -> (9NA, 6) (C10 and C11 are the only dt != 1 conditions, both 9NA N=6);
-          other test movies -> all four {9NA, P22} x {6, 18}, chosen by max log-likelihood.
-  known : only the known hypothesis (fails on test).
-  all   : all four everywhere (use on data/ to validate regime selection).
+Per-job output in `<out>/fits/<split>/<movie>__<particle>_N<n>[_c].{json,npz}`:
+  json = fitted kon, kloss, D_anchor, sigma, tau, loglik, polish metadata, timings (written LAST = completion marker)
+  npz  = `bonds_mean_round` (submitted) / `bonds_map` (int8, track-sorted order) and 60 s binned
+         posterior-expected statistics for `src.kdig`: `gain`, `loss`, `expo_gain = sum (N - E[k_prev]) dt g`,
+         `expo_loss = sum E[k_prev] dt g`, `bond_s = sum E[k] dt`, `particle_s`, `exits`, `landings`, `edges`.
 
-Per job output in `<out>/fits/<split>/<movie>__<particle>_N<n>[_c].{json,npz}`:
-  json = fitted kon, kloss, D_anchor, sigma, tau, loglik, timings (written LAST = completion marker)
-  npz  = bonds_mean_round / bonds_map (int8, track-sorted order) and 60 s binned
-         posterior-expected statistics for src.kdig: gain, loss, expo_gain = sum (N - E[k_prev]) dt g,
-         expo_loss = sum E[k_prev] dt g, bond_s = sum E[k] dt, particle_s, exits, landings, edges.
+Depletion round: `--c-profiles c.csv` (columns `movie_id, bin_start_s, bin_end_s, c`) refits the
+chosen movies with `kon_c(t) = kon * c(t)`, warm-started from the plain fit; tag suffix `_c`.
 
-Depletion round: `--c-profiles c.csv` (columns movie_id, bin_start_s, bin_end_s, c) refits the
-chosen movies with kon_c(t) = kon * c(t), warm-started from the plain fit; tag suffix `_c`.
-
-kdig/koff in `assemble` (until src.kdig provides `--kdig-csv` with movie_id, kdig, koff):
-  data movies of condition C12 -> kdig = 0 (inactive mutant, FZKVZK);
-  everything else -> kdig = r * kloss, koff = (1 - r) * kloss, r = 0.64 (mean of SAUJ7P 0.55,
-  X6BIQ3 0.73).
+`kdig`/`koff` in `assemble`:
+  - Production: pass `--kdig-csv <out>/kdig/kdig.csv` (from `src.kdig`) and `--regime-csv` so
+    both `data/` and blind `test/` `C12` movies receive `kdig = 0, koff = kloss`.
+  - Fallback when `--kdig-csv` is omitted: `data/` movies of condition `C12` -> `kdig = 0`;
+    everything else (including `test/` `C12`) -> `kdig = r * kloss`, `koff = (1 - r) * kloss`,
+    `r = 0.64` (mean of `SAUJ7P` 0.55 and `X6BIQ3` 0.73).
 """
 
 from __future__ import annotations
@@ -206,7 +212,7 @@ def cmd_fit(args) -> int:
     if not todo:
         return 0
 
-    # compile the numba kernel once in the parent (inherited by forked workers)
+    # compile the numba kernel once in the parent (inherited by forked workers on Linux; warms disk cache for spawn on Windows)
     smallest = min(todo, key=lambda j: j["cost"])
     t0 = time.time()
     fit_movie_em(load_movie(smallest["movie_id"], smallest["split"], pub), 6, "9NA", max_iter=1)

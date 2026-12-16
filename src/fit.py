@@ -1,22 +1,28 @@
-"""Wave 2 (B1) — Per-movie EM for (kon, kloss, D_anchor, sigma) on the birth-death diffusion HMM.
+"""Wave 2 (B1) — Per-movie EM + L-BFGS likelihood polish for (kon, kloss, D_anchor, sigma).
 
-Model: `step_var(k, g) = s_i * (4 * D(k) * dt * g + 4 * sigma^2)`, `D(k) = (1/D_body + k/D_anchor)^-1`,
-per-track random scale ln s_i ~ N(0, tau^2). tau is FIXED at 0.14 by default: measured 0.135/0.137
-from ground truth on 8PXAOX/BWPU3Z; fitting it runs away (0.415) on the heavily censored C12 movies
-and drags D_anchor down.
-with `D_body` FIXED per phage (2.13 9NA / 3.09 P22). Gap-aware transitions `expm(Q dt g)`.
+Model: `step_var(k, g) = s_i * (4 * D(k) * dt * g + 4 * sigma^2)`, with
+`D(k) = (1/D_body + k/D_anchor)^-1`, `D_body` FIXED per phage (2.13 9NA / 3.09 P22),
+gap-aware transitions `expm(Q dt g)`, and per-track random diffusion scale `ln s_i ~ N(0, tau^2)`.
+`tau` is FIXED at 0.14 by default (measured 0.135/0.137 from ground truth on 8PXAOX/BWPU3Z;
+fitting it runs away to 0.415 on the heavily censored C12 movies and drags D_anchor down).
 
-EM (exact for the discretely observed chain; no Van Loan needed):
-- E-step: `src.hmm.run_forward_backward` -> posteriors, pairwise posteriors by (kon_c bin, gap),
-  exit-state posteriors.
-- M-step, emission: maximise  sum_{g,k} -W_gk log v_gk - R_gk / v_gk  over (log D_anchor,
-  log sigma^2), with W_gk = sum gamma, R_gk = sum gamma * r2 over steps with gap g.
-- M-step, transitions: maximise  sum_{b,g} sum_ab xi_bg[a,b] log Pa_bg[a,b]
-  + sum_b sum_a exit_b[a] log pexit_b[a]  over (log kon, log kloss), where
-  kon_c[b] = kon * c[b] and c(t) is an optional EXTERNAL depletion profile (from src.kdig).
-  Without a profile c == 1 and `kon` is the movie-average kon*c.
+Production entry point — `fit_movie` = `(multi-start) EM` + `polish_mle` (on by default):
+- `fit_movie_em`: exact discrete-observation EM (no Van Loan needed):
+  - E-step: `src.hmm.run_forward_backward` -> posteriors, pairwise posteriors by (kon_c bin, gap),
+    exit-state posteriors.
+  - M-step, emission: maximise `sum_{g,k} -W_gk log v_gk - R_gk / v_gk` over `(log D_anchor,
+    log sigma^2)`, with `W_gk = sum gamma`, `R_gk = sum (gamma / s_i) * r2` over steps with gap `g`.
+  - M-step, transitions: maximise `sum_{b,g} sum_ab xi_bg[a,b] log Pa_bg[a,b]
+    + sum_b sum_a exit_b[a] log pexit_b[a]` over `(log kon, log kloss)`, where
+    `kon_c[b] = kon * c[b]` and `c(t)` is an optional EXTERNAL depletion profile (from `src.kdig`).
+    Without a profile `c == 1` and `kon` is the movie-average `kon*c`.
+- `fit_movie_em_multistart`: optional screening across deterministic ridge-straddling starts.
+- `polish_mle`: central-difference L-BFGS-B direct-likelihood refinement (`h = 1e-3` in log units).
+  40-iter EM crawls along the `D_anchor`/valency ridge stopping 5–34 log-lik units short of the
+  global optimum (confirmed unique by CMA-ES in `experiments/`); `polish_mle` reaches it in
+  73–190 evals, cutting `examples_kinetics` errors (`kon` 0.073 -> 0.028, `kloss` 0.051 -> 0.031).
 
-kloss = koff + kdig; splitting it is src.kdig's job.
+`kloss = koff + kdig`; splitting it is `src.kdig`'s job.
 """
 
 from __future__ import annotations
@@ -419,7 +425,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="skip the L-BFGS refinement of the EM optimum (on by default)")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
-    from src.io import load_movie  # owned by another work package
+    from src.io import load_movie  # local import to keep src.fit decoupled from parquet I/O
 
     pub = resolve_public_dir(args.public_dir)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -434,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
             verbose=args.verbose)
         hist.update(movie_id=mid, n_max=n_max, particle=particle, seconds=time.time() - t0)
         (args.out / f"{mid}_fit.json").write_text(json.dumps(hist, indent=1))
-        np.save(args.out / f"{mid}_bonds.npy", res.bonds_map)
+        np.save(args.out / f"{mid}_bonds.npy", res.bonds_map)  # diagnostic CLI; production run_all submits bonds_mean_round
         print(f"{mid}: kon={hist['kon']:.5f} kloss={hist['kloss']:.5f} "
               f"D_anchor={hist['D_anchor']:.4f} sigma={hist['sigma_um']:.4f} "
               f"iters={hist['n_iter']} ({hist['seconds']:.0f}s)")

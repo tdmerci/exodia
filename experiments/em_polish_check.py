@@ -4,6 +4,9 @@ For one movie: (a) EM as in production (max_iter 40), (b) EM continued from (a) 
 `--long-iter` more iterations with a negligible tolerance, (c) `src.fit.polish_mle` from (a).
 Reports log-likelihood, parameters, truth errors and bond accuracy for each.
 
+Verified finding (16 Dec): `src.fit.polish_mle` (central-difference L-BFGS-B) reaches the CMA-ES
+global optimum in 73–190 evaluations, whereas +200 extra EM iterations still crawl along the ridge.
+
     py -3.13 -E -m experiments.em_polish_check --split examples_kinetics --movie SAUJ7P --out <dir>
 """
 
