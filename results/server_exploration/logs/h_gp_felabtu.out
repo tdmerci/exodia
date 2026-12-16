@@ -1,0 +1,10 @@
+start Wed Dec 16 07:16:26 PM CET 2026 on felabtu with 8 cpus: gp --seeds 33 34 35 --pop 3000 --gens 80 --max-runs 8 --workers 8 --tag felabtu
+prior 0.067 pars 0.0001 seed 34: val 0.3988 test 0.4048 (pipeline 0.4902) size 12  (1.32 + (neg((log_exposure - 1.922)) - ((asinh_log_bf / -0.479) / 0.822)))
+prior 0.067 pars 0.0001 seed 35: val 0.3989 test 0.3997 (pipeline 0.4902) size 21  max(neg(log_power), (asinh_log_bf + max(((asinh_z - log_dt) - log(log_exposure)), min((asinh_z + (asinh_z + 3.085)), (1.177 - log_rel_lps)))))
+prior 0.067 pars 0.001 seed 34: val 0.3996 test 0.4046 (pipeline 0.4902) size 7  ((asinh_log_bf - log_power) + (asinh_z + 2.513))
+prior 0.067 pars 0.0001 seed 33: val 0.4021 test 0.4025 (pipeline 0.4902) size 17  (((2.556 + min(asinh_z, (((2.254 + asinh_log_bf) - (log_kon + log_exposure)) + asinh_log_bf))) + asinh_log_bf) - log_power)
+prior 0.067 pars 0.001 seed 33: val 0.4059 test 0.4045 (pipeline 0.4902) size 5  ((1.36 + asinh_z) - log_power)
+prior 0.067 pars 0.001 seed 35: val 0.4059 test 0.4045 (pipeline 0.4902) size 5  ((1.36 - log_power) + asinh_z)
+prior 0.3 pars 0.0003 seed 33: val 0.5873 test 0.5990 (pipeline 0.6768) size 11  ((asinh_z + (1.664 + min((asinh_log_bf - log_rel_lps), asinh_z))) - log_power)
+prior 0.3 pars 0.0003 seed 34: val 0.5878 test 0.5961 (pipeline 0.6768) size 15  (max(asinh_z, -1.191) + (min(asinh_z, asinh_log_bf) + (1.552 - max((asinh_z + log_exposure), log_power))))
+end Wed Dec 16 07:21:10 PM CET 2026

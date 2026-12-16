@@ -1,0 +1,7 @@
+shard 9/11: 436 movies to do, 0 already done
+  100/436  1912s  ok=100  hmm_exact=0.5496  base_exact=0.3651
+  200/436  3060s  ok=200  hmm_exact=0.5476  base_exact=0.3655
+  300/436  3790s  ok=300  hmm_exact=0.5306  base_exact=0.3651
+  400/436  4112s  ok=400  hmm_exact=0.5342  base_exact=0.3758
+  436/436  4144s  ok=436  hmm_exact=0.5406  base_exact=0.3880
+done -> <server-workdir>/runs/physics/D2_wide/results_009_of_011.csv

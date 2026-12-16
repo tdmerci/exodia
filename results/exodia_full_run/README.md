@@ -32,10 +32,9 @@ Bayes decoding.
 | `test_regimes_diagnostic.csv` | predicted condition, N, phage, confidence and activity call per test movie |
 | `cache/exodia/` | the 150 cached fits and decode markers written by the runner |
 | `logs/` | full-run log and example-movie log with the `score.py` numbers |
+| `bonds/` | the 150 submission bond files |
 
-The 150 bond files (580 MB) are not in the repository. They are on Gregor's laptop and on the
-server, and can be regenerated from the cached fits by rerunning the command above with
-`--out-dir` pointing at a copy of this folder.
+`bonds/` holds the 150 bond files (580 MB, one per movie: `track_id, frame, bonds`).
 
 ## Open points on the cut-or-not calls
 

@@ -1,0 +1,245 @@
+NVIDIA GeForce RTX 4090, 57 MiB
+{"device": "auto", "params": 5279122, "train_movies": 0, "val_movies": 40, "data": "<server-workdir>/data/D1_adapted", "out": "<server-workdir>/runs/frame/cnn_w192_d14", "extra": ["<server-workdir>/data/D2_wide", "<server-workdir>/data/D3_stress_fast", "<server-workdir>/data/D3_stress_n18", "<server-workdir>/data/D3_stress_highnoise", "<server-workdir>/data/D4_mismatch_het_hi", "<server-workdir>/data/D4_mismatch_het_none", "<server-workdir>/data/D4_mismatch_mob_hi", "<server-workdir>/data/D4_mismatch_gaps_hi"], "arch": "cnn", "width": 192, "depth": 14, "drop": 0.0, "L": 512, "batch": 256, "lr": 0.001, "wd": 0.01, "ord_weight": 0.5, "steps": 200000, "hours": 3.0, "eval_every": 2500, "test_movies": 300, "extra_movies": 60, "workers": 15, "seed": 0}
+/net/student<server-workdir>/code/experiments/dl_synth/train_frame.py:102: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  run_loss = 0.98 * run_loss + 0.02 * float(loss) if step > 1 else float(loss)
+step 250 loss 2.1476 ce 1.2507 seen 30M pos 0.79M pos/s
+step 500 loss 2.1574 ce 1.2548 seen 59M pos 0.81M pos/s
+step 750 loss 1.9698 ce 1.2612 seen 89M pos 0.82M pos/s
+step 1000 loss 1.9781 ce 1.0698 seen 118M pos 0.82M pos/s
+step 1250 loss 2.0549 ce 1.2365 seen 148M pos 0.82M pos/s
+step 1500 loss 1.8146 ce 1.1031 seen 177M pos 0.82M pos/s
+step 1750 loss 1.9051 ce 1.1599 seen 207M pos 0.83M pos/s
+step 2000 loss 1.7701 ce 1.2385 seen 237M pos 0.83M pos/s
+step 2250 loss 1.8675 ce 1.0938 seen 267M pos 0.83M pos/s
+step 2500 loss 1.7248 ce 1.1236 seen 296M pos 0.81M pos/s
+{"step": 2500, "hours": 0.1014050144619412, "seen_positions": 296300561, "loss": 1.7248460396406173, "val_n": 12782400, "val_arg_exact": 0.47929778445362375, "val_arg_abs": 0.6151610808611842, "val_mean_exact": 0.4770590812367005, "val_mean_abs": 0.6101360464388534, "val_movies": 40}
+step 2750 loss 1.7104 ce 1.1976 seen 326M pos 0.71M pos/s
+step 3000 loss 1.7267 ce 1.6085 seen 355M pos 0.69M pos/s
+step 3250 loss 1.7252 ce 2.3550 seen 385M pos 0.67M pos/s
+step 3500 loss 1.6753 ce 1.1391 seen 414M pos 0.66M pos/s
+step 3750 loss 1.7353 ce 1.1361 seen 444M pos 0.65M pos/s
+step 4000 loss 1.7158 ce 1.0898 seen 473M pos 0.64M pos/s
+step 4250 loss 1.7596 ce 1.1455 seen 503M pos 0.63M pos/s
+step 4500 loss 1.6295 ce 1.2363 seen 533M pos 0.62M pos/s
+step 4750 loss 1.6311 ce 1.0326 seen 562M pos 0.62M pos/s
+step 5000 loss 1.7894 ce 1.0552 seen 592M pos 0.61M pos/s
+{"step": 5000, "hours": 0.2685376846790314, "seen_positions": 591962810, "loss": 1.7893872584498816, "val_n": 12782400, "val_arg_exact": 0.4824943672549756, "val_arg_abs": 0.5957502503442234, "val_mean_exact": 0.47921916072099136, "val_mean_abs": 0.5925973213168106, "val_movies": 40}
+step 5250 loss 1.6669 ce 1.1072 seen 621M pos 0.61M pos/s
+step 5500 loss 1.6770 ce 1.2945 seen 651M pos 0.62M pos/s
+step 5750 loss 1.7600 ce 1.0430 seen 680M pos 0.63M pos/s
+step 6000 loss 1.6610 ce 0.9672 seen 710M pos 0.63M pos/s
+step 6250 loss 1.7316 ce 1.5117 seen 739M pos 0.64M pos/s
+step 6500 loss 1.7400 ce 1.0532 seen 769M pos 0.65M pos/s
+step 6750 loss 1.7247 ce 1.0669 seen 799M pos 0.65M pos/s
+step 7000 loss 1.7392 ce 1.2052 seen 829M pos 0.66M pos/s
+step 7250 loss 1.6249 ce 1.1173 seen 859M pos 0.66M pos/s
+step 7500 loss 1.7452 ce 1.7952 seen 888M pos 0.67M pos/s
+{"step": 7500, "hours": 0.369947715666559, "seen_positions": 888315090, "loss": 1.7452395312707814, "val_n": 12782400, "val_arg_exact": 0.4320777005883089, "val_arg_abs": 0.6726747715608963, "val_mean_exact": 0.42360034109400424, "val_mean_abs": 0.6827281261734885, "val_movies": 40}
+step 7750 loss 1.6197 ce 1.2356 seen 918M pos 0.67M pos/s
+step 8000 loss 1.7237 ce 1.3236 seen 948M pos 0.67M pos/s
+step 8250 loss 1.6634 ce 1.0700 seen 977M pos 0.68M pos/s
+step 8500 loss 1.6622 ce 1.5389 seen 1007M pos 0.68M pos/s
+step 8750 loss 1.7148 ce 1.4950 seen 1037M pos 0.68M pos/s
+step 9000 loss 1.7085 ce 1.4733 seen 1067M pos 0.69M pos/s
+step 9250 loss 1.6750 ce 1.5189 seen 1097M pos 0.69M pos/s
+step 9500 loss 1.6760 ce 1.0986 seen 1126M pos 0.69M pos/s
+step 9750 loss 1.7254 ce 1.1407 seen 1156M pos 0.70M pos/s
+step 10000 loss 1.7621 ce 1.4015 seen 1185M pos 0.70M pos/s
+{"step": 10000, "hours": 0.47128339595264856, "seen_positions": 1185425992, "loss": 1.7621144291345454, "val_n": 12782400, "val_arg_exact": 0.48452035611465766, "val_arg_abs": 0.5958588371510828, "val_mean_exact": 0.48554066528977347, "val_mean_abs": 0.5904932563524846, "val_movies": 40}
+step 10250 loss 1.6849 ce 1.2192 seen 1215M pos 0.70M pos/s
+step 10500 loss 1.7122 ce 1.3471 seen 1245M pos 0.70M pos/s
+step 10750 loss 1.7946 ce 1.0637 seen 1274M pos 0.70M pos/s
+step 11000 loss 1.6014 ce 1.0912 seen 1304M pos 0.71M pos/s
+step 11250 loss 1.7445 ce 1.6732 seen 1333M pos 0.71M pos/s
+step 11500 loss 1.6975 ce 1.5679 seen 1363M pos 0.71M pos/s
+step 11750 loss 1.7148 ce 1.3421 seen 1392M pos 0.71M pos/s
+step 12000 loss 1.7045 ce 1.0253 seen 1422M pos 0.71M pos/s
+step 12250 loss 1.6926 ce 2.2737 seen 1452M pos 0.72M pos/s
+step 12500 loss 1.6991 ce 1.5388 seen 1481M pos 0.72M pos/s
+{"step": 12500, "hours": 0.5726151957114538, "seen_positions": 1481419464, "loss": 1.699080283607181, "val_n": 12782400, "val_arg_exact": 0.45204147890849916, "val_arg_abs": 0.6431480786080861, "val_mean_exact": 0.4436133277005883, "val_mean_abs": 0.6512435849292778, "val_movies": 40}
+step 12750 loss 1.6748 ce 1.2286 seen 1511M pos 0.72M pos/s
+step 13000 loss 1.6596 ce 1.0967 seen 1541M pos 0.72M pos/s
+step 13250 loss 1.7354 ce 1.0736 seen 1570M pos 0.72M pos/s
+step 13500 loss 1.6556 ce 0.9881 seen 1599M pos 0.72M pos/s
+step 13750 loss 1.6570 ce 1.1513 seen 1629M pos 0.72M pos/s
+step 14000 loss 1.6696 ce 1.2215 seen 1658M pos 0.73M pos/s
+step 14250 loss 1.6006 ce 1.1558 seen 1687M pos 0.73M pos/s
+step 14500 loss 1.6172 ce 0.8433 seen 1717M pos 0.73M pos/s
+step 14750 loss 1.6667 ce 1.8841 seen 1746M pos 0.73M pos/s
+step 15000 loss 1.6847 ce 1.3904 seen 1777M pos 0.73M pos/s
+{"step": 15000, "hours": 0.6739801523420546, "seen_positions": 1776544206, "loss": 1.684669070898245, "val_n": 12782400, "val_arg_exact": 0.4648874233320816, "val_arg_abs": 0.6451499718362749, "val_mean_exact": 0.47241644761547125, "val_mean_abs": 0.6247890849918638, "val_movies": 40}
+step 15250 loss 1.7598 ce 1.0354 seen 1807M pos 0.73M pos/s
+step 15500 loss 1.6969 ce 1.2920 seen 1836M pos 0.73M pos/s
+step 15750 loss 1.5729 ce 1.0843 seen 1865M pos 0.73M pos/s
+step 16000 loss 1.6597 ce 1.5523 seen 1895M pos 0.74M pos/s
+step 16250 loss 1.6015 ce 1.4432 seen 1925M pos 0.74M pos/s
+step 16500 loss 1.6565 ce 1.1195 seen 1955M pos 0.74M pos/s
+step 16750 loss 1.6874 ce 1.1658 seen 1985M pos 0.74M pos/s
+step 17000 loss 1.6599 ce 1.2156 seen 2014M pos 0.74M pos/s
+step 17250 loss 1.6406 ce 1.5058 seen 2044M pos 0.74M pos/s
+step 17500 loss 1.7016 ce 1.0611 seen 2074M pos 0.74M pos/s
+{"step": 17500, "hours": 0.7753729982508554, "seen_positions": 2073732842, "loss": 1.7015892340253584, "val_n": 12782400, "val_arg_exact": 0.48800851170359244, "val_arg_abs": 0.5916259857303793, "val_mean_exact": 0.4869105175866817, "val_mean_abs": 0.5882408624358493, "val_movies": 40}
+step 17750 loss 1.6587 ce 0.9870 seen 2103M pos 0.74M pos/s
+step 18000 loss 1.5754 ce 1.0870 seen 2133M pos 0.74M pos/s
+step 18250 loss 1.6479 ce 0.7181 seen 2162M pos 0.74M pos/s
+step 18500 loss 1.6590 ce 1.0129 seen 2192M pos 0.74M pos/s
+step 18750 loss 1.6308 ce 1.0670 seen 2221M pos 0.75M pos/s
+step 19000 loss 1.6856 ce 1.0697 seen 2251M pos 0.75M pos/s
+step 19250 loss 1.6440 ce 2.2828 seen 2280M pos 0.75M pos/s
+step 19500 loss 1.6454 ce 1.1584 seen 2310M pos 0.75M pos/s
+step 19750 loss 1.7538 ce 1.1114 seen 2339M pos 0.75M pos/s
+step 20000 loss 1.6116 ce 1.2480 seen 2368M pos 0.75M pos/s
+{"step": 20000, "hours": 0.8767680958244536, "seen_positions": 2368430589, "loss": 1.6115506041334178, "val_n": 12782400, "val_arg_exact": 0.49276489548128677, "val_arg_abs": 0.5905968362748779, "val_mean_exact": 0.4944598041056453, "val_mean_abs": 0.5810172581048942, "val_movies": 40}
+step 20250 loss 1.7378 ce 1.3419 seen 2398M pos 0.75M pos/s
+step 20500 loss 1.6906 ce 1.2215 seen 2428M pos 0.75M pos/s
+step 20750 loss 1.6522 ce 1.3070 seen 2457M pos 0.75M pos/s
+step 21000 loss 1.6752 ce 1.3001 seen 2488M pos 0.75M pos/s
+step 21250 loss 1.7102 ce 1.5319 seen 2517M pos 0.75M pos/s
+step 21500 loss 1.5973 ce 0.9056 seen 2547M pos 0.75M pos/s
+step 21750 loss 1.6865 ce 1.1759 seen 2576M pos 0.75M pos/s
+step 22000 loss 1.6427 ce 1.2569 seen 2606M pos 0.76M pos/s
+step 22250 loss 1.5873 ce 1.5140 seen 2635M pos 0.76M pos/s
+step 22500 loss 1.8506 ce 1.2245 seen 2665M pos 0.76M pos/s
+{"step": 22500, "hours": 0.9781725054317051, "seen_positions": 2665072818, "loss": 1.8505763921781606, "val_n": 12782400, "val_arg_exact": 0.49025558580548256, "val_arg_abs": 0.5910181968957317, "val_mean_exact": 0.493751799349105, "val_mean_abs": 0.579095396795594, "val_movies": 40}
+step 22750 loss 1.6596 ce 1.2268 seen 2695M pos 0.76M pos/s
+step 23000 loss 1.6269 ce 1.1828 seen 2725M pos 0.76M pos/s
+step 23250 loss 1.6463 ce 1.0429 seen 2754M pos 0.76M pos/s
+step 23500 loss 1.6643 ce 1.0135 seen 2784M pos 0.76M pos/s
+step 23750 loss 1.6458 ce 1.3731 seen 2814M pos 0.76M pos/s
+step 24000 loss 1.6506 ce 1.8478 seen 2843M pos 0.76M pos/s
+step 24250 loss 1.6075 ce 1.2916 seen 2873M pos 0.76M pos/s
+step 24500 loss 1.5715 ce 1.0902 seen 2901M pos 0.76M pos/s
+step 24750 loss 1.6765 ce 1.3333 seen 2931M pos 0.76M pos/s
+step 25000 loss 1.6658 ce 2.0597 seen 2961M pos 0.76M pos/s
+{"step": 25000, "hours": 1.0795553158389197, "seen_positions": 2960901027, "loss": 1.6657904132129608, "val_n": 12782400, "val_arg_exact": 0.49245924083114284, "val_arg_abs": 0.5808865314807861, "val_mean_exact": 0.488509043685067, "val_mean_abs": 0.5801427744398548, "val_movies": 40}
+step 25250 loss 1.6075 ce 0.7969 seen 2991M pos 0.76M pos/s
+step 25500 loss 1.6350 ce 1.5305 seen 3021M pos 0.76M pos/s
+step 25750 loss 1.6449 ce 1.5030 seen 3051M pos 0.76M pos/s
+step 26000 loss 1.7138 ce 1.0112 seen 3080M pos 0.76M pos/s
+step 26250 loss 1.6564 ce 1.1047 seen 3110M pos 0.76M pos/s
+step 26500 loss 1.6679 ce 0.8862 seen 3139M pos 0.76M pos/s
+step 26750 loss 1.6056 ce 1.0528 seen 3169M pos 0.76M pos/s
+step 27000 loss 1.6842 ce 1.2966 seen 3198M pos 0.77M pos/s
+step 27250 loss 1.6827 ce 1.2420 seen 3228M pos 0.77M pos/s
+step 27500 loss 1.7674 ce 1.5839 seen 3258M pos 0.77M pos/s
+{"step": 27500, "hours": 1.1809965439637502, "seen_positions": 3257828961, "loss": 1.7673687960416349, "val_n": 12782400, "val_arg_exact": 0.4940056640380523, "val_arg_abs": 0.5776356552760045, "val_mean_exact": 0.48421125923144326, "val_mean_abs": 0.5871355926899486, "val_movies": 40}
+step 27750 loss 1.5940 ce 1.0328 seen 3288M pos 0.77M pos/s
+step 28000 loss 1.7107 ce 1.4984 seen 3317M pos 0.77M pos/s
+step 28250 loss 1.6576 ce 0.7796 seen 3347M pos 0.77M pos/s
+step 28500 loss 1.6719 ce 1.1520 seen 3376M pos 0.77M pos/s
+step 28750 loss 1.6644 ce 1.0514 seen 3406M pos 0.77M pos/s
+step 29000 loss 1.6198 ce 1.2611 seen 3436M pos 0.77M pos/s
+step 29250 loss 1.6930 ce 1.0634 seen 3465M pos 0.77M pos/s
+step 29500 loss 1.6865 ce 1.8140 seen 3495M pos 0.77M pos/s
+step 29750 loss 1.6614 ce 1.0707 seen 3525M pos 0.77M pos/s
+step 30000 loss 1.5994 ce 1.6414 seen 3554M pos 0.77M pos/s
+{"step": 30000, "hours": 1.2824073988861509, "seen_positions": 3554450229, "loss": 1.5993866253570148, "val_n": 12782400, "val_arg_exact": 0.48889066216047067, "val_arg_abs": 0.5879926304919264, "val_mean_exact": 0.4900468613093003, "val_mean_abs": 0.5818260264113155, "val_movies": 40}
+step 30250 loss 1.6670 ce 1.6767 seen 3584M pos 0.77M pos/s
+step 30500 loss 1.7372 ce 1.4457 seen 3614M pos 0.77M pos/s
+step 30750 loss 1.6151 ce 1.6227 seen 3644M pos 0.77M pos/s
+step 31000 loss 1.6409 ce 1.3267 seen 3673M pos 0.77M pos/s
+step 31250 loss 1.6479 ce 1.6782 seen 3703M pos 0.77M pos/s
+step 31500 loss 1.6503 ce 1.1226 seen 3733M pos 0.77M pos/s
+step 31750 loss 1.6308 ce 1.0879 seen 3763M pos 0.77M pos/s
+step 32000 loss 1.6138 ce 1.0553 seen 3792M pos 0.77M pos/s
+step 32250 loss 1.7181 ce 1.7104 seen 3821M pos 0.77M pos/s
+step 32500 loss 1.6769 ce 1.2486 seen 3850M pos 0.77M pos/s
+{"step": 32500, "hours": 1.3837671709722943, "seen_positions": 3850204102, "loss": 1.676901515071739, "val_n": 12782400, "val_arg_exact": 0.5065753692577294, "val_arg_abs": 0.5575665759168857, "val_mean_exact": 0.5021585930654651, "val_mean_abs": 0.5593196113405933, "val_movies": 40}
+step 32750 loss 1.5936 ce 1.2058 seen 3880M pos 0.77M pos/s
+step 33000 loss 1.6585 ce 1.4336 seen 3909M pos 0.77M pos/s
+step 33250 loss 1.6499 ce 1.3634 seen 3938M pos 0.77M pos/s
+step 33500 loss 1.5839 ce 1.2487 seen 3968M pos 0.77M pos/s
+step 33750 loss 1.7183 ce 1.2812 seen 3998M pos 0.77M pos/s
+step 34000 loss 1.6478 ce 1.5665 seen 4028M pos 0.77M pos/s
+step 34250 loss 1.6441 ce 1.2168 seen 4057M pos 0.77M pos/s
+step 34500 loss 1.6242 ce 1.0409 seen 4087M pos 0.77M pos/s
+step 34750 loss 1.6765 ce 1.0109 seen 4117M pos 0.78M pos/s
+step 35000 loss 1.6136 ce 1.1900 seen 4146M pos 0.78M pos/s
+{"step": 35000, "hours": 1.485162818762991, "seen_positions": 4146416251, "loss": 1.6135996543371305, "val_n": 12782400, "val_arg_exact": 0.48399181687320064, "val_arg_abs": 0.5896178338966078, "val_mean_exact": 0.47848260107648016, "val_mean_abs": 0.595432078482914, "val_movies": 40}
+step 35250 loss 1.6508 ce 1.1333 seen 4176M pos 0.77M pos/s
+step 35500 loss 1.6849 ce 1.9540 seen 4206M pos 0.77M pos/s
+step 35750 loss 1.6453 ce 1.0401 seen 4236M pos 0.78M pos/s
+step 36000 loss 1.6658 ce 1.7792 seen 4266M pos 0.78M pos/s
+step 36250 loss 1.5503 ce 1.1385 seen 4295M pos 0.78M pos/s
+step 36500 loss 1.5977 ce 1.2386 seen 4325M pos 0.78M pos/s
+step 36750 loss 1.6487 ce 1.0855 seen 4354M pos 0.78M pos/s
+step 37000 loss 1.7656 ce 1.2869 seen 4384M pos 0.78M pos/s
+step 37250 loss 1.6787 ce 1.3635 seen 4413M pos 0.78M pos/s
+step 37500 loss 1.6333 ce 1.0343 seen 4443M pos 0.78M pos/s
+{"step": 37500, "hours": 1.5865511286258698, "seen_positions": 4443101940, "loss": 1.6332604511322524, "val_n": 12782400, "val_arg_exact": 0.480128614344724, "val_arg_abs": 0.6226699993741395, "val_mean_exact": 0.48718237576667917, "val_mean_abs": 0.6038423926649142, "val_movies": 40}
+step 37750 loss 1.6059 ce 1.0790 seen 4473M pos 0.78M pos/s
+step 38000 loss 1.6211 ce 1.3328 seen 4502M pos 0.78M pos/s
+step 38250 loss 1.5842 ce 1.2145 seen 4533M pos 0.78M pos/s
+step 38500 loss 1.6606 ce 1.1279 seen 4562M pos 0.78M pos/s
+step 38750 loss 1.6688 ce 1.2220 seen 4592M pos 0.78M pos/s
+step 39000 loss 1.6592 ce 1.5142 seen 4621M pos 0.78M pos/s
+step 39250 loss 1.6933 ce 1.1975 seen 4651M pos 0.78M pos/s
+step 39500 loss 1.6513 ce 1.3049 seen 4680M pos 0.78M pos/s
+step 39750 loss 1.6102 ce 1.1462 seen 4710M pos 0.78M pos/s
+step 40000 loss 1.6179 ce 1.4462 seen 4740M pos 0.78M pos/s
+{"step": 40000, "hours": 1.6878782227304248, "seen_positions": 4740417717, "loss": 1.6178503907947077, "val_n": 12782400, "val_arg_exact": 0.5090315590186506, "val_arg_abs": 0.5535876674176994, "val_mean_exact": 0.5056122480911253, "val_mean_abs": 0.5535666228564275, "val_movies": 40}
+step 40250 loss 1.5840 ce 1.3121 seen 4770M pos 0.78M pos/s
+step 40500 loss 1.6727 ce 1.2804 seen 4800M pos 0.78M pos/s
+step 40750 loss 1.6164 ce 1.5049 seen 4830M pos 0.78M pos/s
+step 41000 loss 1.7314 ce 1.2174 seen 4859M pos 0.78M pos/s
+step 41250 loss 1.6436 ce 1.1815 seen 4889M pos 0.78M pos/s
+step 41500 loss 1.6254 ce 1.4401 seen 4919M pos 0.78M pos/s
+step 41750 loss 1.6555 ce 1.1320 seen 4948M pos 0.78M pos/s
+step 42000 loss 1.6704 ce 1.2594 seen 4978M pos 0.78M pos/s
+step 42250 loss 1.5598 ce 1.2143 seen 5007M pos 0.78M pos/s
+step 42500 loss 1.6465 ce 0.7973 seen 5036M pos 0.78M pos/s
+{"step": 42500, "hours": 1.7892862700091468, "seen_positions": 5036073319, "loss": 1.6465464781119306, "val_n": 12782400, "val_arg_exact": 0.4917648485417449, "val_arg_abs": 0.5858290305419952, "val_mean_exact": 0.4931458098635624, "val_mean_abs": 0.5781157685567656, "val_movies": 40}
+step 42750 loss 1.6794 ce 1.0406 seen 5066M pos 0.78M pos/s
+step 43000 loss 1.5818 ce 1.1761 seen 5095M pos 0.78M pos/s
+step 43250 loss 1.6354 ce 1.2066 seen 5125M pos 0.78M pos/s
+step 43500 loss 1.6027 ce 1.3119 seen 5154M pos 0.78M pos/s
+step 43750 loss 1.7310 ce 2.2292 seen 5184M pos 0.78M pos/s
+step 44000 loss 1.6869 ce 1.5307 seen 5213M pos 0.78M pos/s
+step 44250 loss 1.6319 ce 1.4200 seen 5243M pos 0.78M pos/s
+step 44500 loss 1.6378 ce 1.1882 seen 5272M pos 0.78M pos/s
+step 44750 loss 1.5733 ce 1.1521 seen 5302M pos 0.78M pos/s
+step 45000 loss 1.6339 ce 1.0154 seen 5332M pos 0.78M pos/s
+{"step": 45000, "hours": 1.8905749648809433, "seen_positions": 5331511379, "loss": 1.6339210649102789, "val_n": 12782400, "val_arg_exact": 0.4850590655901865, "val_arg_abs": 0.6031536331205407, "val_mean_exact": 0.49044749029916135, "val_mean_abs": 0.5889440950056327, "val_movies": 40}
+step 45250 loss 1.6441 ce 0.9692 seen 5361M pos 0.78M pos/s
+step 45500 loss 1.7134 ce 1.4595 seen 5391M pos 0.78M pos/s
+step 45750 loss 1.6438 ce 1.0503 seen 5420M pos 0.78M pos/s
+step 46000 loss 1.6060 ce 1.1392 seen 5449M pos 0.78M pos/s
+step 46250 loss 1.5902 ce 0.9643 seen 5479M pos 0.78M pos/s
+step 46500 loss 1.6670 ce 1.1499 seen 5508M pos 0.78M pos/s
+step 46750 loss 1.5690 ce 1.0711 seen 5537M pos 0.78M pos/s
+step 47000 loss 1.6132 ce 1.6007 seen 5567M pos 0.78M pos/s
+step 47250 loss 1.6619 ce 1.4984 seen 5596M pos 0.78M pos/s
+step 47500 loss 1.6862 ce 1.0328 seen 5626M pos 0.78M pos/s
+{"step": 47500, "hours": 1.9919125344355901, "seen_positions": 5625746742, "loss": 1.686154057959298, "val_n": 12782400, "val_arg_exact": 0.49193328326448865, "val_arg_abs": 0.5799749655776693, "val_mean_exact": 0.48839560645888097, "val_mean_abs": 0.5806983039178871, "val_movies": 40}
+step 47750 loss 1.6812 ce 1.1655 seen 5655M pos 0.78M pos/s
+step 48000 loss 1.5974 ce 1.1739 seen 5684M pos 0.78M pos/s
+step 48250 loss 1.7040 ce 1.8582 seen 5714M pos 0.78M pos/s
+step 48500 loss 1.6351 ce 1.1570 seen 5744M pos 0.78M pos/s
+step 48750 loss 1.5943 ce 1.1866 seen 5773M pos 0.78M pos/s
+step 49000 loss 1.6923 ce 1.5748 seen 5803M pos 0.78M pos/s
+step 49250 loss 1.6662 ce 1.1911 seen 5833M pos 0.79M pos/s
+step 49500 loss 1.6521 ce 0.9047 seen 5862M pos 0.79M pos/s
+step 49750 loss 1.6023 ce 1.1349 seen 5892M pos 0.79M pos/s
+step 50000 loss 1.6606 ce 1.3242 seen 5922M pos 0.79M pos/s
+{"step": 50000, "hours": 2.0932670009798473, "seen_positions": 5921637021, "loss": 1.6605919010556314, "val_n": 12782400, "val_arg_exact": 0.49700572662410814, "val_arg_abs": 0.5675058674427338, "val_mean_exact": 0.4919715389911128, "val_mean_abs": 0.572028179371636, "val_movies": 40}
+step 50250 loss 1.6002 ce 1.0735 seen 5951M pos 0.79M pos/s
+step 50500 loss 1.6772 ce 1.3252 seen 5981M pos 0.79M pos/s
+step 50750 loss 1.6986 ce 1.0218 seen 6010M pos 0.79M pos/s
+step 51000 loss 1.7185 ce 0.8480 seen 6040M pos 0.79M pos/s
+step 51250 loss 1.6656 ce 1.5323 seen 6070M pos 0.79M pos/s
+step 51500 loss 1.6328 ce 1.4622 seen 6100M pos 0.79M pos/s
+step 51750 loss 1.7312 ce 1.6611 seen 6130M pos 0.79M pos/s
+step 52000 loss 1.6747 ce 1.2056 seen 6160M pos 0.79M pos/s
+step 52250 loss 1.5916 ce 0.9625 seen 6190M pos 0.79M pos/s
+step 52500 loss 1.6361 ce 1.1121 seen 6219M pos 0.79M pos/s
+{"step": 52500, "hours": 2.1945446507136026, "seen_positions": 6219322511, "loss": 1.636116623993579, "val_n": 12782400, "val_arg_exact": 0.49328678495431216, "val_arg_abs": 0.5772946395043185, "val_mean_exact": 0.4928723087995994, "val_mean_abs": 0.5726573256978346, "val_movies": 40}
+step 52750 loss 1.6394 ce 1.0647 seen 6249M pos 0.79M pos/s
+step 53000 loss 1.5424 ce 1.1785 seen 6278M pos 0.79M pos/s
+step 53250 loss 1.6407 ce 1.7538 seen 6308M pos 0.79M pos/s
+step 53500 loss 1.6806 ce 1.1688 seen 6338M pos 0.79M pos/s
+step 53750 loss 1.5755 ce 1.0200 seen 6367M pos 0.79M pos/s
+step 54000 loss 1.6626 ce 1.0639 seen 6397M pos 0.79M pos/s
+step 54250 loss 1.7363 ce 1.1435 seen 6427M pos 0.79M pos/s
+step 54500 loss 1.6491 ce 0.8105 seen 6456M pos 0.79M pos/s
+step 54750 loss 1.6171 ce 1.4129 seen 6486M pos 0.79M pos/s

@@ -1,0 +1,10 @@
+start Wed Dec 16 07:16:26 PM CET 2026 on felab02 with 8 cpus: gp --seeds 3 4 5 --pop 3000 --gens 80 --max-runs 8 --workers 8 --tag felab02
+prior 0.067 pars 0.0001 seed 4: val 0.3934 test 0.4014 (pipeline 0.4902) size 16  (asinh_z + (((2.427 - tanh((log_exposure * max(min(log_exposure, log_kloss), log_kon)))) + asinh_log_bf) - log_power))
+prior 0.067 pars 0.0001 seed 5: val 0.3955 test 0.3955 (pipeline 0.4902) size 16  (sqrt(tanh(sqrt((asinh_z + (3.028 + tanh((-0.694 - log_kloss))))))) + tanh((asinh_log_bf - log_exposure)))
+prior 0.067 pars 0.0001 seed 3: val 0.3985 test 0.3980 (pipeline 0.4902) size 19  (asinh_log_bf + (neg(log_power) + max((depletion - log_dt), (min((log_kon * asinh_log_bf), min(tanh(log_n_tracks), asinh_z)) + 2.513))))
+prior 0.067 pars 0.001 seed 3: val 0.3996 test 0.4046 (pipeline 0.4902) size 7  ((asinh_z + (asinh_log_bf - log_power)) + 2.513)
+prior 0.067 pars 0.001 seed 5: val 0.3996 test 0.4046 (pipeline 0.4902) size 7  ((asinh_log_bf - log_power) + (2.514 + asinh_z))
+prior 0.067 pars 0.001 seed 4: val 0.4039 test 0.4041 (pipeline 0.4902) size 6  (asinh_log_bf + sqrt((1.635 - log_exposure)))
+prior 0.3 pars 0.0003 seed 3: val 0.5958 test 0.5926 (pipeline 0.6768) size 16  min((((asinh_log_bf - tanh(tanh(log_power))) - -1.47) + asinh_z), ((tanh(asinh_log_bf) - log_exposure) - -1.457))
+prior 0.3 pars 0.0003 seed 4: val 0.5999 test 0.6025 (pipeline 0.6768) size 16  ((asinh_log_bf + tanh(max(((log_power - -0.943) - asinh_log_bf), 0.415))) + ((0.5 + asinh_z) - log_power))
+end Wed Dec 16 07:21:45 PM CET 2026

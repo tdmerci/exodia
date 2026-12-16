@@ -1,0 +1,47 @@
+shard 0/1: 297 movies to do, 0 already done
+  100/297  392s  ok=100  hmm_exact=0.5297  base_exact=0.4096
+  200/297  468s  ok=200  hmm_exact=0.5247  base_exact=0.3981
+  297/297  484s  ok=297  hmm_exact=0.5393  base_exact=0.4213
+done -> <server-workdir>/runs/physics/D3_stress_inactive/results_000_of_001.csv
+shard 0/1: 298 movies to do, 0 already done
+  100/298  437s  ok=100  hmm_exact=0.5350  base_exact=0.4167
+  200/298  471s  ok=200  hmm_exact=0.5312  base_exact=0.4046
+  298/298  481s  ok=298  hmm_exact=0.5460  base_exact=0.4271
+done -> <server-workdir>/runs/physics/D3_stress_weak/results_000_of_001.csv
+shard 0/1: 289 movies to do, 0 already done
+  100/289  881s  ok=100  hmm_exact=0.2937  base_exact=0.2257
+  200/289  881s  ok=200  hmm_exact=0.2947  base_exact=0.2168
+  289/289  905s  ok=289  hmm_exact=0.3066  base_exact=0.2234
+done -> <server-workdir>/runs/physics/D3_stress_n18/results_000_of_001.csv
+shard 0/1: 300 movies to do, 0 already done
+  100/300  308s  ok=100  hmm_exact=0.5435  base_exact=0.3778
+  200/300  308s  ok=200  hmm_exact=0.5270  base_exact=0.3661
+  300/300  308s  ok=300  hmm_exact=0.5430  base_exact=0.3982
+done -> <server-workdir>/runs/physics/D3_stress_fewtracks/results_000_of_001.csv
+shard 0/1: 299 movies to do, 0 already done
+  100/299  501s  ok=100  hmm_exact=0.5350  base_exact=0.4073
+  200/299  501s  ok=200  hmm_exact=0.5322  base_exact=0.4056
+  299/299  501s  ok=299  hmm_exact=0.5438  base_exact=0.4259
+done -> <server-workdir>/runs/physics/D3_stress_highnoise/results_000_of_001.csv
+shard 0/1: 273 movies to do, 0 already done
+  100/273  1120s  ok=100  hmm_exact=0.6593  base_exact=0.4601
+  200/273  1416s  ok=200  hmm_exact=0.6733  base_exact=0.4731
+  273/273  1493s  ok=273  hmm_exact=0.6950  base_exact=0.5044
+done -> <server-workdir>/runs/physics/D3_stress_fast/results_000_of_001.csv
+shard 0/1: 296 movies to do, 0 already done
+  100/296  390s  ok=100  hmm_exact=0.5324  base_exact=0.4382
+  200/296  500s  ok=200  hmm_exact=0.5271  base_exact=0.4331
+  296/296  500s  ok=296  hmm_exact=0.5298  base_exact=0.4435
+done -> <server-workdir>/runs/physics/D4_mismatch_het_hi/results_000_of_001.csv
+shard 0/1: 297 movies to do, 0 already done
+  100/297  369s  ok=100  hmm_exact=0.5776  base_exact=0.4228
+  200/297  437s  ok=200  hmm_exact=0.5851  base_exact=0.4381
+  297/297  437s  ok=297  hmm_exact=0.5907  base_exact=0.4580
+done -> <server-workdir>/runs/physics/D4_mismatch_het_none/results_000_of_001.csv
+shard 0/1: 297 movies to do, 0 already done
+  100/297  457s  ok=100  hmm_exact=0.5255  base_exact=0.3401
+  200/297  459s  ok=200  hmm_exact=0.5307  base_exact=0.3533
+  297/297  479s  ok=297  hmm_exact=0.5388  base_exact=0.3715
+done -> <server-workdir>/runs/physics/D4_mismatch_mob_hi/results_000_of_001.csv
+shard 0/1: 297 movies to do, 0 already done
+[2026-12-16T18:22:25.362] error: *** JOB 88987 ON student CANCELLED AT 2026-12-16T18:22:25 DUE to SIGNAL Terminated ***

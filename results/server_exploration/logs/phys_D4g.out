@@ -1,0 +1,5 @@
+shard 0/1: 297 movies to do, 0 already done
+  100/297  368s  ok=100  hmm_exact=0.5538  base_exact=0.4176
+  200/297  441s  ok=200  hmm_exact=0.5620  base_exact=0.4364
+  297/297  451s  ok=297  hmm_exact=0.5664  base_exact=0.4501
+done -> <server-workdir>/runs/physics/D4_mismatch_gaps_hi/results_000_of_001.csv

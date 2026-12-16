@@ -1,0 +1,190 @@
+{"device": "auto", "params": 2121688, "data": "<server-workdir>/data/D1_adapted", "out": "<server-workdir>/runs/rl/ppo_pure_cnn_w128", "extra": ["<server-workdir>/data/D2_wide", "<server-workdir>/data/D3_stress_fast", "<server-workdir>/data/D3_stress_n18", "<server-workdir>/data/D3_stress_highnoise", "<server-workdir>/data/D4_mismatch_het_hi", "<server-workdir>/data/D4_mismatch_het_none", "<server-workdir>/data/D4_mismatch_mob_hi", "<server-workdir>/data/D4_mismatch_gaps_hi"], "arch": "cnn", "width": 128, "depth": 12, "init": null, "L": 256, "envs": 512, "epochs": 3, "minibatches": 4, "lr": 0.0003, "gamma": 0.9, "lam": 0.9, "clip": 0.2, "ent": 0.01, "vf": 0.5, "aux_ce": 0.0, "r_abs": 0.5, "switch_cost": 0.0, "iters": 1000000000, "hours": 3.0, "eval_every": 500, "val_movies": 30, "test_movies": 150, "extra_movies": 40, "workers": 11, "seed": 0}
+it 50 reward -0.9265 exact 0.1749 abs 2.2027 switch 0.3848 pg 0.0061 vf 24.4017 ent 0.8743 | 6M env steps, 0.14M/s
+it 100 reward -0.4885 exact 0.2518 abs 1.4806 switch 0.0651 pg -0.0182 vf 16.1479 ent 0.2372 | 13M env steps, 0.15M/s
+it 150 reward -0.3594 exact 0.2820 abs 1.2828 switch 0.0392 pg -0.0046 vf 12.6453 ent 0.1927 | 19M env steps, 0.15M/s
+it 200 reward -0.1655 exact 0.3636 abs 1.0582 switch 0.0250 pg 0.0105 vf 10.9530 ent 0.1335 | 25M env steps, 0.15M/s
+it 250 reward -0.1891 exact 0.3539 abs 1.0860 switch 0.0190 pg 0.0127 vf 11.7848 ent 0.1296 | 31M env steps, 0.15M/s
+it 300 reward -0.1455 exact 0.3453 abs 0.9816 switch 0.0238 pg 0.0042 vf 11.1482 ent 0.1648 | 37M env steps, 0.15M/s
+it 350 reward -0.1260 exact 0.3582 abs 0.9684 switch 0.0317 pg 0.0004 vf 11.3751 ent 0.1812 | 44M env steps, 0.15M/s
+it 400 reward -0.1221 exact 0.3542 abs 0.9526 switch 0.0283 pg -0.0029 vf 11.5337 ent 0.1597 | 50M env steps, 0.16M/s
+it 450 reward -0.0980 exact 0.3544 abs 0.9048 switch 0.0287 pg 0.0024 vf 10.7105 ent 0.1938 | 56M env steps, 0.16M/s
+it 500 reward -0.0052 exact 0.4092 abs 0.8287 switch 0.0206 pg 0.0169 vf 10.9392 ent 0.1445 | 62M env steps, 0.16M/s
+{"iter": 500, "hours": 0.11082661039299435, "env_steps": 62229905, "train_reward": -0.005153966324935526, "train_exact": 0.40917867450751766, "train_abs": 0.8286652857546419, "train_switch": 0.020605862498616293, "train_pg": 0.016919054094446363, "train_vf": 10.939203663216613, "train_ent": 0.1444978610123997, "val_exact": 0.30827676174362006, "val_abs": 1.0611938273072732, "val_positions": 9159633}
+it 550 reward -0.0598 exact 0.3797 abs 0.8790 switch 0.0265 pg 0.0070 vf 10.9567 ent 0.1620 | 68M env steps, 0.15M/s
+it 600 reward -0.0264 exact 0.3890 abs 0.8309 switch 0.0259 pg 0.0088 vf 10.7067 ent 0.1670 | 75M env steps, 0.15M/s
+it 650 reward -0.1159 exact 0.3637 abs 0.9592 switch 0.0221 pg -0.0023 vf 11.2846 ent 0.1498 | 81M env steps, 0.15M/s
+it 700 reward -0.0148 exact 0.3869 abs 0.8035 switch 0.0261 pg 0.0084 vf 10.2572 ent 0.1492 | 87M env steps, 0.15M/s
+it 750 reward -0.0088 exact 0.3952 abs 0.8079 switch 0.0230 pg 0.0114 vf 10.5846 ent 0.1399 | 93M env steps, 0.15M/s
+it 800 reward -0.1064 exact 0.3677 abs 0.9482 switch 0.0347 pg 0.0019 vf 11.5649 ent 0.1488 | 100M env steps, 0.15M/s
+it 850 reward -0.0515 exact 0.3853 abs 0.8736 switch 0.0231 pg -0.0074 vf 11.3809 ent 0.1428 | 106M env steps, 0.15M/s
+it 900 reward -0.0573 exact 0.3762 abs 0.8669 switch 0.0249 pg -0.0062 vf 10.8262 ent 0.1395 | 112M env steps, 0.15M/s
+it 950 reward -0.0204 exact 0.3929 abs 0.8267 switch 0.0274 pg 0.0075 vf 11.2150 ent 0.1431 | 118M env steps, 0.15M/s
+it 1000 reward -0.0474 exact 0.3912 abs 0.8771 switch 0.0226 pg 0.0055 vf 11.4834 ent 0.1357 | 125M env steps, 0.15M/s
+{"iter": 1000, "hours": 0.22886506835619608, "env_steps": 124617152, "train_reward": -0.04739434720159308, "train_exact": 0.39117543907685637, "train_abs": 0.8771395725923801, "train_switch": 0.02260243917865121, "train_pg": 0.005505686992238549, "train_vf": 11.483367313071412, "train_ent": 0.13568946396924045, "val_exact": 0.36825427394307175, "val_abs": 0.8883746761469592, "val_positions": 9159633}
+it 1050 reward 0.0264 exact 0.4091 abs 0.7653 switch 0.0217 pg -0.0022 vf 10.6525 ent 0.1287 | 131M env steps, 0.15M/s
+it 1100 reward -0.0344 exact 0.4027 abs 0.8742 switch 0.0283 pg 0.0105 vf 10.9894 ent 0.1372 | 137M env steps, 0.15M/s
+it 1150 reward 0.0030 exact 0.3991 abs 0.7922 switch 0.0253 pg 0.0096 vf 10.6798 ent 0.1387 | 143M env steps, 0.15M/s
+it 1200 reward 0.0192 exact 0.4117 abs 0.7850 switch 0.0259 pg 0.0046 vf 10.1235 ent 0.1225 | 149M env steps, 0.15M/s
+it 1250 reward -0.0053 exact 0.3942 abs 0.7991 switch 0.0252 pg 0.0139 vf 10.4888 ent 0.1272 | 155M env steps, 0.15M/s
+it 1300 reward -0.0296 exact 0.3911 abs 0.8414 switch 0.0257 pg -0.0014 vf 10.5870 ent 0.1336 | 162M env steps, 0.15M/s
+it 1350 reward -0.0465 exact 0.3856 abs 0.8641 switch 0.0355 pg 0.0136 vf 10.6455 ent 0.1591 | 168M env steps, 0.15M/s
+it 1400 reward -0.0232 exact 0.3910 abs 0.8283 switch 0.0273 pg 0.0055 vf 10.4607 ent 0.1319 | 174M env steps, 0.15M/s
+it 1450 reward -0.0034 exact 0.3990 abs 0.8047 switch 0.0251 pg 0.0198 vf 10.6853 ent 0.1326 | 180M env steps, 0.15M/s
+it 1500 reward 0.0099 exact 0.4060 abs 0.7922 switch 0.0514 pg 0.0115 vf 10.0834 ent 0.1321 | 187M env steps, 0.15M/s
+{"iter": 1500, "hours": 0.34421604348553553, "env_steps": 186536738, "train_reward": 0.009904458986899206, "train_exact": 0.4060257877752867, "train_abs": 0.7922426543209529, "train_switch": 0.051447684141580255, "train_pg": 0.01150666457663686, "train_vf": 10.083362562609722, "train_ent": 0.13213609680978988, "val_exact": 0.3938836850777755, "val_abs": 0.7920661231732756, "val_positions": 9159633}
+it 1550 reward -0.0050 exact 0.4034 abs 0.8169 switch 0.0283 pg 0.0021 vf 10.4358 ent 0.1232 | 193M env steps, 0.15M/s
+it 1600 reward 0.0314 exact 0.4186 abs 0.7745 switch 0.0212 pg 0.0211 vf 10.3781 ent 0.1178 | 199M env steps, 0.15M/s
+it 1650 reward -0.1006 exact 0.3781 abs 0.9574 switch 0.0268 pg 0.0040 vf 11.1738 ent 0.1465 | 205M env steps, 0.15M/s
+it 1700 reward -0.0366 exact 0.3812 abs 0.8356 switch 0.0281 pg -0.0012 vf 10.4191 ent 0.1322 | 211M env steps, 0.15M/s
+it 1750 reward 0.0229 exact 0.4160 abs 0.7861 switch 0.0276 pg 0.0081 vf 10.6428 ent 0.1157 | 218M env steps, 0.15M/s
+it 1800 reward 0.0315 exact 0.4165 abs 0.7699 switch 0.0251 pg -0.0011 vf 10.4235 ent 0.1136 | 224M env steps, 0.15M/s
+it 1850 reward 0.0133 exact 0.4007 abs 0.7748 switch 0.0465 pg -0.0020 vf 10.0109 ent 0.1355 | 230M env steps, 0.15M/s
+it 1900 reward 0.0006 exact 0.4001 abs 0.7990 switch 0.0259 pg 0.0075 vf 10.7815 ent 0.1168 | 236M env steps, 0.15M/s
+it 1950 reward -0.0593 exact 0.3888 abs 0.8961 switch 0.0264 pg 0.0034 vf 10.9650 ent 0.1284 | 242M env steps, 0.15M/s
+it 2000 reward 0.0425 exact 0.4141 abs 0.7431 switch 0.0275 pg -0.0025 vf 9.9587 ent 0.1277 | 248M env steps, 0.15M/s
+{"iter": 2000, "hours": 0.45989731073379514, "env_steps": 248385955, "train_reward": 0.04251366150460833, "train_exact": 0.4140618574454839, "train_abs": 0.7430963859016713, "train_switch": 0.027510419182142858, "train_pg": -0.002485069823793065, "train_vf": 9.95871116030361, "train_ent": 0.12772936507672025, "val_exact": 0.4101204709839357, "val_abs": 0.7743401946344357, "val_positions": 9159633}
+it 2050 reward -0.0207 exact 0.3930 abs 0.8275 switch 0.0294 pg 0.0083 vf 10.7947 ent 0.1169 | 255M env steps, 0.15M/s
+it 2100 reward -0.0389 exact 0.3812 abs 0.8401 switch 0.0275 pg -0.0069 vf 10.5466 ent 0.1280 | 261M env steps, 0.15M/s
+it 2150 reward -0.0395 exact 0.3952 abs 0.8694 switch 0.0213 pg 0.0049 vf 11.3942 ent 0.1258 | 267M env steps, 0.15M/s
+it 2200 reward 0.0200 exact 0.4052 abs 0.7705 switch 0.0273 pg -0.0007 vf 10.5727 ent 0.1222 | 273M env steps, 0.15M/s
+it 2250 reward -0.0069 exact 0.3921 abs 0.7979 switch 0.0277 pg -0.0074 vf 10.5716 ent 0.1302 | 280M env steps, 0.15M/s
+it 2300 reward 0.0052 exact 0.3993 abs 0.7882 switch 0.0278 pg 0.0137 vf 11.2636 ent 0.1275 | 286M env steps, 0.15M/s
+it 2350 reward 0.0405 exact 0.4231 abs 0.7653 switch 0.0223 pg 0.0043 vf 10.5662 ent 0.0947 | 292M env steps, 0.15M/s
+it 2400 reward 0.0048 exact 0.4013 abs 0.7929 switch 0.0310 pg -0.0035 vf 10.7928 ent 0.1358 | 298M env steps, 0.15M/s
+it 2450 reward 0.0437 exact 0.4162 abs 0.7451 switch 0.0255 pg 0.0073 vf 10.2760 ent 0.1147 | 304M env steps, 0.15M/s
+it 2500 reward -0.0205 exact 0.3913 abs 0.8237 switch 0.0273 pg 0.0238 vf 10.2839 ent 0.1269 | 311M env steps, 0.15M/s
+{"iter": 2500, "hours": 0.5751980725924174, "env_steps": 310540660, "train_reward": -0.02052288537514509, "train_exact": 0.39131466441957385, "train_abs": 0.8236750989180047, "train_switch": 0.027299064264401256, "train_pg": 0.023820439612095387, "train_vf": 10.28385898189722, "train_ent": 0.126873591364704, "val_exact": 0.40700942930792094, "val_abs": 0.770439164975278, "val_positions": 9159633}
+it 2550 reward -0.0212 exact 0.3996 abs 0.8414 switch 0.0258 pg 0.0115 vf 10.3295 ent 0.1077 | 317M env steps, 0.15M/s
+it 2600 reward 0.0122 exact 0.4014 abs 0.7784 switch 0.0220 pg 0.0001 vf 10.3391 ent 0.1043 | 323M env steps, 0.15M/s
+it 2650 reward 0.0393 exact 0.4144 abs 0.7501 switch 0.0224 pg 0.0002 vf 10.8419 ent 0.1123 | 329M env steps, 0.15M/s
+it 2700 reward 0.0191 exact 0.4071 abs 0.7760 switch 0.0247 pg 0.0036 vf 10.8365 ent 0.1219 | 335M env steps, 0.15M/s
+it 2750 reward -0.0077 exact 0.3962 abs 0.8078 switch 0.0239 pg 0.0023 vf 10.5009 ent 0.1273 | 342M env steps, 0.15M/s
+it 2800 reward 0.0256 exact 0.4118 abs 0.7723 switch 0.0210 pg 0.0102 vf 10.6088 ent 0.0972 | 348M env steps, 0.15M/s
+it 2850 reward 0.0428 exact 0.4185 abs 0.7515 switch 0.0362 pg 0.0061 vf 10.5279 ent 0.1246 | 354M env steps, 0.15M/s
+it 2900 reward 0.0223 exact 0.4075 abs 0.7704 switch 0.0309 pg 0.0438 vf 10.0884 ent 0.1406 | 360M env steps, 0.15M/s
+it 2950 reward 0.0164 exact 0.4098 abs 0.7868 switch 0.0319 pg 0.0077 vf 10.5056 ent 0.1074 | 366M env steps, 0.15M/s
+it 3000 reward 0.0394 exact 0.4186 abs 0.7584 switch 0.0274 pg -0.0075 vf 10.5940 ent 0.1012 | 373M env steps, 0.15M/s
+{"iter": 3000, "hours": 0.6905005574226379, "env_steps": 372612503, "train_reward": 0.039372242626514085, "train_exact": 0.4185580717348273, "train_abs": 0.7583716611703792, "train_switch": 0.027410666801282003, "train_pg": -0.0074607866952992805, "train_vf": 10.59398680071489, "train_ent": 0.10121726894789913, "val_exact": 0.37746676094992015, "val_abs": 0.7837430822828818, "val_positions": 9159633}
+it 3050 reward 0.0861 exact 0.4411 abs 0.7101 switch 0.0264 pg 0.0026 vf 10.7503 ent 0.1067 | 379M env steps, 0.15M/s
+it 3100 reward -0.0063 exact 0.3979 abs 0.8083 switch 0.0286 pg 0.0019 vf 11.0332 ent 0.1286 | 385M env steps, 0.15M/s
+it 3150 reward -0.1518 exact 0.3792 abs 1.0620 switch 0.0764 pg 0.0125 vf 11.3326 ent 0.1235 | 391M env steps, 0.15M/s
+it 3200 reward 0.0335 exact 0.4286 abs 0.7902 switch 0.0346 pg 0.0088 vf 10.9434 ent 0.1159 | 397M env steps, 0.15M/s
+it 3250 reward 0.0194 exact 0.4112 abs 0.7837 switch 0.0265 pg -0.0037 vf 10.6015 ent 0.1134 | 404M env steps, 0.15M/s
+it 3300 reward 0.0349 exact 0.4176 abs 0.7654 switch 0.0299 pg 0.0108 vf 10.6812 ent 0.1106 | 410M env steps, 0.15M/s
+it 3350 reward 0.0046 exact 0.3974 abs 0.7856 switch 0.0273 pg 0.0034 vf 10.2322 ent 0.1115 | 416M env steps, 0.15M/s
+it 3400 reward 0.0249 exact 0.4100 abs 0.7702 switch 0.0274 pg 0.0117 vf 10.4417 ent 0.1119 | 422M env steps, 0.15M/s
+it 3450 reward 0.0611 exact 0.4273 abs 0.7323 switch 0.0230 pg 0.0009 vf 10.8183 ent 0.1019 | 429M env steps, 0.15M/s
+it 3500 reward 0.0152 exact 0.4183 abs 0.8061 switch 0.0266 pg 0.0002 vf 10.9801 ent 0.1077 | 435M env steps, 0.15M/s
+{"iter": 3500, "hours": 0.8067460992601183, "env_steps": 434921837, "train_reward": 0.015242813281480425, "train_exact": 0.41826872078164046, "train_abs": 0.8060518254786811, "train_switch": 0.02662585747092732, "train_pg": 0.00018428435709195654, "train_vf": 10.98011737342872, "train_ent": 0.1076636051610762, "val_exact": 0.3706490205448188, "val_abs": 0.8318076717702554, "val_positions": 9159633}
+it 3550 reward -0.0154 exact 0.4041 abs 0.8390 switch 0.0253 pg 0.0176 vf 10.9651 ent 0.1129 | 441M env steps, 0.15M/s
+it 3600 reward 0.0052 exact 0.4034 abs 0.7965 switch 0.0230 pg 0.0150 vf 10.7434 ent 0.1002 | 447M env steps, 0.15M/s
+it 3650 reward 0.0345 exact 0.4149 abs 0.7608 switch 0.0313 pg 0.0026 vf 10.1221 ent 0.1210 | 454M env steps, 0.15M/s
+it 3700 reward 0.0647 exact 0.4247 abs 0.7200 switch 0.0259 pg 0.0078 vf 10.8586 ent 0.1091 | 460M env steps, 0.15M/s
+it 3750 reward -0.0060 exact 0.4063 abs 0.8245 switch 0.0266 pg 0.0005 vf 11.0237 ent 0.1110 | 466M env steps, 0.15M/s
+it 3800 reward 0.0210 exact 0.4210 abs 0.8001 switch 0.0297 pg 0.0060 vf 10.6727 ent 0.0973 | 472M env steps, 0.15M/s
+it 3850 reward 0.0056 exact 0.4234 abs 0.8356 switch 0.0286 pg 0.0010 vf 10.8087 ent 0.0953 | 479M env steps, 0.15M/s
+it 3900 reward 0.0430 exact 0.4302 abs 0.7743 switch 0.0275 pg -0.0052 vf 10.2813 ent 0.1062 | 485M env steps, 0.15M/s
+it 3950 reward 0.0273 exact 0.4187 abs 0.7828 switch 0.0275 pg 0.0136 vf 10.7995 ent 0.1117 | 491M env steps, 0.15M/s
+it 4000 reward 0.0162 exact 0.4074 abs 0.7825 switch 0.0263 pg 0.0040 vf 10.7766 ent 0.1066 | 497M env steps, 0.15M/s
+{"iter": 4000, "hours": 0.9221441062291463, "env_steps": 496989320, "train_reward": 0.016203166336747316, "train_exact": 0.4074367239494576, "train_abs": 0.7824671116400936, "train_switch": 0.026321108472764726, "train_pg": 0.003971266771976007, "train_vf": 10.77660350707407, "train_ent": 0.10661250915696267, "val_exact": 0.36712977474097486, "val_abs": 0.9116228783402129, "val_positions": 9159633}
+it 4050 reward 0.0253 exact 0.4099 abs 0.7692 switch 0.0231 pg 0.0043 vf 10.6856 ent 0.0981 | 503M env steps, 0.15M/s
+it 4100 reward 0.0346 exact 0.4173 abs 0.7654 switch 0.0260 pg 0.0055 vf 10.4029 ent 0.0992 | 509M env steps, 0.15M/s
+it 4150 reward 0.0426 exact 0.4157 abs 0.7461 switch 0.0263 pg 0.0129 vf 10.4242 ent 0.1031 | 516M env steps, 0.15M/s
+it 4200 reward 0.0338 exact 0.4181 abs 0.7686 switch 0.0246 pg -0.0078 vf 10.8443 ent 0.1062 | 522M env steps, 0.15M/s
+it 4250 reward -0.0276 exact 0.3937 abs 0.8426 switch 0.0218 pg -0.0027 vf 10.2108 ent 0.0823 | 528M env steps, 0.15M/s
+it 4300 reward 0.0249 exact 0.4136 abs 0.7773 switch 0.0257 pg 0.0002 vf 10.7568 ent 0.1000 | 534M env steps, 0.15M/s
+it 4350 reward 0.0106 exact 0.4014 abs 0.7816 switch 0.0295 pg 0.0006 vf 10.2041 ent 0.1225 | 540M env steps, 0.15M/s
+it 4400 reward 0.0288 exact 0.4104 abs 0.7632 switch 0.0232 pg -0.0045 vf 10.8359 ent 0.0985 | 546M env steps, 0.15M/s
+it 4450 reward 0.0796 exact 0.4356 abs 0.7118 switch 0.0218 pg 0.0060 vf 10.1911 ent 0.0879 | 553M env steps, 0.15M/s
+it 4500 reward 0.0450 exact 0.4160 abs 0.7421 switch 0.0241 pg 0.0116 vf 10.4067 ent 0.1042 | 559M env steps, 0.15M/s
+{"iter": 4500, "hours": 1.0377762536870108, "env_steps": 558780958, "train_reward": 0.0449624248767027, "train_exact": 0.41603190240941207, "train_abs": 0.7421389564829856, "train_switch": 0.024094447789846412, "train_pg": 0.011612426657293265, "train_vf": 10.406746897788167, "train_ent": 0.10424775285936849, "val_exact": 0.4027262882694099, "val_abs": 0.7780212373137657, "val_positions": 9159633}
+it 4550 reward 0.0548 exact 0.4275 abs 0.7454 switch 0.0226 pg 0.0031 vf 10.5043 ent 0.0937 | 565M env steps, 0.15M/s
+it 4600 reward 0.0656 exact 0.4246 abs 0.7179 switch 0.0245 pg 0.0133 vf 10.3985 ent 0.1029 | 571M env steps, 0.15M/s
+it 4650 reward 0.0126 exact 0.4155 abs 0.8058 switch 0.0223 pg 0.0018 vf 11.1039 ent 0.0906 | 577M env steps, 0.15M/s
+it 4700 reward 0.0790 exact 0.4334 abs 0.7087 switch 0.0245 pg -0.0076 vf 10.0963 ent 0.0926 | 584M env steps, 0.15M/s
+it 4750 reward 0.0760 exact 0.4369 abs 0.7217 switch 0.0254 pg 0.0050 vf 10.4325 ent 0.0985 | 590M env steps, 0.15M/s
+it 4800 reward 0.1018 exact 0.4437 abs 0.6838 switch 0.0249 pg 0.0046 vf 9.8941 ent 0.1069 | 596M env steps, 0.15M/s
+it 4850 reward 0.0782 exact 0.4348 abs 0.7132 switch 0.0297 pg 0.0011 vf 10.2574 ent 0.1127 | 602M env steps, 0.15M/s
+it 4900 reward 0.0156 exact 0.4130 abs 0.7947 switch 0.0241 pg 0.0032 vf 11.2657 ent 0.0926 | 608M env steps, 0.15M/s
+it 4950 reward 0.0795 exact 0.4397 abs 0.7203 switch 0.0286 pg 0.0012 vf 10.0077 ent 0.1101 | 614M env steps, 0.15M/s
+it 5000 reward 0.0145 exact 0.4065 abs 0.7840 switch 0.0269 pg 0.0276 vf 10.7812 ent 0.1045 | 621M env steps, 0.15M/s
+{"iter": 5000, "hours": 1.1537801773018308, "env_steps": 620662181, "train_reward": 0.014495110499630672, "train_exact": 0.4065062755036901, "train_abs": 0.7840223326716257, "train_switch": 0.026911460542195086, "train_pg": 0.027601566323033934, "train_vf": 10.781205580004166, "train_ent": 0.10450420855969413, "val_exact": 0.40884454650093516, "val_abs": 0.758633124274739, "val_positions": 9159633}
+it 5050 reward 0.0285 exact 0.4151 abs 0.7733 switch 0.0331 pg 0.0052 vf 10.4897 ent 0.1215 | 627M env steps, 0.15M/s
+it 5100 reward 0.0695 exact 0.4279 abs 0.7169 switch 0.0270 pg 0.0027 vf 10.4885 ent 0.1010 | 633M env steps, 0.15M/s
+it 5150 reward 0.0558 exact 0.4184 abs 0.7253 switch 0.0463 pg 0.0035 vf 9.9916 ent 0.1570 | 639M env steps, 0.15M/s
+it 5200 reward 0.1099 exact 0.4584 abs 0.6970 switch 0.0344 pg -0.0074 vf 10.2644 ent 0.1229 | 645M env steps, 0.15M/s
+it 5250 reward 0.0606 exact 0.4254 abs 0.7295 switch 0.0356 pg 0.0037 vf 10.0114 ent 0.1226 | 652M env steps, 0.15M/s
+it 5300 reward 0.0821 exact 0.4428 abs 0.7215 switch 0.0256 pg -0.0080 vf 10.4343 ent 0.0940 | 658M env steps, 0.15M/s
+it 5350 reward 0.0820 exact 0.4354 abs 0.7068 switch 0.0274 pg -0.0013 vf 10.4452 ent 0.1059 | 664M env steps, 0.15M/s
+it 5400 reward 0.0073 exact 0.4091 abs 0.8036 switch 0.0308 pg 0.0039 vf 10.4097 ent 0.1124 | 670M env steps, 0.15M/s
+it 5450 reward 0.0278 exact 0.4113 abs 0.7669 switch 0.0290 pg 0.0039 vf 10.1855 ent 0.1004 | 676M env steps, 0.15M/s
+it 5500 reward -0.0628 exact 0.3761 abs 0.8778 switch 0.0292 pg 0.0052 vf 10.4089 ent 0.1136 | 683M env steps, 0.15M/s
+{"iter": 5500, "hours": 1.269642445643743, "env_steps": 682591005, "train_reward": -0.0627669559725569, "train_exact": 0.3761378040587282, "train_abs": 0.8778095201340703, "train_switch": 0.029205111301655935, "train_pg": 0.005174566854705022, "train_vf": 10.408934091978661, "train_ent": 0.11364663886640756, "val_exact": 0.3633287490885279, "val_abs": 0.9273553864003067, "val_positions": 9159633}
+it 5550 reward 0.0277 exact 0.4086 abs 0.7618 switch 0.0313 pg -0.0044 vf 10.2188 ent 0.1146 | 689M env steps, 0.15M/s
+it 5600 reward 0.0684 exact 0.4352 abs 0.7337 switch 0.0348 pg -0.0031 vf 10.3372 ent 0.1195 | 695M env steps, 0.15M/s
+it 5650 reward 0.0182 exact 0.4159 abs 0.7953 switch 0.0337 pg -0.0051 vf 10.3482 ent 0.1199 | 701M env steps, 0.15M/s
+it 5700 reward 0.0632 exact 0.4272 abs 0.7280 switch 0.0292 pg 0.0034 vf 9.9897 ent 0.1100 | 707M env steps, 0.15M/s
+it 5750 reward 0.0454 exact 0.4247 abs 0.7584 switch 0.0260 pg -0.0063 vf 10.3774 ent 0.0973 | 713M env steps, 0.15M/s
+it 5800 reward 0.0668 exact 0.4303 abs 0.7270 switch 0.0308 pg 0.0029 vf 9.9686 ent 0.1026 | 720M env steps, 0.15M/s
+it 5850 reward 0.0432 exact 0.4196 abs 0.7529 switch 0.0290 pg 0.0077 vf 11.1739 ent 0.1094 | 726M env steps, 0.15M/s
+it 5900 reward -0.0221 exact 0.3904 abs 0.8250 switch 0.0333 pg 0.0032 vf 10.7388 ent 0.1327 | 732M env steps, 0.15M/s
+it 5950 reward 0.0539 exact 0.4186 abs 0.7294 switch 0.0335 pg -0.0023 vf 9.9862 ent 0.1328 | 738M env steps, 0.15M/s
+it 6000 reward 0.0489 exact 0.4254 abs 0.7529 switch 0.0306 pg 0.0033 vf 10.7286 ent 0.1077 | 744M env steps, 0.15M/s
+{"iter": 6000, "hours": 1.3846486171748904, "env_steps": 744278091, "train_reward": 0.0489371326705961, "train_exact": 0.42538276750417103, "train_abs": 0.752891265733816, "train_switch": 0.03064042410858993, "train_pg": 0.0033464962388265306, "train_vf": 10.728646609140533, "train_ent": 0.10767198872265316, "val_exact": 0.4221640757877526, "val_abs": 0.7774824602688776, "val_positions": 9159633}
+it 6050 reward 0.0340 exact 0.4198 abs 0.7716 switch 0.0326 pg 0.0092 vf 10.4366 ent 0.1166 | 750M env steps, 0.15M/s
+it 6100 reward 0.0313 exact 0.4166 abs 0.7706 switch 0.0361 pg 0.0046 vf 10.6173 ent 0.1244 | 756M env steps, 0.15M/s
+it 6150 reward 0.0732 exact 0.4297 abs 0.7129 switch 0.0295 pg 0.0139 vf 10.2671 ent 0.1088 | 763M env steps, 0.15M/s
+it 6200 reward 0.0510 exact 0.4229 abs 0.7439 switch 0.0435 pg 0.0123 vf 10.0440 ent 0.1471 | 769M env steps, 0.15M/s
+it 6250 reward 0.0160 exact 0.4148 abs 0.7976 switch 0.0316 pg -0.0006 vf 10.6554 ent 0.1265 | 775M env steps, 0.15M/s
+it 6300 reward 0.0390 exact 0.4173 abs 0.7566 switch 0.0355 pg 0.0028 vf 10.0250 ent 0.1240 | 781M env steps, 0.15M/s
+it 6350 reward 0.0620 exact 0.4319 abs 0.7399 switch 0.0299 pg 0.0022 vf 10.6578 ent 0.1052 | 787M env steps, 0.15M/s
+it 6400 reward 0.0312 exact 0.4099 abs 0.7573 switch 0.0318 pg -0.0034 vf 10.1064 ent 0.1198 | 794M env steps, 0.15M/s
+it 6450 reward 0.0372 exact 0.4237 abs 0.7730 switch 0.0281 pg 0.0063 vf 10.9563 ent 0.1117 | 800M env steps, 0.15M/s
+it 6500 reward 0.0789 exact 0.4289 abs 0.7001 switch 0.0306 pg 0.0075 vf 9.9651 ent 0.1166 | 806M env steps, 0.15M/s
+{"iter": 6500, "hours": 1.5002771537171469, "env_steps": 806009655, "train_reward": 0.07886909714204397, "train_exact": 0.4289379614274441, "train_abs": 0.7001377326608321, "train_switch": 0.030566189586607943, "train_pg": 0.0074636522507428495, "train_vf": 9.965136083713626, "train_ent": 0.1166143475577003, "val_exact": 0.4065345194507247, "val_abs": 0.7537342380420701, "val_positions": 9159633}
+it 6550 reward 0.0070 exact 0.4015 abs 0.7889 switch 0.0299 pg 0.0001 vf 10.8203 ent 0.1101 | 812M env steps, 0.15M/s
+it 6600 reward 0.0396 exact 0.4142 abs 0.7493 switch 0.0324 pg 0.0101 vf 10.2664 ent 0.1215 | 818M env steps, 0.15M/s
+it 6650 reward 0.0863 exact 0.4357 abs 0.6987 switch 0.0317 pg 0.0027 vf 9.9089 ent 0.1161 | 825M env steps, 0.15M/s
+it 6700 reward 0.1123 exact 0.4540 abs 0.6834 switch 0.0270 pg 0.0100 vf 10.1696 ent 0.0970 | 831M env steps, 0.15M/s
+it 6750 reward 0.0043 exact 0.4065 abs 0.8043 switch 0.0286 pg 0.0160 vf 10.8448 ent 0.1095 | 837M env steps, 0.15M/s
+it 6800 reward -0.0131 exact 0.3944 abs 0.8151 switch 0.0281 pg 0.0011 vf 10.9541 ent 0.1112 | 843M env steps, 0.15M/s
+it 6850 reward 0.0470 exact 0.4229 abs 0.7517 switch 0.0341 pg 0.0056 vf 10.3263 ent 0.1141 | 850M env steps, 0.15M/s
+it 6900 reward 0.0239 exact 0.4249 abs 0.8019 switch 0.0260 pg -0.0050 vf 10.7708 ent 0.0950 | 856M env steps, 0.15M/s
+it 6950 reward 0.0171 exact 0.4153 abs 0.7964 switch 0.0279 pg -0.0049 vf 10.6738 ent 0.1030 | 862M env steps, 0.15M/s
+it 7000 reward 0.0384 exact 0.4182 abs 0.7594 switch 0.0274 pg -0.0005 vf 10.5878 ent 0.1037 | 868M env steps, 0.15M/s
+{"iter": 7000, "hours": 1.6153752754794226, "env_steps": 868081945, "train_reward": 0.03844997074554043, "train_exact": 0.41816368027777695, "train_abs": 0.7594274169060278, "train_switch": 0.027355740069403015, "train_pg": -0.0005151193976955542, "train_vf": 10.587829393713697, "train_ent": 0.10368819977424525, "val_exact": 0.4314880301426924, "val_abs": 0.7633352777343808, "val_positions": 9159633}
+it 7050 reward 0.0161 exact 0.4124 abs 0.7925 switch 0.0282 pg 0.0014 vf 10.5641 ent 0.1155 | 874M env steps, 0.15M/s
+it 7100 reward -0.0242 exact 0.4132 abs 0.8747 switch 0.0272 pg 0.0044 vf 10.6095 ent 0.0981 | 880M env steps, 0.15M/s
+it 7150 reward 0.1013 exact 0.4480 abs 0.6934 switch 0.0293 pg -0.0025 vf 10.1955 ent 0.1009 | 887M env steps, 0.15M/s
+it 7200 reward -0.0065 exact 0.3973 abs 0.8076 switch 0.0301 pg 0.0098 vf 10.7773 ent 0.1118 | 893M env steps, 0.15M/s
+it 7250 reward 0.0445 exact 0.4206 abs 0.7522 switch 0.0274 pg -0.0036 vf 10.6219 ent 0.1096 | 899M env steps, 0.15M/s
+it 7300 reward 0.0551 exact 0.4254 abs 0.7405 switch 0.0257 pg -0.0050 vf 10.3827 ent 0.1099 | 905M env steps, 0.15M/s
+it 7350 reward 0.0697 exact 0.4285 abs 0.7177 switch 0.0316 pg 0.0020 vf 10.4776 ent 0.1104 | 911M env steps, 0.15M/s
+it 7400 reward 0.0790 exact 0.4384 abs 0.7188 switch 0.0286 pg -0.0057 vf 10.5719 ent 0.1031 | 918M env steps, 0.15M/s
+it 7450 reward 0.0935 exact 0.4412 abs 0.6955 switch 0.0273 pg -0.0035 vf 10.6251 ent 0.1041 | 924M env steps, 0.15M/s
+it 7500 reward 0.0595 exact 0.4245 abs 0.7300 switch 0.0230 pg 0.0015 vf 10.9615 ent 0.0923 | 930M env steps, 0.15M/s
+{"iter": 7500, "hours": 1.7310329010089238, "env_steps": 929940406, "train_reward": 0.059527595886365234, "train_exact": 0.4245451659157082, "train_abs": 0.7300351474150932, "train_switch": 0.022958216058422725, "train_pg": 0.0014843406925642314, "train_vf": 10.96153144370092, "train_ent": 0.09225844766178258, "val_exact": 0.40454077144793904, "val_abs": 0.810966443742888, "val_positions": 9159633}
+it 7550 reward -0.0197 exact 0.3891 abs 0.8176 switch 0.0317 pg -0.0057 vf 10.4073 ent 0.1085 | 936M env steps, 0.15M/s
+it 7600 reward 0.0128 exact 0.4037 abs 0.7817 switch 0.0270 pg 0.0024 vf 10.7161 ent 0.1040 | 942M env steps, 0.15M/s
+it 7650 reward 0.0447 exact 0.4190 abs 0.7486 switch 0.0428 pg -0.0027 vf 9.9914 ent 0.1434 | 949M env steps, 0.15M/s
+it 7700 reward 0.0383 exact 0.4182 abs 0.7597 switch 0.0256 pg 0.0024 vf 11.1414 ent 0.0994 | 955M env steps, 0.15M/s
+it 7750 reward -0.0059 exact 0.4094 abs 0.8307 switch 0.0278 pg 0.0044 vf 10.9274 ent 0.1036 | 961M env steps, 0.15M/s
+it 7800 reward 0.0638 exact 0.4243 abs 0.7211 switch 0.0303 pg 0.0069 vf 9.8008 ent 0.1133 | 967M env steps, 0.15M/s
+it 7850 reward 0.0896 exact 0.4362 abs 0.6932 switch 0.0314 pg 0.0062 vf 9.9020 ent 0.1096 | 973M env steps, 0.15M/s
+it 7900 reward 0.0354 exact 0.4153 abs 0.7599 switch 0.0349 pg -0.0020 vf 10.5681 ent 0.1270 | 980M env steps, 0.15M/s
+it 7950 reward 0.0578 exact 0.4217 abs 0.7277 switch 0.0341 pg -0.0022 vf 10.0721 ent 0.1263 | 986M env steps, 0.15M/s
+it 8000 reward 0.0548 exact 0.4243 abs 0.7391 switch 0.0263 pg 0.0127 vf 11.0524 ent 0.1053 | 992M env steps, 0.15M/s
+{"iter": 8000, "hours": 1.8466024694840113, "env_steps": 992099030, "train_reward": 0.054767319366941444, "train_exact": 0.42433104128071875, "train_abs": 0.7391274437982789, "train_switch": 0.026339131261746734, "train_pg": 0.012680279443212561, "train_vf": 11.052444720302393, "train_ent": 0.10529622400455389, "val_exact": 0.4021123990448089, "val_abs": 0.7886743933954559, "val_positions": 9159633}
+it 8050 reward 0.0384 exact 0.4165 abs 0.7561 switch 0.0351 pg 0.0025 vf 10.3967 ent 0.1242 | 998M env steps, 0.15M/s
+it 8100 reward 0.0655 exact 0.4325 abs 0.7341 switch 0.0311 pg 0.0062 vf 10.4939 ent 0.1094 | 1005M env steps, 0.15M/s
+it 8150 reward 0.0546 exact 0.4277 abs 0.7462 switch 0.0284 pg 0.0121 vf 10.5776 ent 0.1061 | 1011M env steps, 0.15M/s
+it 8200 reward 0.0358 exact 0.4167 abs 0.7619 switch 0.0305 pg 0.0014 vf 10.8693 ent 0.1150 | 1017M env steps, 0.15M/s
+it 8250 reward 0.0132 exact 0.4017 abs 0.7770 switch 0.0386 pg 0.0087 vf 10.1513 ent 0.1325 | 1023M env steps, 0.15M/s
+it 8300 reward 0.1364 exact 0.4635 abs 0.6541 switch 0.0270 pg -0.0069 vf 9.7027 ent 0.0978 | 1029M env steps, 0.15M/s
+it 8350 reward 0.0567 exact 0.4222 abs 0.7310 switch 0.0315 pg 0.0053 vf 10.3062 ent 0.1147 | 1036M env steps, 0.15M/s
+it 8400 reward 0.0919 exact 0.4461 abs 0.7084 switch 0.0243 pg -0.0015 vf 11.4310 ent 0.0998 | 1042M env steps, 0.15M/s
+it 8450 reward 0.0921 exact 0.4461 abs 0.7079 switch 0.0237 pg -0.0055 vf 10.4864 ent 0.0872 | 1048M env steps, 0.15M/s
+it 8500 reward 0.0564 exact 0.4297 abs 0.7467 switch 0.0272 pg 0.0073 vf 11.1392 ent 0.1061 | 1054M env steps, 0.15M/s
+{"iter": 8500, "hours": 1.9622576869196362, "env_steps": 1054080900, "train_reward": 0.05638675744012092, "train_exact": 0.42974878328100213, "train_abs": 0.7467240432864249, "train_switch": 0.02719473940346656, "train_pg": 0.007299351620553788, "train_vf": 11.139152106393837, "train_ent": 0.10608003676053769, "val_exact": 0.39351674897891653, "val_abs": 0.7616746216797114, "val_positions": 9159633}
+it 8550 reward 0.0344 exact 0.4144 abs 0.7599 switch 0.0316 pg -0.0011 vf 10.6399 ent 0.1163 | 1060M env steps, 0.15M/s
+it 8600 reward 0.0903 exact 0.4415 abs 0.7024 switch 0.0294 pg -0.0049 vf 10.0470 ent 0.1052 | 1066M env steps, 0.15M/s

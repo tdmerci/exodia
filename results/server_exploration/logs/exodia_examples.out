@@ -1,0 +1,25 @@
+=== Running EXODIA (3d) on examples_bonds/ & examples_kinetics/ ===
+  [1/6] examples_bonds/BWPU3Z 370s (elapsed 370s)
+  [2/6] examples_kinetics/FZKVZK 420s (elapsed 420s)
+  [3/6] examples_bonds/9HV39E 498s (elapsed 498s)
+  [4/6] examples_kinetics/X6BIQ3 711s (elapsed 711s)
+  [5/6] examples_bonds/8PXAOX 753s (elapsed 753s)
+  [6/6] examples_kinetics/SAUJ7P 984s (elapsed 984s)
+  fit: 6 movies in 985s
+  [1/6] examples_kinetics/SAUJ7P 0s (elapsed 0s)
+  [2/6] examples_kinetics/FZKVZK 0s (elapsed 0s)
+  [3/6] examples_kinetics/X6BIQ3 0s (elapsed 0s)
+  [4/6] examples_bonds/BWPU3Z 40s (elapsed 40s)
+  [5/6] examples_bonds/8PXAOX 46s (elapsed 47s)
+  [6/6] examples_bonds/9HV39E 61s (elapsed 61s)
+  decode: 6 movies in 61s
+  [examples_bonds] 8PXAOX: kon=0.01980 koff=0.00440 kdig=0.01116 D=0.5729 kloss=0.01556 c_end=0.677 active=True
+  [examples_bonds] 9HV39E: kon=0.01092 koff=0.00320 kdig=0.00868 D=0.6706 kloss=0.01188 c_end=0.855 active=True
+  [examples_bonds] BWPU3Z: kon=0.00755 koff=0.00278 kdig=0.00000 D=0.4786 kloss=0.00278 c_end=1.000 active=False
+  [examples_kinetics] FZKVZK: kon=0.00643 koff=0.00384 kdig=0.00000 D=0.6408 kloss=0.00384 c_end=1.000 active=False
+  [examples_kinetics] SAUJ7P: kon=0.01722 koff=0.00943 kdig=0.01103 D=0.7050 kloss=0.02046 c_end=0.872 active=True
+  [examples_kinetics] X6BIQ3: kon=0.00818 koff=0.00298 kdig=0.00794 D=0.3840 kloss=0.01093 c_end=0.934 active=True
+
+Verified via public/score.py (verified=True) in 1053.6s:
+  Bonds overall : share_exact=0.5668, MAE=0.4615
+  Params log10  : kon=0.0047, koff=0.0115, kdig=0.0059, D_anchor=0.0219

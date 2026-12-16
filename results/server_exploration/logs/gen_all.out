@@ -1,0 +1,108 @@
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode adapted --seed 1 --n 20000 --out <server-workdir>/data/D1_adapted
+  500/20000 movies, 215M rows, 24s
+  1000/20000 movies, 433M rows, 36s
+  1500/20000 movies, 626M rows, 43s
+  2000/20000 movies, 835M rows, 53s
+  2500/20000 movies, 1049M rows, 58s
+  3000/20000 movies, 1267M rows, 65s
+  3500/20000 movies, 1459M rows, 71s
+  4000/20000 movies, 1668M rows, 81s
+  4500/20000 movies, 1876M rows, 88s
+  5000/20000 movies, 2065M rows, 89s
+  5500/20000 movies, 2295M rows, 94s
+  6000/20000 movies, 2481M rows, 104s
+  6500/20000 movies, 2677M rows, 107s
+  7000/20000 movies, 2890M rows, 114s
+  7500/20000 movies, 3082M rows, 118s
+  8000/20000 movies, 3307M rows, 122s
+  8500/20000 movies, 3531M rows, 135s
+  9000/20000 movies, 3759M rows, 139s
+  9500/20000 movies, 3971M rows, 142s
+  10000/20000 movies, 4188M rows, 146s
+  10500/20000 movies, 4373M rows, 150s
+  11000/20000 movies, 4561M rows, 156s
+  11500/20000 movies, 4754M rows, 161s
+  12000/20000 movies, 4957M rows, 168s
+  12500/20000 movies, 5147M rows, 171s
+  13000/20000 movies, 5372M rows, 181s
+  13500/20000 movies, 5592M rows, 183s
+  14000/20000 movies, 5807M rows, 190s
+  14500/20000 movies, 6009M rows, 193s
+  15000/20000 movies, 6201M rows, 199s
+  15500/20000 movies, 6423M rows, 207s
+  16000/20000 movies, 6642M rows, 211s
+  16500/20000 movies, 6838M rows, 215s
+  17000/20000 movies, 7038M rows, 223s
+  17500/20000 movies, 7263M rows, 225s
+  18000/20000 movies, 7475M rows, 231s
+  18500/20000 movies, 7681M rows, 239s
+  19000/20000 movies, 7904M rows, 244s
+  19500/20000 movies, 8157M rows, 248s
+  20000/20000 movies, 8374M rows, 250s
+index: 20000 movies -> <server-workdir>/data/D1_adapted/index.csv
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode wide --seed 2 --n 5000 --out <server-workdir>/data/D2_wide
+  500/5000 movies, 371M rows, 18s
+  1000/5000 movies, 761M rows, 26s
+  1500/5000 movies, 1084M rows, 37s
+  2000/5000 movies, 1419M rows, 40s
+  2500/5000 movies, 1784M rows, 51s
+  3000/5000 movies, 2150M rows, 60s
+  3500/5000 movies, 2562M rows, 68s
+  4000/5000 movies, 2934M rows, 82s
+  4500/5000 movies, 3261M rows, 85s
+  5000/5000 movies, 3629M rows, 90s
+index: 5000 movies -> <server-workdir>/data/D2_wide/index.csv
++ for m in stress_fast stress_n18 stress_inactive stress_weak stress_fewtracks stress_highnoise
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode stress_fast --seed 3 --n 300 --out <server-workdir>/data/D3_stress_fast
+  300/300 movies, 472M rows, 18s
+index: 300 movies -> <server-workdir>/data/D3_stress_fast/index.csv
++ for m in stress_fast stress_n18 stress_inactive stress_weak stress_fewtracks stress_highnoise
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode stress_n18 --seed 3 --n 300 --out <server-workdir>/data/D3_stress_n18
+  300/300 movies, 203M rows, 10s
+index: 300 movies -> <server-workdir>/data/D3_stress_n18/index.csv
++ for m in stress_fast stress_n18 stress_inactive stress_weak stress_fewtracks stress_highnoise
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode stress_inactive --seed 3 --n 300 --out <server-workdir>/data/D3_stress_inactive
+  300/300 movies, 128M rows, 7s
+index: 300 movies -> <server-workdir>/data/D3_stress_inactive/index.csv
++ for m in stress_fast stress_n18 stress_inactive stress_weak stress_fewtracks stress_highnoise
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode stress_weak --seed 3 --n 300 --out <server-workdir>/data/D3_stress_weak
+  300/300 movies, 122M rows, 7s
+index: 300 movies -> <server-workdir>/data/D3_stress_weak/index.csv
++ for m in stress_fast stress_n18 stress_inactive stress_weak stress_fewtracks stress_highnoise
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode stress_fewtracks --seed 3 --n 300 --out <server-workdir>/data/D3_stress_fewtracks
+  300/300 movies, 18M rows, 5s
+index: 300 movies -> <server-workdir>/data/D3_stress_fewtracks/index.csv
++ for m in stress_fast stress_n18 stress_inactive stress_weak stress_fewtracks stress_highnoise
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode stress_highnoise --seed 3 --n 300 --out <server-workdir>/data/D3_stress_highnoise
+  300/300 movies, 113M rows, 7s
+index: 300 movies -> <server-workdir>/data/D3_stress_highnoise/index.csv
++ for m in mismatch_het_hi mismatch_het_none mismatch_mob_hi mismatch_gaps_hi
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode mismatch_het_hi --seed 4 --n 300 --out <server-workdir>/data/D4_mismatch_het_hi
+  300/300 movies, 128M rows, 7s
+index: 300 movies -> <server-workdir>/data/D4_mismatch_het_hi/index.csv
++ for m in mismatch_het_hi mismatch_het_none mismatch_mob_hi mismatch_gaps_hi
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode mismatch_het_none --seed 4 --n 300 --out <server-workdir>/data/D4_mismatch_het_none
+  300/300 movies, 121M rows, 7s
+index: 300 movies -> <server-workdir>/data/D4_mismatch_het_none/index.csv
++ for m in mismatch_het_hi mismatch_het_none mismatch_mob_hi mismatch_gaps_hi
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode mismatch_mob_hi --seed 4 --n 300 --out <server-workdir>/data/D4_mismatch_mob_hi
+  300/300 movies, 123M rows, 7s
+index: 300 movies -> <server-workdir>/data/D4_mismatch_mob_hi/index.csv
++ for m in mismatch_het_hi mismatch_het_none mismatch_mob_hi mismatch_gaps_hi
++ <server-workdir>/venv/bin/python experiments/dl_synth/generate.py --templates <server-workdir>/data/templates.csv --workers 124 --mode mismatch_gaps_hi --seed 4 --n 300 --out <server-workdir>/data/D4_mismatch_gaps_hi
+  300/300 movies, 111M rows, 7s
+index: 300 movies -> <server-workdir>/data/D4_mismatch_gaps_hi/index.csv
++ du -sh <server-workdir>/data/D1_adapted <server-workdir>/data/D2_wide <server-workdir>/data/D3_stress_fast <server-workdir>/data/D3_stress_fewtracks <server-workdir>/data/D3_stress_highnoise <server-workdir>/data/D3_stress_inactive <server-workdir>/data/D3_stress_n18 <server-workdir>/data/D3_stress_weak <server-workdir>/data/D4_mismatch_gaps_hi <server-workdir>/data/D4_mismatch_het_hi <server-workdir>/data/D4_mismatch_het_none <server-workdir>/data/D4_mismatch_mob_hi <server-workdir>/data/templates.csv
+102G	<server-workdir>/data/D1_adapted
+44G	<server-workdir>/data/D2_wide
+5.8G	<server-workdir>/data/D3_stress_fast
+231M	<server-workdir>/data/D3_stress_fewtracks
+1.4G	<server-workdir>/data/D3_stress_highnoise
+1.6G	<server-workdir>/data/D3_stress_inactive
+2.5G	<server-workdir>/data/D3_stress_n18
+1.5G	<server-workdir>/data/D3_stress_weak
+1.4G	<server-workdir>/data/D4_mismatch_gaps_hi
+1.6G	<server-workdir>/data/D4_mismatch_het_hi
+1.5G	<server-workdir>/data/D4_mismatch_het_none
+1.5G	<server-workdir>/data/D4_mismatch_mob_hi
+36K	<server-workdir>/data/templates.csv

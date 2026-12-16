@@ -1,0 +1,31 @@
+start Wed Dec 16 07:16:26 PM CET 2026 on karen with 64 cpus: rule --sets D1_adapted --ood D2_wide D3_stress_fast D3_stress_n18 D3_stress_inactive D3_stress_weak D3_stress_fewtracks D3_stress_highnoise D4_mismatch_het_hi D4_mismatch_het_none D4_mismatch_mob_hi D4_mismatch_gaps_hi --seeds 3 --budget 30000 --workers 48
+{'train': 15739, 'val': 1971, 'test': 1978} active share 0.695956928078017
+<server-workdir>/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+<server-workdir>/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+{"0.067": {"pipeline_test": 0.4902, "never_test": 2.0494, "always_f0.56_test": 0.4473, "logreg_test": 0.3921}, "0.3": {"pipeline_test": 0.6768, "never_test": 1.5514, "always_f0.44_test": 0.8471, "logreg_test": 0.6044}}
+method|variant|prior : val J -> test J (kdig, koff, false-active, missed-active)
+cmaes|full|0.067            : 0.3698 -> 0.3731 (0.1975, 0.1756, 0.712, 0.004)
+cmaes|full|0.3              : 0.5687 -> 0.5840 (0.4027, 0.1813, 0.511, 0.058)
+cmaes|regate|0.067          : 0.3860 -> 0.3913 (0.2032, 0.1881, 0.711, 0.006)
+cmaes|regate|0.3            : 0.5874 -> 0.6018 (0.4055, 0.1962, 0.512, 0.059)
+de|full|0.067               : 0.4964 -> 0.4993 (0.2719, 0.2274, 0.632, 0.043)
+de|full|0.3                 : 0.6512 -> 0.6723 (0.4593, 0.2130, 0.554, 0.077)
+de|regate|0.067             : 0.3865 -> 0.3904 (0.2022, 0.1881, 0.707, 0.005)
+de|regate|0.3               : 0.5913 -> 0.5936 (0.3981, 0.1955, 0.495, 0.059)
+ga|full|0.067               : 0.3674 -> 0.3777 (0.1993, 0.1784, 0.707, 0.005)
+ga|full|0.3                 : 0.5728 -> 0.5825 (0.4008, 0.1818, 0.519, 0.052)
+ga|regate|0.067             : 0.3875 -> 0.3883 (0.2004, 0.1878, 0.695, 0.005)
+ga|regate|0.3               : 0.5846 -> 0.5874 (0.3929, 0.1944, 0.472, 0.066)
+random|full|0.067           : 0.9284 -> 0.9224 (0.5907, 0.3317, 0.449, 0.158)
+random|full|0.3             : 0.8929 -> 0.8961 (0.5919, 0.3042, 0.449, 0.158)
+random|regate|0.067         : 0.4153 -> 0.4173 (0.2268, 0.1905, 0.853, 0.011)
+random|regate|0.3           : 0.6262 -> 0.6466 (0.4449, 0.2017, 0.581, 0.068)
+baseline pipeline_test  prior 0.067: test J 0.4902 (0.2922, 0.1981, 0.628, 0.089)
+baseline never_test     prior 0.067: test J 2.0494 (1.6801, 0.3693, 0.000, 1.000)
+baseline logreg_test    prior 0.067: test J 0.3921 (0.2026, 0.1895, 0.733, 0.004)
+baseline pipeline_test  prior 0.3: test J 0.6768 (0.4706, 0.2062, 0.628, 0.089)
+baseline never_test     prior 0.3: test J 1.5514 (1.2605, 0.2908, 0.000, 1.000)
+baseline logreg_test    prior 0.3: test J 0.6044 (0.4058, 0.1986, 0.521, 0.060)
+end Wed Dec 16 07:17:12 PM CET 2026

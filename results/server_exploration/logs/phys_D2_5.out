@@ -1,0 +1,7 @@
+shard 5/11: 437 movies to do, 0 already done
+  100/437  1885s  ok=100  hmm_exact=0.5175  base_exact=0.3370
+  200/437  3078s  ok=200  hmm_exact=0.5121  base_exact=0.3445
+  300/437  3886s  ok=300  hmm_exact=0.5187  base_exact=0.3555
+  400/437  4225s  ok=400  hmm_exact=0.5304  base_exact=0.3703
+  437/437  4254s  ok=437  hmm_exact=0.5375  base_exact=0.3828
+done -> <server-workdir>/runs/physics/D2_wide/results_005_of_011.csv

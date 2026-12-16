@@ -1,0 +1,10 @@
+start Wed Dec 16 07:16:26 PM CET 2026 on felab03 with 8 cpus: gp --seeds 6 7 8 --pop 3000 --gens 80 --max-runs 8 --workers 8 --tag felab03
+prior 0.067 pars 0.0001 seed 8: val 0.3936 test 0.3968 (pipeline 0.4902) size 14  (asinh_z - ((log_exposure * ((log_kloss - asinh_log_bf) - min(asinh_z, neg(log_power)))) - 1.678))
+prior 0.067 pars 0.0001 seed 7: val 0.3962 test 0.3961 (pipeline 0.4902) size 18  ((asinh_z - max(log_power, log_exposure)) + sqrt(min(((log_kloss + asinh_z) + min(min(log_dt, log_label_fraction), log_kloss)), -1.749)))
+prior 0.067 pars 0.0001 seed 6: val 0.3962 test 0.4006 (pipeline 0.4902) size 17  (1.554 + (max((log_power - asinh_z), max((log_power - log_n_tracks), (log_kon + log_exposure))) * min(asinh_delta_ll, asinh_log_bf)))
+prior 0.067 pars 0.001 seed 6: val 0.4035 test 0.4125 (pipeline 0.4902) size 3  (asinh_log_bf - -1.173)
+prior 0.067 pars 0.001 seed 8: val 0.4035 test 0.4125 (pipeline 0.4902) size 3  (asinh_log_bf + 1.173)
+prior 0.067 pars 0.001 seed 7: val 0.4071 test 0.4079 (pipeline 0.4902) size 7  (asinh_log_bf + ((asinh_log_bf * log_exposure) + 1.459))
+prior 0.3 pars 0.0003 seed 7: val 0.5890 test 0.5989 (pipeline 0.6768) size 17  (0.68 + min((((asinh_z + 1.048) - max(log_power, (-0.366 + log_rel_lps))) + asinh_log_bf), max(log_rel_lps, asinh_log_bf)))
+prior 0.3 pars 0.0003 seed 6: val 0.5906 test 0.5908 (pipeline 0.6768) size 26  min(((asinh_log_bf - log_exposure) + 1.403), ((log_power * min(asinh_log_bf, depletion)) + (max(max((1.379 + asinh_log_bf), tanh((log_dt * asinh_log_bf))), (dep
+end Wed Dec 16 07:21:32 PM CET 2026
