@@ -13,3 +13,7 @@ __pycache__/
 scratch/__pycache__/
 .pytest_cache/
 Screenshot*.png
+runs/
+data_hub/
+submission/
+*.json.tmp
