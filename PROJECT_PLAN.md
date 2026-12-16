@@ -2,11 +2,10 @@
 
 **Date:** 15 Dec 2026 · **Hackathon:** 15–17 Dec 2026 · **Author:** @Timur
 
-This plan supersedes the approach sections of
-[2.11 Single-bond kinetics hackathon plan.md](2.11%20Single-bond%20kinetics%20hackathon%20plan.md).
-It keeps that document's physics, but reorders the work after running nine verification
-experiments against the ground-truth splits. Three of those experiments contradict load-bearing
-assumptions in the existing documents. Scripts are in `scratch/`.
+This is the authoritative execution plan for Challenge 2.11. It pairs the hydrodynamic and
+biophysical foundations in [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) with nine ground-truth
+verification experiments run against `examples_bonds/`, `examples_kinetics/`, and `data/`.
+All diagnostic scripts live in `scratch/`.
 
 ---
 
@@ -22,6 +21,7 @@ assumptions in the existing documents. Scripts are in `scratch/`.
 | F | Multi-step jumps make sub-frame mixing a core problem | **Mild at Δt = 1 s** | 2.4–9.2 % of steps carry a transition |
 | G | The `D_body` correction fixes a 13–25 % `D_anchor` bias | **Confirmed** | Mean abs log₁₀ error 0.134 → 0.065 |
 | H | Runtime over 150 movies is a risk | **Not a risk** | 0.76 GB total, 77 k tracks |
+| I | Sub-frame state switching is a core difficulty needing special treatment | **Refuted** | Exact kernel built and measured: worth +0.001 accuracy |
 
 ### A. Bond inference is information-limited — the ceiling is near 0.5, not 0.85
 
@@ -214,13 +214,94 @@ With `D_body = 2.13` (9NA) / `3.09` (P22) and `D_anchor = (1/D(1) − 1/D_body)�
 Mean abs log₁₀ error **0.134 → 0.065** from a 30-line estimator. `FZKVZK` remains worst — it is
 the heavily censored C12 movie, per E.
 
+### I. The exact time-aggregated emission is worth +0.001 (measured, negative result)
+
+Both prior documents treat sub-frame state switching as a core difficulty. It is not. I derived
+and implemented the **exact** joint transition–emission kernel and measured what it buys.
+
+Conditional on the sub-frame path, the 2D displacement is Gaussian with per-axis variance `2V`,
+`V = ∫₀^Δt D(k_u)du`. Its characteristic function is `exp(−|q|²V)` — an exponential in `V` — so
+by Feynman–Kac for Markov chains, and with localisation noise folding in as a multiplication:
+
+$$\mathbb{E}\!\left[e^{i\mathbf{q}\cdot\Delta\mathbf{x}}\mathbb{1}\{k_{\Delta t}=j\}\mid k_0=i\right] = \left[e^{(\mathbf{Q}-|\mathbf{q}|^2\mathrm{diag}(\mathbf{D}))\Delta t}\right]_{ij}e^{-q^2\sigma^2},\qquad K_{ij}(r)=\frac{1}{2\pi}\int_0^\infty\! q\,J_0(qr)\,M_{ij}(q)\,dq$$
+
+This marginalises exactly over every sub-frame path — single transitions, multi-step jumps, all
+of it — and does not factor into "transition × emission". Implementation in
+`scratch/fourier_kernel.py`; verified against the analytic Gaussian to **1.3 × 10⁻¹⁶** and
+against `expm(QΔt)` by integrating over space to 6 × 10⁻⁶.
+
+> Numerical note worth keeping: the naive Hankel quadrature has absolute error ~10⁻⁶ × peak,
+> which swamps the genuinely tiny high-`k` tails — and a large displacement is strong evidence
+> *against* high `k`, so those tails carry real discriminating power. Subtracting the analytic
+> "never left state `i`" Gaussian in `q`-space and adding it back in `r`-space fixes this
+> completely (machine precision, no negative densities). Without that trick the exact kernel
+> performs *worse* than the naive one.
+
+**Result, same oracle parameters for both methods** (`scratch/compare_kernel.py`):
+
+| | `8PXAOX` | `BWPU3Z` | `9HV39E` |
+|---|---:|---:|---:|
+| Δt = 1 s, naive → exact | 0.4685 → **0.4688** | 0.5000 → **0.5002** | 0.5439 → **0.5447** |
+| Δt = 5 s (stride-5), naive → exact | 0.3867 → **0.3885** | 0.4274 → **0.4280** | 0.4369 → **0.4369** |
+
+And the gain is **not concentrated where it must be** if the mechanism mattered — on
+transition-adjacent frames at Δt = 5 s, where 57 % of frames straddle a bond change, the
+improvement is +0.0021, +0.0008, +0.0009 (`compare_kernel_breakdown.py`).
+
+**Why.** On transition-adjacent frames, accuracy is 0.36–0.43 under *either* emission model. The
+uncertainty there is not about the emission — it is that the bond count genuinely changed and a
+single noisy displacement cannot localise *when*. An exact emission does not tell you which `k`
+to report for that frame, and forward–backward has already pooled the neighbours.
+
+**Consequences.**
+1. **Drop sub-frame handling from the critical path**, including the planned "sub-step refinement
+   for C11". The question is answered; the matrix exponential for *transitions* stays (it is
+   correct and free), but no special emission treatment is warranted at any Δt in this dataset.
+2. **Finding A is now much stronger.** The ~0.5 ceiling is not an artifact of a convenient
+   emission model — an exactly correct emission moves it by 0.1 percentage point. The problem is
+   information-limited, full stop.
+
 ### H. Environment
 
-0.38 GB `data/` + 0.38 GB `test/`, ~77 k tracks, ~38 M rows. Compute is not a bottleneck; the
-"runtime risk" in the existing plan is overstated, provided forward–backward is batched by track
-length rather than looped in Python. **But: PyTorch is not installed** (Python 3.13 has
-pandas + pyarrow, 3.12 has numpy/scipy but no pyarrow). GPU is an RTX 4050 Laptop, 6 GB. Budget
-30 minutes for the CUDA PyTorch install *before* Day 2, or the neural deliverable is at risk.
+**Data.** 0.38 GB `data/` + 0.38 GB `test/`, ~77 k tracks, ~38 M rows. As float64 arrays that is
+roughly 1.5 GB resident — the whole dataset fits in RAM, so there is no streaming problem.
+
+**Local (laptop).** `py -3.13` (including `py -3.13 -E`) has `pandas`, `pyarrow`, `scipy`, and
+**`torch 2.11.0+cu126` with CUDA active on an RTX 4050 Laptop GPU (6 GB)**. Python 3.12 lacks
+`pyarrow` and `torch`. Local GPU is already unblocked for small neural prototypes.
+
+**JupyterHub "Science Notebook"** — the real compute, and it reshapes the resource picture:
+
+| Spec | Value | What it means here |
+|---|---|---|
+| **CPU** | **0.1 – unlimited** | **The headline. This is a CPU problem, not a GPU problem** (see below) |
+| Memory | 8–32 GB | Request 32 GB; the full dataset fits with room for `expm` workspaces |
+| GPU | 1× | T4 / T4-more-vCPUs / V100 / V100-more-memory / A40 |
+| Software | `cuda/13.4`, `sci/2026.10`, `julia/1.11.5`, `matlab/r2024b`, `texlive/2026` | CUDA is available as a module, so the local PyTorch gap is no longer blocking |
+
+**The compute profile of this project is CPU-bound, not GPU-bound.** The expensive work is
+forward–backward and EM over 150 movies: dense `expm(QΔt)` on 7×7 or 19×19 matrices, repeated
+per movie per EM iteration, plus Gauss–Hermite quadrature over `sᵢ` and the Gillespie simulator.
+All of it is NumPy/SciPy, and **every movie is independent** — embarrassingly parallel across
+cores. The only GPU-shaped task in the whole plan is the optional Wave-3 net (§4.6), which is a
+small 1D convolutional model on trajectories and would be satisfied by any of these cards.
+
+**Therefore: request `NVIDIA T4 (More vCPUs)`.** It trades GPU muscle we do not need for the
+cores we do, and it was the least contended option in the screenshot (26 of 27 free, vs. the A40
+at 1 of 4). V100 only if net training unexpectedly becomes the bottleneck, which the ceiling
+result (A) says it will not.
+
+**Two things to verify in the first five minutes**, because both are assumptions:
+
+```bash
+module load sci/2026.10
+python -c "import torch, pandas, pyarrow, scipy; print(torch.__version__, torch.cuda.is_available())"
+python -c "import os; print(os.cpu_count())"     # how many cores 'unlimited' actually gives
+```
+
+If `sci/2026.10` has no PyTorch, Wave 3's net needs a user-level `pip install --user torch`
+against `cuda/13.4` — still fine, but start it early. Note also there is **no R module listed**,
+so the `msm` cross-check (§4.2) is read-the-paper-only unless R can be installed locally.
 
 ---
 
@@ -228,15 +309,18 @@ pandas + pyarrow, 3.12 has numpy/scipy but no pyarrow). GPU is an RTX 4050 Lapto
 
 Two independent scores. Rough value of each lever, given the above:
 
-| Lever | Metric | Realistic gain | Cost |
+Cost is given as **your verification time**, since agents write the code — that is the scarce
+resource (§5).
+
+| Lever | Metric | Realistic gain | Cost to verify |
 |---|---|---|---|
-| Correct kinetic prior + boundaries + marginal-MAP decoding | bonds | 0.30 → ~0.50 | half a day |
-| `sᵢ` random effect, Berglund lag-1, wobble | bonds | ~+0.02–0.05 | half a day |
-| Neural segmenter / CRF | bonds | ~+0.02–0.05, uncertain | a day |
-| `D_body` correction | `D_anchor` | 0.134 → 0.065 | 30 min |
-| HMM-based `D_anchor` on censored movies | `D_anchor` | 0.065 → ~0.04 | folded into HMM |
-| `kon`, `kloss = koff + kdig` from the HMM | `kon`, `koff` | well identified | folded into HMM |
-| **`kdig` zero/non-zero classification** | `kdig` | **up to 1.9 per misclassified movie** | half a day |
+| Correct kinetic prior + boundaries + marginal-MAP decoding | bonds | 0.30 → ~0.50 | one gate (~30 min) |
+| `sᵢ` random effect, Berglund lag-1, wobble | bonds | ~+0.02–0.05 | reading one ablation table |
+| Neural segmenter / CRF | bonds | ~+0.02–0.05, uncertain | one head-to-head number |
+| `D_body` correction | `D_anchor` | 0.134 → 0.065 | already verified (G) |
+| HMM-based `D_anchor` on censored movies | `D_anchor` | 0.065 → ~0.04 | folded into the HMM gate |
+| `kon`, `kloss = koff + kdig` from the HMM | `kon`, `koff` | well identified | folded into the HMM gate |
+| **`kdig` zero/non-zero classification** | `kdig` | **up to 1.9 per misclassified movie** | **the one gate that needs real judgment** |
 
 The last row is the largest single number on the page, and it is the one the existing plan
 addresses with a method that does not work (B). Reallocate accordingly: the replacement — the
@@ -245,11 +329,11 @@ a by-product of the HMM's E-step, so it costs almost nothing once the engine exi
 
 ---
 
-## 3. Assessment of the techniques proposed in the three documents
+## 3. Assessment of candidate techniques
 
 | Technique | Verdict | Reasoning |
 |---|---|---|
-| Additive drag law `D(k) = (1/D_body + k/D_anchor)⁻¹` | **Keep — strongest result in the docs** | 0.34–1.29 % RMS fit; halves `D_anchor` error (G) |
+| Additive drag law `D(k) = (1/D_body + k/D_anchor)⁻¹` | **Keep — strongest physical result** | 0.34–1.29 % RMS fit; halves `D_anchor` error (G) |
 | Continuous-time generator, `expm(Q(c(t))Δt)` | **Keep** | Correct and cheap; essential for C11 |
 | Landing prior `π₀ = δ_{k,1}` + absorbing exit + censoring | **Keep — high value per line** | Boundaries carry real information when dwells are short (A) |
 | Per-track random effect `sᵢ` (Gauss–Hermite) | **Keep, demote to Day 2** | Real effect (σ_lnD ≈ 0.135) but incremental on a 0.5 ceiling |
@@ -261,28 +345,27 @@ a by-product of the HMM's E-step, so it costs almost nothing once the engine exi
 | Calibrating `M_LPS,0` on `examples_kinetics/` | **Keep — now the weakest link** | Three movies, one per condition, under `M_LPS,0 ∝ rel_lps_conc`; per-movie variation (E) makes this the main residual uncertainty in `kdig` |
 | Unsupervised regime ID for `test/` (N, phage, noise) | **Keep — promote** | Needed, and `share_cens` solves the hard C04/C09/C12 case (D) |
 | Condition-profile shrinkage / Empirical Bayes | **Keep for rates only** | Refuted for `D_anchor` (E) |
-| Physics-guided 1D dilated ResNet / BiGRU **with a per-frame softmax over `k`** | **Redesign** | A softmax has no notion of state order, and our states are a strictly ordered ladder with 1/k-shrinking gaps. Use the **STEP pattern** instead: regress continuous `D(t)`, then quantise onto the ladder with a 1D Viterbi (§4.6). Still a Day-2 stretch; still blocked on a missing PyTorch install (H) |
-| **ExTrack as the external baseline** | **Add** | Published noisy multi-state diffusion MLE that integrates over all state sequences; gives a defensible comparison point neither existing document mentions |
-| Differentiable birth–death CRF layer | **Drop for this hackathon** | Highest-ceiling idea in the docs, but the ceiling is the problem |
+| Physics-guided 1D dilated ResNet / BiGRU **with a per-frame softmax over `k`** | **Redesign** | A softmax has no notion of state order, and our states are a strictly ordered ladder with 1/k-shrinking gaps. Use the **STEP pattern** instead: regress continuous `D(t)`, then quantise onto the ladder with a 1D Viterbi (§4.6). Still a Day-2 stretch; local PyTorch+CUDA is ready (H) |
+| **ExTrack as the external baseline** | **Add** | Published noisy multi-state diffusion MLE that integrates over all state sequences; gives a defensible comparison point |
+| Differentiable birth–death CRF layer | **Drop for this hackathon** | Highest-ceiling idea, but the ~0.5 information ceiling limits its return |
 | Summary-statistic NPE / SBI for parameters | **Keep — promote for `kdig`** | Best available tool for a weak, bias-prone signal; gives calibrated uncertainty |
 | Set Transformer / DeepSets over movies | **Drop** | Hand-built movie summaries are sufficient at this data scale |
-| vbSPT / SMAUG / saSPT (unconstrained BNP) | **Drop — agree with the docs** | Wrong inductive bias for an integer ladder with random effects |
-| NGSolve 2D Brinkman FEM | **Stay dropped — agree** | The dipolar-trace-cancellation argument settles it analytically |
-| MAGIK / GNNs | **Drop — agree** | Tracks are pre-linked; no local particle interaction |
+| vbSPT / SMAUG / saSPT (unconstrained BNP) | **Drop** | Wrong inductive bias for an integer ladder with random effects |
+| NGSolve 2D Brinkman FEM | **Dropped** | The dipolar-trace-cancellation argument settles it analytically |
+| MAGIK / GNNs | **Drop** | Tracks are pre-linked; no local particle interaction |
 
-The physics in the hydrodynamics review is the most valuable asset in the three documents and
-survives verification intact. What does not survive is the statistical identifiability story
-built on top of it.
+The hydrodynamics in [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) survive verification intact;
+the earlier statistical identifiability story has been reconciled with Findings A–I.
 
 ---
 
-## 4. Literature survey: what else is out there
+## 4. Cross-field literature & tactical transplants
 
-The three existing documents cover the SPT/ML frontier well (Berglund, CVE, vbSPT, saSPT, AnDi 1
-and 2, DeepSPT, U-LFormer, BayesFlow, MAGIK). Rather than repeat that, this section covers what
-they **miss**, which is concentrated in three places: the ion-channel literature on time
-aggregation, the statistics of continuous-time Markov chains observed intermittently, and
-several fields outside biophysics that have solved structurally identical problems.
+For the full consolidated hydrodynamics, multivalent-kinetics, SPT, and ML review (with complete
+bibliography), see [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md). This section collects the
+specific cross-field statistical methods and tactical transplants that shape our implementation:
+ion-channel missed-events theory, intermittently observed CTMCs, shared-resource depletion, and
+recent SPT baselines.
 
 ### 4.1 The missing field: ion-channel kinetics and missed events
 
@@ -337,15 +420,15 @@ only consumption of a shared pool separates them". Several fields have solved th
 
 Ranked by value × implementability.
 
-1. **Augmented-generator matrix exponential for the time-aggregated emission.** Over one frame
-   the displacement variance is `2∫₀^Δt D(k_u)du`, not `2D(k)Δt`. The joint transform of the end
-   state and the integrated diffusivity is a single matrix exponential of the augmented generator
-   `Q − s·diag(D)`. **Caveat I checked and the agent's summary glossed:** this gives the *Laplace
-   transform* of the integrated variance, and the 2D Gaussian density is not itself a Laplace
-   transform in `V`, so it is not a literal drop-in emission. Two honest routes: (a) take the
-   first 2–3 moments of `V` from Van Loan augmentation and moment-match a small discrete scale
-   mixture; or (b) simply refine the chain to `Δt/m` sub-steps and marginalise. Route (b) is
-   15 minutes of work and exact to ~1 % at `m = 5`. **Do (b) for C11 first; (a) only if it pays.**
+1. ~~**Augmented-generator matrix exponential for the time-aggregated emission.**~~
+   **BUILT AND MEASURED — see finding I. It works, it is exact, and it is worth +0.001.**
+   For the record, two corrections to what this entry originally said. First, I claimed the
+   result gives only the *Laplace transform* of the integrated variance and so is not a drop-in
+   emission. That was wrong: it is not a Laplace transform in density space, but it **is** one in
+   **Fourier** space, where `exp(−|q|²V)` makes the characteristic function a direct exponential
+   in `V`. The exact kernel is a drop-in, and it is ~100 lines. Second, having found that, I
+   proposed it as the project's headline novelty. Then I measured it, and it changes nothing.
+   Keep the derivation as a rigorous bound on the sub-frame question; do not build on it.
    The same augmentation gives the EM sufficient statistics for free, which *is* a clean win.
 2. **Leslie–DeLury depletion regression**, applied to the aggregate bond-loss rate against
    cumulative digestion events. Closed-form, no simulator, an afternoon's work, and it gives both
@@ -420,31 +503,167 @@ theory assumes non-consumptive coupling). The latter is exactly what the refuted
 
 ---
 
-## 5. Revised plan and timeline
+## 5. Revised plan and timeline (agent-executed)
 
-Two working days. The ordering principle: **secure the floor before chasing the ceiling.** Every
-block below ends with a number from `score.py`, so there is always a submittable artefact.
+All code is written by agents. That changes the plan's *shape*, not just its speed.
 
-| Block | Work | Done when |
+**The binding constraint is no longer implementation time — it is verification bandwidth.**
+Agents emit plausible, well-formatted, confidently-wrong numerical code faster than anyone can
+read it, and statistical inference code fails silently: a forward–backward pass with a
+normalisation bug still returns probabilities that sum to one. So the schedule below is
+organised as **parallel waves separated by verification gates**, where a gate is a number that
+must be reproduced, not a code review.
+
+### 5.1 The thing that makes this safe: the golden-number suite
+
+The nine scripts in `scratch/` already produced numbers from ground truth. **Convert them into
+`tests/test_golden.py` in Wave 0, before any pipeline code exists.** They then become the
+acceptance criteria that every agent's work must satisfy:
+
+| Golden number | Source | What it catches |
 |---|---|---|
-| **Day 1, 09:00–10:30**<br>Floor | `io.py` (batched parquet → per-movie arrays), `features.py` (CVE `D̂`, σ̂_app, `share_cens`, landing histogram, post-landing valency curve). Submit the **31-frame rolling-variance MAP** for bonds and the **`D_body`-corrected `D_anchor`** for params, over all 150 movies. | A complete, valid submission exists on disk, scored. Expected ≈ 0.44 bonds, ≈ 0.07 `D_anchor`. |
-| **Day 1, 10:30–14:00**<br>Core engine | Vectorised forward–backward: `D(k)` from the additive law, `expm(Q(c)Δt)`, landing prior, absorbing exit, right-censoring. **Decode by marginal posterior mean, rounded** — not Viterbi. EM for `kon`, `kloss`, `D_anchor` per movie, with the E-step sufficient statistics from the Van Loan augmented `expm` (§4.2). Read the `msm` likelihood write-up first — it is the same likelihood, already derived. | Beats the rolling baseline on `examples_bonds/`; target ≥ 0.50. `D_anchor` ≤ 0.05 on `examples_kinetics/`. |
-| **Day 1, 14:00–16:00**<br>The real problem | `kdig` module, in this order: (i) **posterior-expected bond-gain rate per 600 s bin** (C) — `E[gains]/Σ(N−k)Δt` from the E-step, plus the `kloss`-is-flat check as a built-in model diagnostic; (ii) **Leslie–DeLury depletion regression** (§4.5.2) as a closed-form cross-check and initialisation; (iii) couple to `c(t)` with `M_LPS,0` calibrated on the three known movies; (iv) **binary `kdig ≈ 0` classifier**. **First validate that inferred gain counts reproduce the oracle ratios 0.831 / 0.903 / 0.999** — if hard-decoding noise swamps them, that is the finding. | Inferred `kon·c` decline tracks the oracle within ~0.05; C04/C09/C12 separated above chance. |
-| **Day 1, 16:00–18:00**<br>Hidden metadata | `test/` regime ID: phage (`D_body` bimodality), N ∈ {6,18} (marginal likelihood), noise (σ̂_app), then soft-match to the 15 `data/` condition profiles. Validate by **LOMO-CV on `data/` with `condition_id` masked**. | Condition recovered well above chance; confusion matrix plotted. Full `data/` + `test/` submission regenerated. |
-| **Day 1, evening** | Install CUDA PyTorch. Build the Gillespie simulator; check it reproduces `D(k)`, run-length distribution, transition-step share, excess kurtosis, censoring share. Skim the Agarwal/Fletcher bioRxiv (§4.7) to confirm the `kdig` novelty claim still stands. | Simulator matches `examples_bonds/` on all five diagnostics. |
-| **Day 2, 09:00–12:00**<br>Refinements | Add `sᵢ` random effect (Gauss–Hermite) and Berglund lag-1 to the HMM. **Sub-step refinement (`Δt/5`) for C11 only** (§4.5.1 route b). Optional: MIL dead-time-corrected `Q` (Qin 1996) to debias rates. Ablation table: vanilla → +`D_body` → +boundaries → +`sᵢ` → +lag-1 → +sub-step. | Each ingredient's contribution measured, not assumed. |
-| **Day 2, 12:00–15:00**<br>Parameters | Summary-statistic NPE on simulated movies to debias and put calibrated intervals on `(kon, koff, kdig, D_anchor)`; SBC check. Empirical-Bayes shrinkage of `kdig` toward the condition estimate. | Posteriors calibrated; `kdig = 0` shows as posterior mass at the floor. |
-| **Day 2, 15:00–17:00**<br>Stretch | **STEP-style** net on simulated tracks: regress continuous `D(t)` per frame, then quantise onto the ladder by 1D Viterbi (§4.6) — not a per-frame softmax over `k`. Ensemble with the HMM. **Keep only if it beats the HMM on `examples_bonds/`.** | Measured head-to-head, or dropped without regret. |
-| **Day 2, 17:00–19:00** | Freeze submission. Run-all script, README, slides. | Repo runs end to end from a clean checkout. |
+| Oracle HMM `share_exact` = 0.468 / 0.500 / 0.544 | `ceiling_hmm.py` | Forward–backward normalisation, boundary handling, state indexing |
+| Rolling-MAP `share_exact` = 0.413 / 0.442 / 0.488 | `ceiling_check.py` | Baseline regression; the floor never silently drops |
+| Empirical `D(k)` tables per movie | `ceiling_check.py` | `D(k)` law, CVE, Δt handling |
+| `kon·c` ratios = 0.831 / 0.903 / 0.999; `kloss` flat | `check_depletion_oracle.py` | The entire `kdig` route |
+| `D_anchor` err 0.134 → 0.065 | `check_danchor.py` | `D_body` correction, `score.py` arithmetic |
+| Transition shares 9.2 % / 2.4 % / 6.2 % | `check4.py` | Time indexing and off-by-one in steps vs frames |
+| `share_cens` = 0.641 / 0.203 / 0.783 (C04/C09/C12) | `check_within_condition.py` | Censoring logic, regime ID |
 
-**Hard rule:** the Day-1 16:00 submission is the fallback. Nothing after it may be merged
+> **Rule, stated in every brief: agents may not edit `tests/`, `scratch/`, or `score.py`.**
+> A failing golden test is a finding to report, never a test to adjust. This single rule
+> prevents the most common and most expensive agent failure.
+
+### 5.2 Wave structure
+
+Dependencies, not clock hours. Each lettered task is one agent in its own worktree with
+**disjoint file ownership** (listed), so parallel agents cannot collide.
+
+**Wave 0 — contracts (serial, ~45 min, you + one agent, reviewed closely).**
+Repo skeleton; the array/schema contract every module passes around (per-movie: `track_id`,
+`frame`, `t_s`, `x_um`, `y_um`, track start/end offsets, censored flag, `Δt`, `label_fraction`,
+`N`, phage); `tests/test_golden.py`; the `score.py` runner. Local `py -3.13` already has CUDA
+PyTorch 2.11 installed; verify Hub `sci/2026.10` and start uploading the 0.76 GB dataset.
+*Gate: golden tests exist and fail honestly against empty stubs.*
+
+**Wave 1 — four agents in parallel.**
+
+| Agent | Owns | Deliverable |
+|---|---|---|
+| **A1** | `src/io.py`, `src/submit.py` | Batched parquet → arrays, grouped by track length; submission writer that validates schema against the templates |
+| **A2** | `src/features.py` | CVE `D̂`, σ̂_app, `share_cens`, landing histogram, run-length distribution, post-landing valency curve |
+| **A3** | `src/simulate.py` | Exact Gillespie forward simulator + its own statistical self-tests (reproduces `D(k)`, run lengths, transition shares, kurtosis, censoring share) |
+| **A4** | `src/hmm.py` | Forward–backward core: `D(k)` law, `expm(Q(c)Δt)`, landing prior, absorbing exit, censoring, **marginal-posterior decoding**. Tested against brute-force enumeration on 5-frame toy tracks |
+
+A4 is the critical path and must not wait for A3 — give it a 20-line toy generator in its brief.
+
+**Gate 1 (you, ~30 min).** Golden tests pass. **A complete fallback submission exists on disk**
+from A1 + A2 + the rolling-MAP baseline: ≈ 0.44 bonds, ≈ 0.07 `D_anchor`. Nothing downstream
+may regress this.
+
+**Wave 2 — three agents in parallel.**
+
+| Agent | Owns | Deliverable |
+|---|---|---|
+| **B1** | `src/fit.py` | EM for `kon`, `kloss`, `D_anchor` per movie, E-step sufficient statistics via the Van Loan augmented `expm` (§4.2); ablation harness |
+| **B2** | `src/kdig.py` | Posterior-**expected** bond-gain rate per 600 s bin; `kloss`-flat diagnostic; Leslie–DeLury cross-check (§4.5.2); `M_LPS,0` calibration; binary `kdig ≈ 0` classifier |
+| **B3** | `src/regime.py` | `test/` regime ID (phage, N ∈ {6,18}, noise, condition soft-match), validated by **LOMO-CV on `data/` with `condition_id` masked** |
+
+**Gate 2 (you, ~45 min — the most important gate in the project).**
+HMM beats the rolling baseline on `examples_bonds/` (target ≥ 0.50, and it must not exceed the
+0.47–0.54 oracle band — if it does, something is leaking labels). **B2 must reproduce the oracle
+`kon·c` ratios within ~0.05 using inferred rather than true bonds.** If hard-decoding noise
+swamps them, that is the finding, and `kdig` reverts to the condition-level classifier alone.
+B3 above chance with a confusion matrix.
+
+**Wave 3 — three agents in parallel, all optional.**
+
+| Agent | Owns | Deliverable |
+|---|---|---|
+| **C1** | `src/refine.py` | `sᵢ` random effect (Gauss–Hermite), Berglund lag-1; full ablation table. **Sub-frame/sub-step work is cancelled — finding I settled it at +0.001** |
+| **C2** | `src/npe.py` | Summary-statistic NPE + SBC; Empirical-Bayes shrinkage of `kdig` |
+| **C3** | `src/net.py` | STEP-style net: regress continuous `D(t)`, quantise by 1D Viterbi (§4.6). Uses local RTX 4050 or Hub GPU |
+
+**Gate 3 (you, ~30 min).** Each ingredient's contribution measured on `examples_bonds/`.
+**Keep only what wins.** C3 is dropped without regret if it does not beat the HMM.
+
+**Wave 4 — freeze.** Run-all script, README, slides, uncertainty plots. One agent, close review.
+
+### 5.2b Where each thing runs
+
+Agents run locally; the heavy compute is on JupyterHub. Resolve that split deliberately, or
+agents will end up waiting on a cluster session and you will lose the fast feedback loop.
+
+**Split by data size, which happens to be the right split anyway:**
+
+| Workload | Where | Why |
+|---|---|---|
+| All development, all golden tests | **Local** | The golden suite only touches `examples_bonds/` + `examples_kinetics/` — 6 movies, ~2 M rows, ~50 MB. Tests run in seconds. Keep the agent loop here |
+| Full 150-movie inference, EM sweeps, ablations across all 15 conditions | **JupyterHub** | Embarrassingly parallel over movies; this is what "unlimited CPU" buys |
+| Gillespie simulation at scale, NPE training, net training | **JupyterHub** | GPU and/or many cores |
+| Gate reviews | **Local** | You read numbers, not jobs |
+
+**Consequence for the module contracts (Wave 0):** every entry point must take a movie list and
+an output directory, and must be callable as `python -m src.<mod> --movies <ids> --out <dir>`.
+No notebook-only code paths, no hard-coded paths. Then the same code runs under `pytest` locally
+and under a 150-way parallel sweep remotely with no modification. Put this in the Wave 0 brief —
+retrofitting it later is the kind of churn that eats an afternoon.
+
+Practical notes: push the repo to git and clone it on the Hub rather than copying files by hand;
+upload the 0.76 GB dataset **once, tonight**, before you need it; and check the Hub's idle-culling
+policy before relying on an overnight run — a culled session at 03:00 costs a whole wave.
+
+### 5.3 Calendar reality
+
+It is already the evening of 15 Dec; presentations are on the 17th. The usable budget is
+**tonight + all of the 16th + the morning of the 17th**, not two clean days.
+
+Agent execution makes the overnight genuinely productive — but only for work behind a gate that
+has already passed, and only where the acceptance test is mechanical. **Safe to run unattended:**
+A3 (simulator, self-testing), C2 (NPE training), C3 (net training), long `expm` sweeps — all of
+these on the Hub, subject to the culling check above. **Not safe unattended:** anything in
+Wave 2, because every one of those tasks ends in a judgment call about whether a weak signal is
+real.
+
+Add to tonight, before anything else: **start the dataset upload and the `sci/2026.10` PyTorch
+check now.** Both are slow, both block later waves, and neither needs your attention while it
+runs.
+
+Realistic shape: Wave 0 + Wave 1 tonight, Gate 1 before sleeping, Wave 2 first thing on the 16th,
+Gate 2 by midday, Wave 3 through the afternoon and overnight, Gate 3 and freeze on the morning
+of the 17th.
+
+### 5.4 Known traps to state explicitly in every brief
+
+These are the failures I hit or nearly hit while writing the verification scripts, and they are
+exactly the kind an agent reproduces confidently:
+
+1. **Emission time-indexing.** A displacement spans frames *t* and *t+1*; which frame's state
+   does it belong to? Getting this wrong costs a few accuracy points and is invisible.
+2. **Viterbi instead of marginal posterior.** The metric is per-frame exact match plus MAE, so
+   marginal-MAP is correct. Agents default to Viterbi because tutorials do.
+3. **Dropping censored tracks.** 60–85 % of tracks in C04/C08/C12 are censored. Silently
+   excluding them changes every rate estimate.
+4. **`k = 0` indexing.** State 0 is absorbing and never observed; off-by-one between "state
+   index" and "bond count" is the single likeliest bug.
+5. **Hard-decoded transition counts for `kdig`.** Must be posterior-expected counts (§C).
+6. **Overfitting three movies.** There are only 3 bond-labelled and 3 rate-labelled movies.
+   Any hyperparameter tuned on them is tuned on nothing.
+7. **Assuming `exp(QΔt)` is tridiagonal.** It is dense; `|Δk| ≥ 2` happens (§4.7).
+8. **Assuming condition ⇒ parameters.** Refuted in §E; and the bond-labelled movies' rates are
+   *unknown*, not inherited from their condition.
+9. **Log-space stability.** Tracks run to 18 000 frames (C10); naive products underflow.
+
+**Hard rule, unchanged:** the Gate-1 fallback submission is the floor. Nothing merges after it
 without a `score.py` number showing it is better.
 
 ### What to show in the presentation
 
-1. **The ceiling plot.** Oracle-parameter HMM vs. rolling baseline vs. our pipeline, with the
-   dwell-length-vs-separability argument explaining why ~0.5 is the physics, not a modelling
-   failure. This is a stronger scientific result than a higher number with no error bars.
+1. **The ceiling plot, now with two independent legs.** Oracle-parameter HMM vs. rolling baseline
+   vs. our pipeline, with the dwell-length-vs-separability argument explaining why ~0.5 is the
+   physics, not a modelling failure — *and* finding I showing that an exactly correct emission
+   moves it by 0.1 percentage point. Two different attacks, same conclusion. That is a stronger
+   scientific result than a higher number with no error bars.
 2. **The refuted identifiability route (B) and its replacement (C).** A negative result on
    ground truth, with the mechanism (surface accumulation aliasing LPS depletion) named, plus
    the working substitute: the bond-gain rate, where the same depletion shows up at ≈10σ while
@@ -469,12 +688,27 @@ without a `score.py` number showing it is better.
 |---|---|---|
 | **`kdig` noisy per movie** | **Moderate** — the oracle signal is strong (C), but it must survive ~0.5 bond accuracy and an `M_LPS,0` calibrated on 3 movies | Use posterior-expected counts, not hard decoding; validate against the oracle ratios first; shrink toward the condition estimate; lead with the binary call (D) |
 | Over-investing in bond-model refinement | High, given the existing plan's emphasis | The ceiling experiment (A) is already run; ablations gate every addition |
-| PyTorch not installed; 6 GB laptop GPU | Certain (H) | Install Day 1 evening; neural work is explicitly a stretch goal |
-| Viterbi used by habit | Moderate | The metric is per-frame; marginal-MAP is correct. Noted in the engine block |
+| Local GPU is 6 GB (RTX 4050); Hub PyTorch unverified | Low | Local `py -3.13` has `torch 2.11.0+cu126` + CUDA working for small nets; verify `sci/2026.10` on the Hub if larger runs are needed. Neural work stays a stretch goal regardless |
+| JupyterHub session culled mid-run, or GPU queue full | Moderate | Check the idle policy before the overnight run; request `T4 (More vCPUs)` (26/27 free) rather than `A40` (1/4). Checkpoint long jobs per movie so a kill loses minutes, not a wave |
+| Dataset not on the Hub when it is needed | Moderate | Upload the 0.76 GB tonight, before Wave 1 finishes |
+| Viterbi used by habit | Moderate | The metric is per-frame; marginal-MAP is correct. Trap #2 in §5.4 |
 | `test/` condition misassignment shifting `kon` and N | Moderate | LOMO-CV on `data/` with `condition_id` masked, before trusting it |
 | N = 18 (C01, C03) bonds barely resolvable | High | Expected; let the kinetic prior dominate and do not over-fit `D(k)` there |
 | Track-end `D_anchor` heuristic biased on 60–85 % censored movies | Confirmed (E) | HMM-based estimate for C04, C08, C12 |
 | Spending Day 2 on the CRF layer | Moderate | Dropped explicitly in §3 |
+
+### Risks specific to agent execution
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| **Silently-wrong statistical code** — a normalisation or indexing bug that still returns valid-looking probabilities | **High. This is the dominant risk** | The golden-number suite (§5.1) is the only real defence. It must exist in Wave 0, before any pipeline code |
+| **An agent "fixes" a failing golden test** instead of the code | **High if not forbidden** | `tests/`, `scratch/`, `score.py` are read-only in every brief. A failing golden test is a finding to report |
+| Parallel agents colliding on files | High without ownership | Disjoint file ownership per agent (§5.2); separate worktrees |
+| Verification backlog — code produced faster than it can be checked | **High. The actual schedule constraint** | Four gates only, each with a specific number to check. Resist adding a fifth |
+| An agent reports success on the three example movies | Moderate | Trap #6: three movies is not a validation set. Gates require the *golden* numbers, not self-reported ones |
+| Context loss between agents; a finding from §1 gets re-derived or contradicted | Moderate | Each brief embeds the relevant findings and numbers verbatim rather than linking to them |
+| Over-parallelising into tasks too small to be coherent | Moderate | Ten agents across four waves is the ceiling here; the engine (A4) stays one agent, not three |
+| Unattended overnight runs on judgment-gated work | Moderate | §5.3 lists exactly which tasks are safe to run unattended. Wave 2 is not among them |
 
 ---
 
@@ -495,6 +729,57 @@ interpreter here that has both pandas and pyarrow; 3.12 lacks pyarrow).
 | `check_danchor.py` | `D_body`-corrected `D_anchor`, scored as `score.py` scores it (finding G) |
 | `check_within_condition.py` | Within-condition spread; `share_cens` as the C04/C09/C12 discriminator (findings D, E) |
 | `check_percond_params.py` | Within-condition `D_anchor` spread (finding E) |
+| `fourier_kernel.py` | Exact Fourier/Feynman–Kac joint transition–emission kernel + self-tests (finding I) |
+| `compare_kernel.py` | Naive vs exact kernel, Δt = 1 s and stride-5 (finding I) |
+| `compare_kernel_breakdown.py` | Same, split by transition-adjacent vs quiet frames (finding I) |
+| `diag_kernel.py` | Quadrature-ringing diagnostic that motivated the subtract-the-Gaussian fix |
 
 These are throwaway diagnostics, not pipeline code — they loop in Python where the real
 pipeline must batch. Keep them for the slides; do not build on them.
+
+## Appendix B: agent brief template
+
+The brief is the only context an agent gets, and it is the main quality lever. Every brief
+should fit this shape. Keep the numbers inline — do not make the agent go find them.
+
+```
+GOAL
+  One sentence. What this module must do, and what it must NOT do.
+
+OWNED FILES
+  src/<file>.py, tests/test_<file>.py        <- write only these
+READ-ONLY
+  tests/test_golden.py, scratch/*, score.py, and every other src/* file.
+  Never edit a golden test. A failing golden test is a finding to REPORT, not to fix.
+
+CONTRACT
+  <exact input arrays/dtypes and output schema from Wave 0>
+
+ACCEPTANCE (these exact numbers, from ground truth)
+  <the subset of the golden-number table this task must reproduce>
+
+ALREADY ESTABLISHED — do not re-derive, do not contradict
+  - D(k) = (1/D_body + k/D_anchor)^-1, D_body = 2.13 (9NA) / 3.09 (P22).
+  - The achievable bond ceiling is ~0.5 share_exact, not 0.85. If you score far above
+    that on examples_bonds, you have a label leak. Report it, do not celebrate it.
+  - Decode by marginal posterior, rounded. NOT Viterbi.
+  - kdig signal = posterior-EXPECTED bond-gain rate. Landing-rate decay is refuted.
+  - Parameters vary per movie, not per condition. The bond-labelled movies'
+    rates are UNKNOWN, not inherited from their condition.
+
+TRAPS (§5.4 — read before writing code)
+  <the 2-3 from the list of nine that apply to this task>
+
+REPORT BACK
+  The acceptance numbers you got, each next to its target. If one misses, say so
+  plainly and say why — a wrong number reported honestly is worth more than a
+  passing test you adjusted.
+```
+
+Two habits that matter more than the template:
+
+- **Ask for the number, not the code.** The hand-back should lead with "oracle ratio 0.84 vs
+  target 0.83" and only then describe the implementation. Reviewing a number takes a minute;
+  reviewing a forward–backward implementation takes an hour.
+- **One agent per coherent module.** The HMM engine is one task, not three. Splitting a
+  numerical core across agents produces interface-shaped bugs that no golden test catches.
