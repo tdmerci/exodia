@@ -10,7 +10,25 @@ import numpy as np
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_DIR = REPO_ROOT / "Phage_tracking_kinetics_hackaton" / "public"
+
+
+def _resolve_public_dir() -> Path:
+    """Dataset `public/` dir: $PHAGE_PUBLIC_DIR, else the known unpack layouts (laptop / Hub)."""
+    import os
+
+    env = os.environ.get("PHAGE_PUBLIC_DIR")
+    candidates = ([Path(env)] if env else []) + [
+        REPO_ROOT / "Phage_tracking_kinetics_hackaton" / "public",
+        REPO_ROOT / "Phage_tracking_kinetics_hackaton" / "Phage_tracking_kinetics_hackaton" / "public",
+        REPO_ROOT / "data_hub" / "Phage_tracking_kinetics_hackaton" / "public",
+    ]
+    for c in candidates:
+        if (c / "conditions.csv").is_file():
+            return c
+    return candidates[0]
+
+
+PUBLIC_DIR = _resolve_public_dir()
 
 # Default phage body diffusion coefficients (um^2/s), verified empirically
 D_BODY_DEFAULT: dict[str, float] = {

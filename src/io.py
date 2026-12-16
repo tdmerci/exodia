@@ -5,8 +5,8 @@
 - `load_movie`: load `tracks/<movie_id>.parquet` + metadata, sort ascending by
   `["track_id", "frame"]` recording `orig_order` (sorted row j came from parquet row
   `orig_order[j]`), compute `same_track`, `dframe`, `dx_um`, `dy_um`, `r2_um2`, track
-  offsets, `track_censored = (frame[track_ends - 1] >= n_frames - 1)`, `bonds_true` when a
-  `bonds` column exists, then `movie.validate()`.
+  offsets, `track_censored = (frame[track_ends - 1] >= n_frames - censor_slack)`,
+  `bonds_true` when a `bonds` column exists, then `movie.validate()`.
 - `group_tracks_by_length`: track length `T` -> int64 array of track indices.
 """
 
@@ -54,9 +54,21 @@ def _none_if_nan(v):
 
 
 def load_movie(
-    movie_id: str, split: str = "data", public_dir: Path | None = None
+    movie_id: str,
+    split: str = "data",
+    public_dir: Path | None = None,
+    censor_slack: int = 2,
 ) -> MovieData:
-    """Load a single movie parquet + metadata into a validated `MovieData`."""
+    """Load a single movie parquet + metadata into a validated `MovieData`.
+
+    `censor_slack`: a track is right-censored when its last frame is
+    `>= n_frames - censor_slack`. Default 2 (not 1): a track whose last observation is the
+    second-to-last frame is still on the surface at the end of the movie, it merely blinked
+    out. Verified on ground-truth bonds over the three bond-labelled movies — of the 13 tracks
+    ending at frame 3598, 0 % end at k = 1, versus 95 % for genuine mid-movie exits, so they
+    are censored, not detachments. Slack 3+ starts swallowing real exits. Pass
+    `censor_slack=1` to reproduce the `scratch/ceiling_hmm.py` convention exactly.
+    """
     pub = resolve_public_dir(public_dir)
     table = load_movies_table(split, pub).set_index("movie_id")
     if movie_id not in table.index:
@@ -108,7 +120,7 @@ def load_movie(
 
     starts = np.flatnonzero(~same).astype(np.int64)
     ends = np.r_[starts[1:], n].astype(np.int64)
-    censored = (fr[ends - 1] >= meta.n_frames - 1) if n else np.zeros(0, dtype=np.bool_)
+    censored = (fr[ends - 1] >= meta.n_frames - censor_slack) if n else np.zeros(0, dtype=np.bool_)
 
     bonds = None
     if "bonds" in df.columns:

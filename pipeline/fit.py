@@ -5,6 +5,8 @@ and localization noise (sigma_loc) — directly from a Movie using:
   - Physical warm start from track-start displacements
   - Stage 1: fast coarse optimization with sigma_ln_s=0.0 on a track subsample
   - Stage 2: exact polish with Gauss-Hermite mobility heterogeneity on full data
+  - Exact left-truncation correction for the tracker's hard `length >= 5` filter
+    (`pipeline.truncation`), on by default for real movies
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from scipy.optimize import minimize
 
 from .data import Movie
 from .hmm import decode_bonds, hmm_loglik, hmm_posterior
+from .truncation import detect_l_min, log_detect_prob
 
 # Parameter bounds
 _KON_BOUNDS = (1e-5, 2.0)
@@ -55,6 +58,8 @@ class FitResult:
     loglik: float
     n_evals: int
     elapsed_s: float
+    l_min: int = 1
+    log_detect: float = 0.0
 
 
 def _subset_movie(movie: Movie, track_indices: np.ndarray) -> Movie:
@@ -188,6 +193,8 @@ def fit_movie_mle(
     fit_sigma_loc: bool = False,
     subsample_tracks: int | None = 350,
     seed: int = 0,
+    l_min: int | None = None,
+    truncation_rate_het: float = 0.0,
 ) -> FitResult:
     """Fit CT-HMM kinetic and mobility parameters via 2-stage unsupervised MLE.
 
@@ -196,6 +203,11 @@ def fit_movie_mle(
     Stage 2 polishes from Stage 1's optimum with sigma_ln_s (and optionally
     optimizes sigma_ln_s and/or sigma_loc) on all tracks (or a row-capped subset
     for very large movies >800k rows, followed by exact full-movie loglik).
+
+    Both stages maximise the LEFT-TRUNCATED likelihood
+    `LL_hmm - n_tracks * log P(span >= l_min | span >= 1)`, correcting the tracker's hard
+    minimum-track-length filter (5 frames in every real movie; see `pipeline.truncation`).
+    `l_min=None` auto-detects it per movie, `l_min=1` disables the correction.
     """
     t0 = time.perf_counter()
 
@@ -205,6 +217,17 @@ def fit_movie_mle(
         raise ValueError(f"D_body must be > 0, got {D_body}")
     if sigma_ln_s < 0.0:
         raise ValueError(f"sigma_ln_s must be >= 0, got {sigma_ln_s}")
+
+    L_min = detect_l_min(movie, l_min)
+
+    def _trunc_term(kon_v: float, kloss_v: float, n_tracks: int) -> float:
+        """n_tracks * log P(span >= L_min | span >= 1); subtracted from the raw log-lik."""
+        if L_min <= 1 or n_tracks == 0:
+            return 0.0
+        return float(n_tracks) * log_detect_prob(
+            N, kon_v, kloss_v, float(movie.dt_s), L_min=L_min,
+            rate_het=truncation_rate_het, n_rate=3 if truncation_rate_het > 0 else 1,
+        )
 
     kon0, kloss0, D_anchor0 = _warm_start(movie, N, D_body)
     sigma_loc_init = float(movie.sigma_loc)
@@ -222,6 +245,7 @@ def fit_movie_mle(
             loglik=0.0,
             n_evals=0,
             elapsed_s=time.perf_counter() - t0,
+            l_min=1,
         )
 
     rng = np.random.default_rng(seed)
@@ -268,6 +292,7 @@ def fit_movie_mle(
             sigma_loc=sigma_loc_init,
             sigma_ln_s=0.0,
         )
+        ll -= _trunc_term(kon_v, kloss_v, stage1_movie.n_tracks)
         nll = -ll * inv_n1
         if np.isfinite(nll) and nll < best_s1["nll"]:
             best_s1["nll"] = nll
@@ -349,6 +374,7 @@ def fit_movie_mle(
             sigma_loc=s_loc_v,
             sigma_ln_s=s_ln_v,
         )
+        ll -= _trunc_term(kon_v, kloss_v, stage2_movie.n_tracks)
         nll = -ll * inv_n2
         if np.isfinite(nll) and nll < best_s2["nll"]:
             best_s2["nll"] = nll
@@ -386,7 +412,7 @@ def fit_movie_mle(
             kloss=kloss_hat,
             sigma_loc=s_loc_hat,
             sigma_ln_s=s_ln_hat,
-        )
+        ) - _trunc_term(kon_hat, kloss_hat, movie.n_tracks)
 
     elapsed_s = time.perf_counter() - t0
     return FitResult(
@@ -400,6 +426,8 @@ def fit_movie_mle(
         loglik=final_ll,
         n_evals=n_evals,
         elapsed_s=elapsed_s,
+        l_min=int(L_min),
+        log_detect=float(_trunc_term(kon_hat, kloss_hat, 1)),
     )
 
 

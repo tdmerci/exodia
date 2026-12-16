@@ -210,6 +210,8 @@ def fit_kdig_movie(
     z_threshold: float = 2.0,
     log_bf_threshold: float = 1.0,
     seed: int = 0,
+    prior_frac: float | None = None,
+    prior_frac_sd: float | None = None,
 ) -> KdigResult:
     """Estimate LPS depletion c(t) and separate kloss = koff + kdig for a single movie.
 
@@ -223,7 +225,13 @@ def fit_kdig_movie(
       5. Apply statistical-power + Bayes-factor active vs kdig=0 classification and
          Empirical Bayes shrinkage (dominating by exact MLE when high-SNR, shrinking toward
          active prior when low-exposure).
+
+    `prior_frac` / `prior_frac_sd` override the generic active digestion-fraction prior
+    (f = kdig/kloss, default 0.58 +/- 0.20). Pass the phage-specific values from
+    `learn_phage_kdig_priors` — they are measurably tighter and differ between 9NA and P22.
     """
+    p_frac = _PRIOR_KDIG_FRAC if prior_frac is None else float(np.clip(prior_frac, 0.0, _MAX_KDIG_FRAC))
+    p_frac_sd = _PRIOR_KDIG_FRAC_SD if prior_frac_sd is None else max(float(prior_frac_sd), 0.02)
     rel_lps = float(rel_lps_conc)
     if rel_lps <= 0.0:
         raise ValueError(f"rel_lps_conc must be > 0, got {rel_lps_conc}")
@@ -233,7 +241,7 @@ def fit_kdig_movie(
 
     if movie.n_tracks == 0 or movie.n_rows == 0:
         kb = np.full(n_bins, float(fit_res.kon), dtype=np.float64)
-        kdig_def = _PRIOR_KDIG_FRAC * float(fit_res.kloss)
+        kdig_def = p_frac * float(fit_res.kloss)
         return KdigResult(
             kon=float(fit_res.kon),
             koff=max(_MIN_RATE, float(fit_res.kloss) - kdig_def),
@@ -294,7 +302,7 @@ def fit_kdig_movie(
 
     if E_total <= 0.0:
         kb = np.full(n_bins, float(fit_res.kon), dtype=np.float64)
-        kdig_def = _PRIOR_KDIG_FRAC * kloss_hat
+        kdig_def = p_frac * kloss_hat
         return KdigResult(
             kon=float(fit_res.kon),
             koff=max(_MIN_RATE, kloss_hat - kdig_def),
@@ -506,8 +514,8 @@ def fit_kdig_movie(
     power_ref = u_ref / max(se_u, 1e-6)
     z_pos = u_signed / max(se_u, 1e-6)
 
-    u_prior_mu = _PRIOR_KDIG_FRAC * kloss_hat * E_total / M_eff
-    u_prior_sd = _PRIOR_KDIG_FRAC_SD * kloss_hat * E_total / M_eff
+    u_prior_mu = p_frac * kloss_hat * E_total / M_eff
+    u_prior_sd = p_frac_sd * kloss_hat * E_total / M_eff
     log_bf = _log_bayes_factor_gaussian(u_signed, se_u, u_prior_mu, u_prior_sd)
 
     is_inactive = (
@@ -530,8 +538,8 @@ def fit_kdig_movie(
         kdig_final = _bayes_shrink_kdig(
             kdig_obs=kdig_obs,
             kdig_se=kdig_se,
-            mu_prior=_PRIOR_KDIG_FRAC * kloss_hat,
-            sd_prior=_PRIOR_KDIG_FRAC_SD * kloss_hat,
+            mu_prior=p_frac * kloss_hat,
+            sd_prior=p_frac_sd * kloss_hat,
             kloss=kloss_hat,
         )
         koff_final = max(_MIN_RATE, kloss_hat - kdig_final)
@@ -570,6 +578,8 @@ def pool_condition_kdig(
     z_threshold: float = 2.0,
     log_bf_threshold: float = 1.0,
     movie_rel_sd: float = 0.25,
+    phage_priors: dict[str, tuple[float, float]] | None = None,
+    particles: dict[str, str] | None = None,
 ) -> dict[str, KdigResult]:
     """Pool depletion estimates across replicate movies sharing a condition_id.
 
@@ -578,7 +588,19 @@ def pool_condition_kdig(
     digestion fraction `f_cond = kdig / kloss`. Individual movies are then shrunk
     hierarchically toward `f_cond * kloss_i` (weighted by each movie's own precision),
     preserving per-movie `D_anchor`, `kloss`, and `kon`.
+
+    `phage_priors` maps particle -> (f_mean, f_sd) from `learn_phage_kdig_priors`, with
+    `particles` mapping movie_id -> particle; when given, a condition uses its own phage's
+    prior instead of the generic 0.58 +/- 0.20.
     """
+    def _prior_for(mids_in_cond: list[str]) -> tuple[float, float]:
+        if not phage_priors or not particles:
+            return _PRIOR_KDIG_FRAC, _PRIOR_KDIG_FRAC_SD
+        for m in mids_in_cond:
+            pr = phage_priors.get(particles.get(m, ""))
+            if pr is not None:
+                return float(pr[0]), float(pr[1])
+        return _PRIOR_KDIG_FRAC, _PRIOR_KDIG_FRAC_SD
     groups: dict[str, list[str]] = {}
     ungrouped: list[str] = []
     for mid in results:
@@ -597,6 +619,8 @@ def pool_condition_kdig(
         if len(mids) == 1:
             pooled[mids[0]] = results[mids[0]]
             continue
+
+        _cond_f, _cond_f_sd = _prior_for(mids)
 
         # Collect scaled signed depletion rates a_i = alpha_signed_i * rel_lps_i and SEs
         a_vals = []
@@ -626,8 +650,8 @@ def pool_condition_kdig(
         log_bf_cond = _log_bayes_factor_gaussian(
             obs=a_pool,
             se=se_pool,
-            mu_prior=_PRIOR_KDIG_FRAC * kloss_mean / M_ref,
-            sd_prior=_PRIOR_KDIG_FRAC_SD * kloss_mean / M_ref,
+            mu_prior=_cond_f * kloss_mean / M_ref,
+            sd_prior=_cond_f_sd * kloss_mean / M_ref,
         )
         cond_inactive = (
             (power_cond >= power_threshold)
@@ -659,8 +683,8 @@ def pool_condition_kdig(
             kdig_cond = _bayes_shrink_kdig(
                 kdig_obs=kdig_cond_obs,
                 kdig_se=kdig_cond_se,
-                mu_prior=_PRIOR_KDIG_FRAC * kloss_mean,
-                sd_prior=_PRIOR_KDIG_FRAC_SD * kloss_mean,
+                mu_prior=_cond_f * kloss_mean,
+                sd_prior=_cond_f_sd * kloss_mean,
                 kloss=kloss_mean,
             )
             f_cond = float(np.clip(kdig_cond / max(kloss_mean, 1e-6), 0.05, _MAX_KDIG_FRAC))
@@ -693,3 +717,155 @@ def pool_condition_kdig(
                 )
 
     return pooled
+
+
+def learn_phage_kdig_priors(
+    results: dict[str, KdigResult],
+    condition_ids: dict[str, str],
+    particles: dict[str, str],
+    M_lps_0_ref: float = M_LPS_0_REF,
+    sd_floor: float = 0.08,
+    power_threshold: float = 3.0,
+    z_threshold: float = 2.0,
+    log_bf_threshold: float = 1.0,
+) -> dict[str, tuple[float, float]]:
+    """Learn a per-phage active digestion fraction prior `f = kdig / kloss` from fitted movies.
+
+    Intended to be run on `data/` fits only (75 movies, known condition and particle) and then
+    applied to every movie, including `test/`. The generic prior (0.58 +/- 0.20) is the same for
+    9NA and P22; measured per phage the two differ, and each is tighter, which is what makes the
+    Empirical-Bayes shrinkage in `fit_kdig_movie` / `pool_condition_kdig` sharper.
+
+    Method, per phage:
+      1. Group movies by condition and inverse-variance pool the scaled depletion
+         `a_i = alpha_signed_i * rel_lps_i`. A condition counts as INACTIVE (and is excluded)
+         when the data have the power to see a typical active kdig but do not
+         (`power >= power_threshold`, `z < z_threshold`, `log BF < log_bf_threshold`) — this is
+         what removes the C12 mutant automatically, without being told which condition it is.
+      2. Per active condition, pool the per-movie fractions `f_i = kdig_raw_i / kloss_i` by
+         DerSimonian-Laird random effects (so genuine between-movie spread inflates the SD
+         rather than being mistaken for precision).
+      3. Pool those condition-level fractions across the phage's conditions, again DL.
+
+    Returns `{particle: (f_mean, f_sd)}`, only for phages with at least one active condition.
+    `f_sd` is floored at `sd_floor` so a lucky-looking pool cannot over-shrink later movies.
+    """
+    M_ref = float(M_lps_0_ref)
+    by_cond: dict[str, list[str]] = {}
+    for mid in results:
+        cid = condition_ids.get(mid)
+        if cid is not None:
+            by_cond.setdefault(cid, []).append(mid)
+
+    per_phage: dict[str, list[tuple[float, float]]] = {}
+    for cid, mids in sorted(by_cond.items()):
+        particle = next((particles[m] for m in mids if m in particles), None)
+        if particle is None:
+            continue
+        rs = [results[m] for m in mids]
+        a_arr = np.array([r.alpha_signed * r.rel_lps_conc for r in rs], dtype=np.float64)
+        se_arr = np.array([max(r.alpha_se * r.rel_lps_conc, 1e-12) for r in rs], dtype=np.float64)
+        kloss_arr = np.array([max(r.kloss, _MIN_RATE) for r in rs], dtype=np.float64)
+        kloss_mean = float(np.mean(kloss_arr))
+
+        w = 1.0 / np.maximum(se_arr ** 2, 1e-30)
+        a_pool = float(np.sum(w * a_arr) / np.sum(w))
+        se_pool = float(1.0 / np.sqrt(np.sum(w)))
+
+        power_cond = (_REF_ACTIVE_KDIG / M_ref) / max(se_pool, 1e-18)
+        z_cond = a_pool / max(se_pool, 1e-18)
+        log_bf_cond = _log_bayes_factor_gaussian(
+            obs=a_pool, se=se_pool,
+            mu_prior=_PRIOR_KDIG_FRAC * kloss_mean / M_ref,
+            sd_prior=_PRIOR_KDIG_FRAC_SD * kloss_mean / M_ref,
+        )
+        inactive = (power_cond >= power_threshold) and (z_cond < z_threshold) and (log_bf_cond < log_bf_threshold)
+        if inactive:
+            continue
+
+        f_arr = (a_arr * M_ref) / kloss_arr
+        se_f_arr = (se_arr * M_ref) / kloss_arr
+        mu_c, sd_c = _dersimonian_laird(f_arr, se_f_arr)
+        per_phage.setdefault(particle, []).append((mu_c, sd_c))
+
+    priors: dict[str, tuple[float, float]] = {}
+    for particle, pairs in per_phage.items():
+        mu = np.array([p[0] for p in pairs], dtype=np.float64)
+        sd = np.array([max(p[1], 1e-6) for p in pairs], dtype=np.float64)
+        f_mean, f_sd = _dersimonian_laird(mu, sd)
+        priors[particle] = (
+            float(np.clip(f_mean, 0.0, _MAX_KDIG_FRAC)),
+            float(max(f_sd, sd_floor)),
+        )
+    return priors
+
+
+def _dersimonian_laird(vals: np.ndarray, ses: np.ndarray) -> tuple[float, float]:
+    """DerSimonian-Laird random-effects pool: returns (mean, se) including between-study spread."""
+    vals = np.asarray(vals, dtype=np.float64)
+    ses = np.maximum(np.asarray(ses, dtype=np.float64), 1e-12)
+    if vals.size == 0:
+        return float(_PRIOR_KDIG_FRAC), float(_PRIOR_KDIG_FRAC_SD)
+    if vals.size == 1:
+        return float(vals[0]), float(ses[0])
+
+    w = 1.0 / ses ** 2
+    mu_fe = float(np.sum(w * vals) / np.sum(w))
+    q = float(np.sum(w * (vals - mu_fe) ** 2))
+    c = float(np.sum(w) - np.sum(w ** 2) / np.sum(w))
+    tau2 = max(0.0, (q - (vals.size - 1)) / c) if c > 0 else 0.0
+
+    w_re = 1.0 / (ses ** 2 + tau2)
+    mu_re = float(np.sum(w_re * vals) / np.sum(w_re))
+    se_re = float(1.0 / np.sqrt(np.sum(w_re)))
+    # Report the spread of the underlying distribution, not just the precision of its mean:
+    # later shrinkage needs to know how much movies genuinely differ.
+    return mu_re, float(np.sqrt(se_re ** 2 + tau2))
+
+
+def apply_phage_prior(
+    result: KdigResult,
+    particle: str | None,
+    phage_priors: dict[str, tuple[float, float]],
+    M_lps_0_ref: float = M_LPS_0_REF,
+    power_threshold: float = 3.0,
+    z_threshold: float = 2.0,
+    log_bf_threshold: float = 1.0,
+) -> KdigResult:
+    """Re-apply the kdig Empirical-Bayes step under a phage-specific prior, without refitting.
+
+    `fit_kdig_movie` stores the raw depletion MLE (`alpha_signed +/- alpha_se`), so swapping the
+    prior is pure arithmetic on that summary: redo the active/inactive Bayes factor and the
+    precision-weighted shrinkage of `kdig`, then recompute `koff = kloss - kdig`. The expensive
+    HMM likelihood work is untouched, which is what makes the two-pass design affordable
+    (fit everything once -> learn priors from `data/` -> re-apply to all movies).
+
+    Returns the input unchanged when the particle has no learned prior.
+    """
+    prior = phage_priors.get(particle or "")
+    if prior is None:
+        return result
+    f_mean, f_sd = float(prior[0]), max(float(prior[1]), 0.02)
+
+    M_eff = float(M_lps_0_ref) * float(result.rel_lps_conc)
+    kloss = max(float(result.kloss), _MIN_RATE)
+    kdig_obs = float(result.alpha_signed) * M_eff
+    kdig_se = max(float(result.alpha_se) * M_eff, 1e-12)
+
+    log_bf = _log_bayes_factor_gaussian(
+        obs=kdig_obs, se=kdig_se, mu_prior=f_mean * kloss, sd_prior=f_sd * kloss
+    )
+    power = (_REF_ACTIVE_KDIG) / max(kdig_se, 1e-18)
+    z = kdig_obs / max(kdig_se, 1e-18)
+    inactive = (power >= power_threshold) and (z < z_threshold) and (log_bf < log_bf_threshold)
+
+    if inactive:
+        kdig = 0.0
+    else:
+        kdig = _bayes_shrink_kdig(
+            kdig_obs=kdig_obs, kdig_se=kdig_se,
+            mu_prior=f_mean * kloss, sd_prior=f_sd * kloss, kloss=kloss,
+        )
+    koff = max(_MIN_RATE, kloss - kdig)
+    return replace(result, kdig=float(kdig), koff=float(koff),
+                   is_active=bool(not inactive), log_bf=float(log_bf), power_ref=float(power))
