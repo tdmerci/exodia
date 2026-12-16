@@ -17,3 +17,5 @@ runs/
 data_hub/
 submission/
 *.json.tmp
+results/*/raw/
+results_summaries.tgz

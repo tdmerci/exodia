@@ -67,3 +67,29 @@ Download both via the file browser (right-click → Download).
   (columns `movie_id,bin_start_s,bin_end_s,c`), then assemble again. The `_c` fits are preferred automatically.
 - Re-assembling is cheap (minutes, no refitting):
   `python3 -m src.run_all assemble --out runs/v1 --submission runs/v1/submission [--kdig-csv ...] [--regime-csv ...]`
+
+## 5. Experiments (fit variants, ablations, heuristics)
+
+No SSH needed: everything runs from a Jupyter **Terminal**, detached with `nohup`, and resumes if killed.
+
+```bash
+git pull                                              # get the latest code/variants
+nohup bash hub/experiments.sh > experiments.log 2>&1 &   # standard battery (ablation + data/ consistency)
+# or any single sweep:
+bash hub/sweep.sh --list                              # built-in variants
+nohup bash hub/sweep.sh --exp ablate1 --variants prod em_only ms4 no_re > s1.log 2>&1 &
+nohup bash hub/sweep.sh --exp tau --variant-json '{"tau012": {"init": {"tau": 0.12}}, "tau016": {"init": {"tau": 0.16}}}' > s2.log 2>&1 &
+nohup bash hub/sweep.sh --exp d1 --split data --movies all --variants prod ms4 > s3.log 2>&1 &
+bash hub/sweep.sh --exp ablate1 --summarize-only      # re-print the tables any time
+```
+
+- A **variant** is just a JSON dict of `src.fit.fit_movie` kwargs (`n_starts`, `polish`, `max_iter`,
+  `gap_aware`, `random_effect`, `fit_tau`, `init={...}`, ...), so new ideas need no code changes.
+- Labelled movies are scored against truth (bond share/MAE for both decoders; kon/kloss/D_anchor
+  log10 errors). On `data/` the summary reports the within-condition spread as a consistency proxy.
+- Each job also saves 60 s binned expected gain/loss statistics (`raw/*.npz`), so kdig heuristics can be
+  evaluated per variant offline without refitting.
+- **Getting results back:** `results/<exp>/summary.md|csv` are small and tracked by git. Either
+  `git add results/*/summary.* results/*/variants.json && git commit -m "results" && git push` from the Hub
+  (needs a GitHub token), or download `results_summaries.tgz` and unpack it in the laptop repo.
+  Raw per-job files (`results/*/raw/`) are git-ignored.
