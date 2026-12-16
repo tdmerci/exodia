@@ -7,7 +7,14 @@ cd "$(dirname "$0")/.."
 if command -v module >/dev/null 2>&1; then module load sci/2026.10 2>/dev/null || true; fi
 PY=${PY:-python3}
 export PHAGE_PUBLIC_DIR=${PHAGE_PUBLIC_DIR:-$PWD/data_hub/Phage_tracking_kinetics_hackaton/public}
+if [ ! -f "$PHAGE_PUBLIC_DIR/conditions.csv" ]; then
+  echo "!! No dataset at $PHAGE_PUBLIC_DIR"
+  echo "!! Run 'bash hub/setup.sh' first (it finds/unpacks the data), or export PHAGE_PUBLIC_DIR=/path/to/public"
+  exit 2
+fi
 export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 echo "== $(date) sweep $*"
 $PY -m experiments.sweep "$@"
-echo "== $(date) sweep done"
+rc=$?
+echo "== $(date) sweep finished (exit $rc)"
+exit $rc
