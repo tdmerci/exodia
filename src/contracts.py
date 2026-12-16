@@ -313,6 +313,17 @@ class HMMParams:
 
     Hidden alive states are indexed 0..n_max-1 representing bond counts k=1..n_max.
     State k=0 is the absorbing detached state.
+
+    Emission of the step row i-1 -> row i (2D isotropic Gaussian, attributed to the state
+    at row i-1) has total variance `E[r2]`:
+      - `scale_for_frame_gaps=False`: `step_var_um2[k-1]` regardless of `dframe` (golden mode).
+      - `scale_for_frame_gaps=True`:  `(step_var_um2[k-1] - 4*sigma_app_um**2) * g
+        + 4*sigma_app_um**2` with `g = dframe[i]`; the transition uses `expm(Q * dt_s * g)`.
+    `step_var_um2` is thus the 1-frame total variance `4*D(k)*dt + 4*sigma_app_um**2`.
+
+    Time-varying gain (LPS depletion): if `kon_c` is an array of length B, then
+    `kon_c_bin_edges_s` (length B+1, ascending, covering all `t_s`) must be given, and the
+    step row i-1 -> row i uses `kon_c[b]` with `b` the bin containing `t_s[i-1]`.
     """
 
     n_max: int
@@ -321,11 +332,29 @@ class HMMParams:
     step_var_um2: np.ndarray
     sigma_app_um: float = 0.0
     scale_for_frame_gaps: bool = False
+    kon_c_bin_edges_s: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
 class HMMResult:
-    """Per-movie output of forward-backward marginal inference."""
+    """Per-movie output of forward-backward marginal inference.
+
+    All per-row arrays are aligned with the track-sorted rows of `MovieData`.
+    The optional sufficient statistics are filled by `src.hmm.run_forward_backward` when
+    called with `compute_stats=True`; they are what `src.fit` (EM) and `src.kdig` consume.
+
+    - `exp_bonds[i]`  float64 (n_rows,): posterior mean bond count E[k_i].
+    - `exp_gain[i]`   float64 (n_rows,): E[max(k_i - k_{i-1}, 0)] for the step into row i
+      (0 at track-start rows). Net gain; multi-bond jumps count their full size.
+    - `exp_loss[i]`   float64 (n_rows,): E[max(k_{i-1} - k_i, 0)], same convention. Does
+      NOT include the final exit to k=0 (see `exit_post`).
+    - `xi_by_bin_gap` dict[(bin, g)] -> (n_max, n_max): sum over steps whose start time is
+      in kon_c bin `bin` (always 0 for scalar `kon_c`) and whose `dframe == g` of the pairwise
+      posterior P(k_{i-1}=a+1, k_i=b+1 | data).
+    - `exit_post`     float64 (n_max,): sum over NON-censored tracks of the posterior at their
+      last row (the state from which the particle detached).
+    - `exit_post_by_bin` float64 (n_bins, n_max): same, split by the kon_c bin of the last row.
+    """
 
     movie_id: str
     n_max: int
@@ -333,6 +362,12 @@ class HMMResult:
     bonds_map: np.ndarray
     bonds_mean_round: np.ndarray
     log_likelihood: float
+    exp_bonds: np.ndarray | None = None
+    exp_gain: np.ndarray | None = None
+    exp_loss: np.ndarray | None = None
+    xi_by_bin_gap: dict | None = None
+    exit_post: np.ndarray | None = None
+    exit_post_by_bin: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
