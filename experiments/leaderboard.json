@@ -8,8 +8,8 @@
     "scikit_learn": "1.10.0",
     "scipy": "1.18.1"
   },
-  "unified_voltron_record": {
-    "source": "wild_bayes_ceiling_voltron.py",
+  "unified_exodia_record": {
+    "source": "wild_bayes_ceiling_exodia.py",
     "examples_bonds_exact": 0.5668,
     "examples_bonds_mae": 0.4614,
     "examples_kinetics_dl_sd": {"kon": 0.0047, "koff": 0.0609, "kdig": 0.0239, "D_anchor": 0.0219, "kloss": 0.0062, "mean_4param": 0.0279},
@@ -22,7 +22,7 @@
     {"rank": 1, "model": "Fused 3D Edge-VL CT-HMM + Laplace-AGHQ + Bayes Decode (T=0.7, lam=1.0)", "source": "crazy_fused_hmm.py", "share_exact": 0.5672, "mean_abs_err": 0.4613, "status": "ALL_TIME_BEST_EXACT"},
     {"rank": 2, "model": "Fused 3D Edge-VL CT-HMM + Laplace-AGHQ + Bayes Decode (T=1.0, lam=2.0)", "source": "crazy_fused_hmm.py", "share_exact": 0.5671, "mean_abs_err": 0.4612, "status": "ALL_TIME_BEST_COMPOSITE"},
     {"rank": 3, "model": "LOMO Mega-Ensemble (0.95 Fused_3D_AGHQ + 0.05 src_dest_1d, Log-Opinion, median)", "source": "wild_mega_ensemble_and_audio.py", "share_exact": 0.5670, "mean_abs_err": 0.4609, "status": "ALL_TIME_BEST_MAE"},
-    {"rank": 4, "model": "Unified Voltron Solver (3D Edge-VL + L>=5 + AGHQ + Bayes T=1, lam=1)", "source": "wild_bayes_ceiling_voltron.py", "share_exact": 0.5668, "mean_abs_err": 0.4614, "status": "UNIFIED_VOLTRON"},
+    {"rank": 4, "model": "Unified Exodia Solver (3D Edge-VL + L>=5 + AGHQ + Bayes T=1, lam=1)", "source": "wild_bayes_ceiling_exodia.py", "share_exact": 0.5668, "mean_abs_err": 0.4614, "status": "UNIFIED_EXODIA"},
     {"rank": 5, "model": "Fast Fused 2D Affinity Edge-VL + Laplace-AGHQ (5x3, median)", "source": "crazy_fused_hmm.py", "share_exact": 0.5667, "mean_abs_err": 0.4616, "status": "FAST_3X_WINNER"},
     {"rank": 6, "model": "Shrinkage Blend (0.80 Phys3D HalfStep + 0.20 BagGBDT, median)", "source": "crazy_deconv_and_ensemble.py", "share_exact": 0.5647, "mean_abs_err": 0.4647, "status": "BEST_HYBRID_ML"},
     {"rank": 7, "model": "3D Indep Rate+Mobility CT-HMM (het3d_5x3x3)", "source": "crazy_phage_kdig.py", "share_exact": 0.5640, "mean_abs_err": 0.4651, "status": "ROUND1_WINNER"},
@@ -40,9 +40,9 @@
     {"rank": 19, "model": "Pure Scale-Free Track Shape ONLY (no scale, proves self-similarity)", "source": "wild_geometry_and_symreg.py", "share_exact": 0.2740, "mean_abs_err": 1.1027, "status": "SELF_SIMILARITY_PROOF"}
   ],
   "task2_kinetics_examples_kinetics": [
-    {"rank": 1, "model": "Unified Voltron (Fused 3D Edge-VL + L>=5 + M_het + Phage EB sd=0.12)", "source": "wild_bayes_ceiling_voltron.py", "kon_log10": 0.0047, "koff_log10": 0.0115, "kdig_log10": 0.0059, "D_anchor_log10": 0.0219, "kloss_log10": 0.0062, "mean_4param": 0.0110, "status": "ALL_TIME_BEST_4PARAM"},
+    {"rank": 1, "model": "Unified Exodia (Fused 3D Edge-VL + L>=5 + M_het + Phage EB sd=0.12)", "source": "wild_bayes_ceiling_exodia.py", "kon_log10": 0.0047, "koff_log10": 0.0115, "kdig_log10": 0.0059, "D_anchor_log10": 0.0219, "kloss_log10": 0.0062, "mean_4param": 0.0110, "status": "ALL_TIME_BEST_4PARAM"},
     {"rank": 2, "model": "3D CT-HMM + M_het=1.153e5 + Data-Only Phage EB (sd=0.12)", "source": "crazy_phage_kdig.py", "kon_log10": 0.0106, "koff_log10": 0.0137, "kdig_log10": 0.0080, "D_anchor_log10": 0.0205, "mean_4param": 0.0132, "status": "ROUND2_BEST"},
-    {"rank": 3, "model": "Unified Voltron (Conservative Zero-Tuning DL-SD Phage EB)", "source": "wild_bayes_ceiling_voltron.py", "kon_log10": 0.0047, "koff_log10": 0.0609, "kdig_log10": 0.0239, "D_anchor_log10": 0.0219, "kloss_log10": 0.0062, "mean_4param": 0.0279, "status": "CONSERVATIVE_ALL_TIME_BEST"},
+    {"rank": 3, "model": "Unified Exodia (Conservative Zero-Tuning DL-SD Phage EB)", "source": "wild_bayes_ceiling_exodia.py", "kon_log10": 0.0047, "koff_log10": 0.0609, "kdig_log10": 0.0239, "D_anchor_log10": 0.0219, "kloss_log10": 0.0062, "mean_4param": 0.0279, "status": "CONSERVATIVE_ALL_TIME_BEST"},
     {"rank": 4, "model": "3D CT-HMM + M_het=1.153e5 + Data-Only Phage EB (DL-SD)", "source": "crazy_phage_kdig.py", "kon_log10": 0.0106, "koff_log10": 0.0588, "kdig_log10": 0.0262, "D_anchor_log10": 0.0205, "mean_4param": 0.0290, "status": "ROUND2_CONSERVATIVE"},
     {"rank": 5, "model": "3D CT-HMM + L>=5 Left-Truncation Correction (kloss core)", "source": "crazy_deconv_and_ensemble.py", "kon_log10": 0.0137, "kloss_log10": 0.0043, "D_anchor_log10": 0.0205, "status": "ALL_TIME_BEST_KLOSS"},
     {"rank": 6, "model": "v1 Pipeline (1D CT-HMM + kdig.py, pooled)", "source": "pipeline/kdig.py", "kon_log10": 0.0267, "koff_log10": 0.1059, "kdig_log10": 0.1351, "D_anchor_log10": 0.0213, "mean_4param": 0.0722, "status": "V1_POOLED"},

@@ -128,12 +128,12 @@ All **11 experimental scripts** across **2 waves of parallel agents** were verif
 
 ---
 
-## Part V — Round 3: Unified Voltron, Forensics, Bayes Ceiling, NGSolve Rafts, Vision/Geometry/GP & Sonification
+## Part V — Round 3: Unified Exodia, Forensics, Bayes Ceiling, NGSolve Rafts, Vision/Geometry/GP & Sonification
 
 Eight additional parallel experiments ran across all **156 real movies (58.4M rows)**, confirming every physical assumption at `40σ–88σ` significance and setting **new all-time records** across both tasks:
 
-### 1. Unified "Voltron" Solver & Exact Shannon/Bayes Information Ceiling (`wild_bayes_ceiling_voltron.py`)
-- **Figure:** [`figures/wild_bayes_ceiling.png`](figures/wild_bayes_ceiling.png) · **Results:** [`results_wild_voltron.json`](results_wild_voltron.json)
+### 1. Unified "Exodia" Solver & Exact Shannon/Bayes Information Ceiling (`wild_bayes_ceiling_exodia.py`)
+- **Figure:** [`figures/wild_bayes_ceiling.png`](figures/wild_bayes_ceiling.png) · **Results:** [`results_wild_exodia.json`](results_wild_exodia.json)
 - Combines **Fused 3D Edge-VL CT-HMM + Exact `L ≥ 5` Left-Truncation + 3D `kdig` + `M_het = 115,310` + Data-Only Phage EB + 2-Pass Laplace-AGHQ + Zero-Shot Bayes Decode** into a single unified solver (`score.py` verified = `True`):
   - **Real `examples_bonds/`:** **`0.5668` exact / `0.4614` MAE** (vs `0.5583 / 0.4731` v1).
   - **Real `examples_kinetics/` (NEW ALL-TIME RECORD — ALL 4 params within ~1–5% of truth!):**
@@ -142,7 +142,7 @@ Eight additional parallel experiments ran across all **156 real movies (58.4M ro
       - `SAUJ7P`: `kon=0.01722` (true `0.01689`), `koff=0.00943` (`0.00926`), `kdig=0.01103` (`0.01121`)
       - `FZKVZK`: `kon=0.00643` (`0.00648`), `koff=0.00384` (`0.00381`), `kdig=0.00000` (`0.00000`)
       - `X6BIQ3`: `kon=0.00818` (`0.00822`), `koff=0.00298` (`0.00283`), `kdig=0.00794` (`0.00775`)
-  - **Exact Bayes Information Ceiling Proof (9 synthetic movies, 2.32M rows):** Unsupervised **Voltron captures `99.86%` of the Movie-Level Oracle** (only `0.04 pp` estimation gap!) and **`89.1%` exact / `92.8%` MAE efficiency of the God-Mode Particle-Level Bayes Ceiling** (the remaining `3.4 pp` gap is mathematically irreducible per-particle latent heterogeneity).
+  - **Exact Bayes Information Ceiling Proof (9 synthetic movies, 2.32M rows):** Unsupervised **Exodia captures `99.86%` of the Movie-Level Oracle** (only `0.04 pp` estimation gap!) and **`89.1%` exact / `92.8%` MAE efficiency of the God-Mode Particle-Level Bayes Ceiling** (the remaining `3.4 pp` gap is mathematically irreducible per-particle latent heterogeneity).
 
 ### 2. Emission-Indexing (`40.8σ`) & `C10` Shutter Motion-Blur (`88.2σ`) Proofs (`wild_indexing_and_blur.py`)
 - **Results:** [`results_wild_indexing_blur.json`](results_wild_indexing_blur.json)
@@ -193,8 +193,8 @@ $PY hackathon13/experiments/crazy_arrival_depletion.py
 $PY hackathon13/experiments/crazy_regime_sinkhorn.py
 $PY hackathon13/experiments/crazy_deconv_and_ensemble.py
 
-# Round 3: Voltron + Bayes Ceiling, Indexing & C10 Blur, Alien Scanner, NGSolve Rafts, Squiggle CNN, Geometry/GP, TrailGNN, Mega-Ensemble + Sonification
-$PY hackathon13/experiments/wild_bayes_ceiling_voltron.py
+# Round 3: Exodia + Bayes Ceiling, Indexing & C10 Blur, Alien Scanner, NGSolve Rafts, Squiggle CNN, Geometry/GP, TrailGNN, Mega-Ensemble + Sonification
+$PY hackathon13/experiments/wild_bayes_ceiling_exodia.py
 $PY hackathon13/experiments/wild_indexing_and_blur.py
 $PY hackathon13/experiments/wild_alien_scanner.py
 $PY hackathon13/experiments/wild_ngsolve_rafts.py

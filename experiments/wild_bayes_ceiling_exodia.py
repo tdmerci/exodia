@@ -1,4 +1,4 @@
-"""Exact Bayes Information Ceiling Proof & Unified "Voltron" Solver.
+"""Exact Bayes Information Ceiling Proof & Unified "Exodia" Solver.
 
 Part A — Exact Shannon / Bayes Information Ceiling Proof (Synthetic Twins):
   - Extends `pipeline.sim_test.simulate_movie` locally to also return each track's
@@ -11,15 +11,15 @@ Part A — Exact Shannon / Bayes Information Ceiling Proof (Synthetic Twins):
       0. Mode baseline (constant modal bond state)
       1. Rolling Baseline (`pipeline/baseline.py`)
       2. Unsupervised 1D CT-HMM (`pipeline/fit.py` + `pipeline/hmm.py`)
-      3. Unsupervised Voltron (`Fused 3D Edge-VL + Left-Trunc + 2-Pass Laplace-AGHQ + Bayes`)
+      3. Unsupervised Exodia (`Fused 3D Edge-VL + Left-Trunc + 2-Pass Laplace-AGHQ + Bayes`)
       4. Movie-Level Oracle (true movie rates & true `c(t)`, unknown per-track `s_i` via AGHQ)
       5. TRUE Particle-Level Bayes Ceiling (God-mode oracle knowing EVERY track's exact
          `(s_D_i, kon_i, kloss_i)` AND true movie `c(t)` via exact Van Loan edge-emitted HMM)
-  - Computes exact Information Efficiency = (Voltron - Mode) / (Particle_Oracle - Mode)
+  - Computes exact Information Efficiency = (Exodia - Mode) / (Particle_Oracle - Mode)
     and exact Gap to Absolute Physics Limit.
 
-Part B — Unified "Voltron" Solver on Real `examples_bonds/` & `examples_kinetics/`:
-  - Unifies ALL proven Round-2 winners into a single function `run_voltron_movie(...)`:
+Part B — Unified "Exodia" Solver on Real `examples_bonds/` & `examples_kinetics/`:
+  - Unifies ALL proven Round-2 winners into a single function `run_exodia_movie(...)`:
       - Fused 3D Edge-VL CT-HMM (5x3x3, exact Van Loan edge emission + 4-pt GL arrival)
       - Exact L >= 5 left-truncation correction `-K * log P(L >= 5 | L >= 1)` inside MLE
       - 3D-HMM `kdig` engine + `M_het = 1.153e5` + Data-Only Phage-Specific EB
@@ -32,7 +32,7 @@ Part C — Publication-Grade 2-Panel Figure:
   - `experiments/figures/wild_bayes_ceiling.png`
 
 Run:
-    MPLCONFIGDIR=/tmp/mpl hackathon13/.venv-exp/bin/python hackathon13/experiments/wild_bayes_ceiling_voltron.py
+    MPLCONFIGDIR=/tmp/mpl hackathon13/.venv-exp/bin/python hackathon13/experiments/wild_bayes_ceiling_exodia.py
 """
 
 from __future__ import annotations
@@ -108,7 +108,7 @@ from experiments.crazy_phage_kdig import (
 
 EXP_DIR = REPO_ROOT / "experiments"
 FIG_DIR = EXP_DIR / "figures"
-RESULTS_JSON = EXP_DIR / "results_wild_voltron.json"
+RESULTS_JSON = EXP_DIR / "results_wild_exodia.json"
 FIGURE_PNG = FIG_DIR / "wild_bayes_ceiling.png"
 
 # =============================================================================
@@ -119,7 +119,7 @@ _KON_BOUNDS = (1e-5, 2.0)
 _KLOSS_BOUNDS = (1e-5, 2.0)
 _D_ANCHOR_BOUNDS = (0.05, 5.0)
 
-VOLTRON_3D_VL_CFG: dict[str, Any] = dict(
+EXODIA_3D_VL_CFG: dict[str, Any] = dict(
     sigma_ln_D=0.133,
     sigma_ln_rate=0.20,
     rate_mode="indep",
@@ -927,7 +927,7 @@ def run_oracle_unit_tests() -> dict[str, Any]:
 
 
 # =============================================================================
-# PART B: Unified "Voltron" Solver (`run_voltron_movie`)
+# PART B: Unified "Exodia" Solver (`run_exodia_movie`)
 # =============================================================================
 
 def _auto_detect_lmin(movie: Movie, L_min: int | None = None) -> int:
@@ -940,7 +940,7 @@ def _auto_detect_lmin(movie: Movie, L_min: int | None = None) -> int:
     return 5 if int(movie.track_lengths.min()) >= 5 else 1
 
 
-def run_voltron_movie(
+def run_exodia_movie(
     movie: Movie,
     N: int | None = None,
     D_body: float | None = None,
@@ -954,14 +954,14 @@ def run_voltron_movie(
     maxfun_3d: int = 24,
     seed: int = 0,
 ) -> dict[str, Any]:
-    """Unified "Voltron" Solver combining ALL proven Round-2 physics & Bayesian winners:
+    """Unified "Exodia" Solver combining ALL proven Round-2 physics & Bayesian winners:
 
     1. C10 time-stride fix (`dt <= 0.35s -> dt_eff = 1.0s`, 100% of tracks)
     2. Fused 3D Edge-VL CT-HMM (`5x3x3` indep rate+mobility, Van Loan edge emission,
        4-pt GL arrival) WITH exact left-truncation correction `-K * log P(L >= L_min | L >= 1)`
     3. 3D-HMM `kdig` depletion engine (`exp` depletion, 6 exposure bins, strong-depletion
        joint polish, Schur-complement profile SE) + `M_het = 1.153e5` + Data-Only Phage-Specific EB
-    4. 2-Pass Adaptive Laplace-AGHQ (`Fused 3D Edge-VL 5x3x3`) using Voltron's depletion profile
+    4. 2-Pass Adaptive Laplace-AGHQ (`Fused 3D Edge-VL 5x3x3`) using Exodia's depletion profile
     5. Zero-shot Bayes decoding (`T=1.0, lam=1.0`), `median`, `mean`, and `MAP`.
     """
     t0 = time.perf_counter()
@@ -991,7 +991,7 @@ def run_voltron_movie(
 
     def _ll_3d_vl_trunc(mv: Movie, ko: float, kl: float, da: float, sl: float) -> float:
         ll_raw = hmm_fused_edge_het(
-            mv, N_use, da, Db, ko, kl, sl, compute_posterior=False, **VOLTRON_3D_VL_CFG
+            mv, N_use, da, Db, ko, kl, sl, compute_posterior=False, **EXODIA_3D_VL_CFG
         )[1]
         if lmin_opt > 1:
             log_det = survival_log_detect_prob(
@@ -1001,7 +1001,7 @@ def run_voltron_movie(
             return float(ll_raw - float(mv.n_tracks) * log_det)
         return float(ll_raw)
 
-    fr_voltron = fit_movie_custom_mle(
+    fr_exodia = fit_movie_custom_mle(
         opt_movie,
         N_use,
         Db,
@@ -1013,9 +1013,9 @@ def run_voltron_movie(
         seed=seed,
     )
 
-    kon_null = float(fr_voltron.kon)
-    kloss_hat = float(fr_voltron.kloss)
-    D_anchor_hat = float(fr_voltron.D_anchor)
+    kon_null = float(fr_exodia.kon)
+    kloss_hat = float(fr_exodia.kloss)
+    D_anchor_hat = float(fr_exodia.D_anchor)
 
     # -------------------------------------------------------------------------
     # Step 2: 3D-HMM `kdig` depletion engine (BLAS-accelerated het3d_5x3x3 + exact profile SE)
@@ -1200,8 +1200,8 @@ def run_voltron_movie(
         n_rows_opt=int(opt_movie.n_rows),
         sigma_loc=sigma_loc,
         kon_null=kon_null,
-        kloss_null=float(fr_voltron.kloss),
-        D_anchor_null=float(fr_voltron.D_anchor),
+        kloss_null=float(fr_exodia.kloss),
+        D_anchor_null=float(fr_exodia.D_anchor),
         ll_null=ll_null_3d,
         kon_alt=kon_alt,
         kloss=kloss_hat,
@@ -1219,7 +1219,7 @@ def run_voltron_movie(
         kon_bins_alt=kon_bins_alt,
         joint_refined=joint_refined,
         elapsed_s=time.perf_counter() - t0,
-        model_name="voltron_3d_vl_trunc",
+        model_name="exodia_3d_vl_trunc",
     )
 
     # Apply Data-Only Phage-Specific Empirical Bayes (`M_het = 1.153e5`, `f_P22 = 0.7695`, `f_9NA = 0.5503`)
@@ -1363,11 +1363,11 @@ def _worker_part_a_movie(args: tuple[str, int, int]) -> dict[str, Any]:
     )
     sc_1d = _score_all_decoders(movie.bonds, g_1d)
 
-    # Tier 3: Unsupervised Voltron (Fused 3D Edge-VL + Left-Trunc + 2-Pass Laplace-AGHQ + Bayes)
+    # Tier 3: Unsupervised Exodia (Fused 3D Edge-VL + Left-Trunc + 2-Pass Laplace-AGHQ + Bayes)
     # Note: on sim_test, use M_sim_transfer = M_true / 1.3008 only if using sim_test M_lps_0, or M_true directly!
     # For bond decoding, kon_bins depends ONLY on dimensionless u_signed (invariant to M_lps_0!),
     # while M_lps_0 only scales kdig & inactive gate; pass M_true for clean synthetic parity.
-    vol = run_voltron_movie(
+    vol = run_exodia_movie(
         movie=movie,
         N=N,
         D_body=Db,
@@ -1379,7 +1379,7 @@ def _worker_part_a_movie(args: tuple[str, int, int]) -> dict[str, Any]:
         maxfun_3d=18,
         seed=0,
     )
-    sc_voltron = {
+    sc_exodia = {
         k: {
             "share_exact": score_bonds_arrays(movie.bonds, pred)["share_exact"],
             "mean_abs_err": score_bonds_arrays(movie.bonds, pred)["mean_abs_err"],
@@ -1445,24 +1445,24 @@ def _worker_part_a_movie(args: tuple[str, int, int]) -> dict[str, Any]:
             "0_mode": {"share_exact": sc_mode["share_exact"], "mean_abs_err": sc_mode["mean_abs_err"]},
             "1_rolling": {"share_exact": sc_roll["share_exact"], "mean_abs_err": sc_roll["mean_abs_err"]},
             "2_hmm_1d": sc_1d,
-            "3_voltron": sc_voltron,
+            "3_exodia": sc_exodia,
             "4_movie_oracle": sc_mov_oracle,
             "5_particle_oracle": sc_part_oracle,
         },
         "logliks": {
             "hmm_1d": float(ll_1d),
-            "voltron_p2": float(vol["diagnostics"]["ll_p2"]),
+            "exodia_p2": float(vol["diagnostics"]["ll_p2"]),
             "movie_oracle_p2": float(ll_mov_p2),
             "particle_oracle": float(ll_part),
         },
-        "voltron_params": vol["params"],
-        "voltron_diag": vol["diagnostics"],
+        "exodia_params": vol["params"],
+        "exodia_diag": vol["diagnostics"],
         "elapsed_s": float(time.perf_counter() - t0),
     }
 
 
 def _worker_part_b_real(args: tuple[str, str]) -> dict[str, Any]:
-    """Run both v1 Baseline and Unified Voltron on a real `examples_bonds` or `examples_kinetics` movie."""
+    """Run both v1 Baseline and Unified Exodia on a real `examples_bonds` or `examples_kinetics` movie."""
     split, movie_id = args
     t0 = time.perf_counter()
     movie = load_movie(split, movie_id)
@@ -1493,8 +1493,8 @@ def _worker_part_b_real(args: tuple[str, str]) -> dict[str, Any]:
         v1_bonds_mean = decode_bonds(g_v1, "mean")
         v1_bonds_median = decode_bonds(g_v1, "median")
 
-    # Unified Voltron (Full precision: maxiter_3d=10, maxfun_3d=24)
-    vol = run_voltron_movie(
+    # Unified Exodia (Full precision: maxiter_3d=10, maxfun_3d=24)
+    vol = run_exodia_movie(
         movie=movie,
         N=N,
         D_body=Db,
@@ -1512,7 +1512,7 @@ def _worker_part_b_real(args: tuple[str, str]) -> dict[str, Any]:
         "v1_bonds_mean": v1_bonds_mean,
         "v1_bonds_median": v1_bonds_median,
         "roll_bonds": roll_bonds,
-        "voltron": vol,
+        "exodia": vol,
         "elapsed_s": float(time.perf_counter() - t0),
     }
 
@@ -1534,7 +1534,7 @@ def _aggregate_part_a(items: list[dict[str, Any]]) -> dict[str, Any]:
         "0_mode": _wavg(lambda x: x["tiers"]["0_mode"]),
         "1_rolling": _wavg(lambda x: x["tiers"]["1_rolling"]),
     }
-    for tkey in ("2_hmm_1d", "3_voltron", "4_movie_oracle", "5_particle_oracle"):
+    for tkey in ("2_hmm_1d", "3_exodia", "4_movie_oracle", "5_particle_oracle"):
         tiers[tkey] = {
             dec: _wavg(lambda x, tk=tkey, d=dec: x["tiers"][tk][d])
             for dec in ("mean", "median", "bayes_T1_lam1", "map")
@@ -1551,24 +1551,24 @@ def _aggregate_part_a(items: list[dict[str, Any]]) -> dict[str, Any]:
         ("median_vs_particle_median", "median", "median"),
         ("mean_vs_particle_mean", "mean", "mean"),
     ]:
-        v_ex = tiers["3_voltron"][v_dec]["share_exact"]
-        v_mae = tiers["3_voltron"][v_dec]["mean_abs_err"]
+        v_ex = tiers["3_exodia"][v_dec]["share_exact"]
+        v_mae = tiers["3_exodia"][v_dec]["mean_abs_err"]
         m_ex = tiers["4_movie_oracle"][v_dec]["share_exact"]
         m_mae = tiers["4_movie_oracle"][v_dec]["mean_abs_err"]
         p_ex = tiers["5_particle_oracle"][o_dec]["share_exact"]
         p_mae = tiers["5_particle_oracle"][o_dec]["mean_abs_err"]
 
         eff[label] = {
-            "voltron_exact": v_ex,
+            "exodia_exact": v_ex,
             "movie_oracle_exact": m_ex,
             "particle_oracle_exact": p_ex,
             "info_efficiency_exact": float((v_ex - mode_ex) / max(p_ex - mode_ex, 1e-12)),
             "movie_oracle_efficiency_exact": float((m_ex - mode_ex) / max(p_ex - mode_ex, 1e-12)),
-            "voltron_vs_movie_oracle_exact": float((v_ex - mode_ex) / max(m_ex - mode_ex, 1e-12)),
+            "exodia_vs_movie_oracle_exact": float((v_ex - mode_ex) / max(m_ex - mode_ex, 1e-12)),
             "gap_to_particle_ceiling_pp": float((p_ex - v_ex) * 100.0),
             "gap_estimation_pp": float((m_ex - v_ex) * 100.0),
             "gap_irreducible_heterogeneity_pp": float((p_ex - m_ex) * 100.0),
-            "voltron_mae": v_mae,
+            "exodia_mae": v_mae,
             "particle_oracle_mae": p_mae,
             "info_efficiency_mae": float((mode_mae - v_mae) / max(mode_mae - p_mae, 1e-12)),
             "gap_mae_to_particle_ceiling": float(v_mae - p_mae),
@@ -1588,8 +1588,8 @@ def _aggregate_part_a(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
     """Create crisp 2-panel publication figure:
-    Left:  Accuracy Ladder & Exact Bayes Information Ceiling (Mode -> Rolling -> 1D HMM -> Voltron -> Movie Oracle -> Particle Bayes Ceiling)
-    Right: Task-2 Kinetic Error Collapse (v1 Baseline -> Unified Voltron across kon, koff, kdig, D_anchor, Mean-4)
+    Left:  Accuracy Ladder & Exact Bayes Information Ceiling (Mode -> Rolling -> 1D HMM -> Exodia -> Movie Oracle -> Particle Bayes Ceiling)
+    Right: Task-2 Kinetic Error Collapse (v1 Baseline -> Unified Exodia across kon, koff, kdig, D_anchor, Mean-4)
     """
     import matplotlib
     matplotlib.use("Agg")
@@ -1622,7 +1622,7 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
         "Mode\nBaseline",
         "Rolling\nWindow",
         "1D CT-HMM\n(v1)",
-        "Voltron\n(Unsupervised)",
+        "Exodia\n(Unsupervised)",
         "Movie-Level\nOracle",
         "Particle Bayes\nCeiling (God)",
     ]
@@ -1630,7 +1630,7 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
         tw["tiers"]["0_mode"]["share_exact"] * 100.0,
         tw["tiers"]["1_rolling"]["share_exact"] * 100.0,
         tw["tiers"]["2_hmm_1d"]["mean"]["share_exact"] * 100.0,
-        tw["tiers"]["3_voltron"]["bayes_T1_lam1"]["share_exact"] * 100.0,
+        tw["tiers"]["3_exodia"]["bayes_T1_lam1"]["share_exact"] * 100.0,
         tw["tiers"]["4_movie_oracle"]["bayes_T1_lam1"]["share_exact"] * 100.0,
         tw["tiers"]["5_particle_oracle"]["map"]["share_exact"] * 100.0,
     ]
@@ -1638,7 +1638,7 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
         st["tiers"]["0_mode"]["share_exact"] * 100.0,
         st["tiers"]["1_rolling"]["share_exact"] * 100.0,
         st["tiers"]["2_hmm_1d"]["mean"]["share_exact"] * 100.0,
-        st["tiers"]["3_voltron"]["bayes_T1_lam1"]["share_exact"] * 100.0,
+        st["tiers"]["3_exodia"]["bayes_T1_lam1"]["share_exact"] * 100.0,
         st["tiers"]["4_movie_oracle"]["bayes_T1_lam1"]["share_exact"] * 100.0,
         st["tiers"]["5_particle_oracle"]["map"]["share_exact"] * 100.0,
     ]
@@ -1646,7 +1646,7 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
         tw["tiers"]["0_mode"]["mean_abs_err"],
         tw["tiers"]["1_rolling"]["mean_abs_err"],
         tw["tiers"]["2_hmm_1d"]["mean"]["mean_abs_err"],
-        tw["tiers"]["3_voltron"]["bayes_T1_lam1"]["mean_abs_err"],
+        tw["tiers"]["3_exodia"]["bayes_T1_lam1"]["mean_abs_err"],
         tw["tiers"]["4_movie_oracle"]["bayes_T1_lam1"]["mean_abs_err"],
         tw["tiers"]["5_particle_oracle"]["median"]["mean_abs_err"],
     ]
@@ -1690,8 +1690,8 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
     gap_est = eff_tw["gap_estimation_pp"]
     gap_het = eff_tw["gap_irreducible_heterogeneity_pp"]
     info_eff_st = eff_st["info_efficiency_exact"] * 100.0
-    real_eb_ex = results["part_b_voltron_real"]["examples_bonds"]["voltron_bayes_T1_lam1"]["overall"]["share_exact"] * 100.0
-    real_eb_mae = results["part_b_voltron_real"]["examples_bonds"]["voltron_bayes_T1_lam1"]["overall"]["mean_abs_err"]
+    real_eb_ex = results["part_b_exodia_real"]["examples_bonds"]["exodia_bayes_T1_lam1"]["overall"]["share_exact"] * 100.0
+    real_eb_mae = results["part_b_exodia_real"]["examples_bonds"]["exodia_bayes_T1_lam1"]["overall"]["mean_abs_err"]
 
     callout = (
         f"Info Efficiency: {info_eff_pct:.1f}% (Twins) | {info_eff_st:.1f}% (sim_test)\n"
@@ -1715,11 +1715,11 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
     ax1.set_title("A. Exact Shannon / Bayes Information Ceiling Proof")
 
     # -------------------------------------------------------------------------
-    # RIGHT PANEL: Task-2 Kinetic Error Collapse (v1 Baseline -> Unified Voltron)
+    # RIGHT PANEL: Task-2 Kinetic Error Collapse (v1 Baseline -> Unified Exodia)
     # -------------------------------------------------------------------------
-    ek_v1 = results["part_b_voltron_real"]["examples_kinetics"]["v1_baseline"]["metrics"]
-    ek_vt = results["part_b_voltron_real"]["examples_kinetics"]["voltron_tight_eb"]["metrics"]
-    ek_vd = results["part_b_voltron_real"]["examples_kinetics"]["voltron_dl_sd_eb"]["metrics"]
+    ek_v1 = results["part_b_exodia_real"]["examples_kinetics"]["v1_baseline"]["metrics"]
+    ek_vt = results["part_b_exodia_real"]["examples_kinetics"]["exodia_tight_eb"]["metrics"]
+    ek_vd = results["part_b_exodia_real"]["examples_kinetics"]["exodia_dl_sd_eb"]["metrics"]
 
     p_keys = ["kon_log10_err", "koff_log10_err", "kdig_log10_err", "D_anchor_log10_err", "mean_4param"]
     p_labels = [r"$k_{\mathrm{on}}$", r"$k_{\mathrm{off}}$", r"$k_{\mathrm{dig}}$", r"$D_{\mathrm{anchor}}$", "Mean\n4-Param"]
@@ -1733,9 +1733,9 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
     b1 = ax2.bar(x2 - 0.27, vals_v1, width=w, color="#94A3B8", edgecolor="#1F2937", linewidth=0.85,
                  label="v1 Pipeline (1D HMM + generic EB)", zorder=3)
     b2 = ax2.bar(x2, vals_vd, width=w, color="#38A3A5", edgecolor="#1F2937", linewidth=0.85,
-                 label="Voltron (3D Edge-VL + Trunc + Phage EB [DL-SD])", zorder=3)
+                 label="Exodia (3D Edge-VL + Trunc + Phage EB [DL-SD])", zorder=3)
     b3 = ax2.bar(x2 + 0.27, vals_vt, width=w, color="#0B7A75", edgecolor="#1F2937", linewidth=0.95,
-                 label="Voltron (3D Edge-VL + Trunc + Phage EB [sd=0.12])", zorder=3)
+                 label="Exodia (3D Edge-VL + Trunc + Phage EB [sd=0.12])", zorder=3)
 
     # Annotate exact values cleanly without overlapping neighboring bars
     for i in range(len(p_keys)):
@@ -1746,7 +1746,7 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
             b1[i].get_x() + b1[i].get_width() / 2.0, v1_v + 0.0028,
             f"{v1_v:.3f}", ha="center", va="bottom", fontsize=7.5, color="#475569",
         )
-        # Put compact green badge right above the Voltron bar (and slightly shifted right when middle bar is taller)
+        # Put compact green badge right above the Exodia bar (and slightly shifted right when middle bar is taller)
         x_txt = b3[i].get_x() + b3[i].get_width() / 2.0 + (0.04 if vals_vd[i] > vt_v + 0.01 else 0.0)
         y_txt = vt_v + 0.0032
         ax2.text(
@@ -1770,7 +1770,7 @@ def make_publication_figure(results: dict[str, Any], out_path: Path) -> None:
     ax2.set_title("B. Real examples_kinetics/ Error Collapse (score.py verified)")
 
     fig.suptitle(
-        "Exact Bayes Information Ceiling & Unified Voltron Solver (Zero-Leakage, score.py Verified)",
+        "Exact Bayes Information Ceiling & Unified Exodia Solver (Zero-Leakage, score.py Verified)",
         fontsize=12.8, fontweight="bold", y=0.99,
     )
     fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.95])
@@ -1794,7 +1794,7 @@ def main() -> None:
     t_all = time.perf_counter()
 
     print("=" * 92)
-    print("EXACT BAYES INFORMATION CEILING PROOF & UNIFIED VOLTRON SOLVER")
+    print("EXACT BAYES INFORMATION CEILING PROOF & UNIFIED EXODIA SOLVER")
     print("=" * 92)
 
     # 0. Mathematical unit tests for Particle-Level Bayes Oracle
@@ -1850,16 +1850,16 @@ def main() -> None:
             done_cnt += 1
             if kind == "A":
                 part_a_raw.append(res)
-                t_vol = res["tiers"]["3_voltron"]["bayes_T1_lam1"]["share_exact"]
+                t_vol = res["tiers"]["3_exodia"]["bayes_T1_lam1"]["share_exact"]
                 t_orb = res["tiers"]["5_particle_oracle"]["map"]["share_exact"]
                 print(
                     f"  [{done_cnt:2d}/{tot_jobs}] Part A {res['movie_id']:19s}: "
-                    f"Voltron={t_vol:.4f} vs ParticleOracle(MAP)={t_orb:.4f} "
+                    f"Exodia={t_vol:.4f} vs ParticleOracle(MAP)={t_orb:.4f} "
                     f"({res['elapsed_s']:.1f}s)"
                 )
             else:
                 part_b_raw[(res["split"], res["movie_id"])] = res
-                vp = res["voltron"]["params"]
+                vp = res["exodia"]["params"]
                 print(
                     f"  [{done_cnt:2d}/{tot_jobs}] Part B {tag:28s}: "
                     f"kon={vp['kon']:.5f} koff={vp['koff']:.5f} kdig={vp['kdig']:.5f} D={vp['D_anchor']:.4f} "
@@ -1899,8 +1899,8 @@ def main() -> None:
         print(f"      1. Rolling Baseline:        exact={t['1_rolling']['share_exact']:.4f}  MAE={t['1_rolling']['mean_abs_err']:.4f}")
         print(f"      2. 1D CT-HMM (mean/med):    exact={t['2_hmm_1d']['mean']['share_exact']:.4f} / {t['2_hmm_1d']['median']['share_exact']:.4f}  "
               f"MAE={t['2_hmm_1d']['mean']['mean_abs_err']:.4f} / {t['2_hmm_1d']['median']['mean_abs_err']:.4f}")
-        print(f"      3. Voltron (mean/med/Bay):  exact={t['3_voltron']['mean']['share_exact']:.4f} / {t['3_voltron']['median']['share_exact']:.4f} / {t['3_voltron']['bayes_T1_lam1']['share_exact']:.4f}  "
-              f"MAE={t['3_voltron']['mean']['mean_abs_err']:.4f} / {t['3_voltron']['median']['mean_abs_err']:.4f} / {t['3_voltron']['bayes_T1_lam1']['mean_abs_err']:.4f}")
+        print(f"      3. Exodia (mean/med/Bay):  exact={t['3_exodia']['mean']['share_exact']:.4f} / {t['3_exodia']['median']['share_exact']:.4f} / {t['3_exodia']['bayes_T1_lam1']['share_exact']:.4f}  "
+              f"MAE={t['3_exodia']['mean']['mean_abs_err']:.4f} / {t['3_exodia']['median']['mean_abs_err']:.4f} / {t['3_exodia']['bayes_T1_lam1']['mean_abs_err']:.4f}")
         print(f"      4. Movie Oracle (med/Bay):  exact={t['4_movie_oracle']['median']['share_exact']:.4f} / {t['4_movie_oracle']['bayes_T1_lam1']['share_exact']:.4f}  "
               f"MAE={t['4_movie_oracle']['median']['mean_abs_err']:.4f} / {t['4_movie_oracle']['bayes_T1_lam1']['mean_abs_err']:.4f}")
         print(f"      5. Particle Bayes Ceiling:  exact={t['5_particle_oracle']['median']['share_exact']:.4f} (med) / {t['5_particle_oracle']['bayes_T1_lam1']['share_exact']:.4f} (Bay) / {t['5_particle_oracle']['map']['share_exact']:.4f} (MAP)  "
@@ -1914,17 +1914,17 @@ def main() -> None:
             f"Median vs Particle(Med) = {e_med['info_efficiency_exact']*100:.2f}% (MAE eff={e_med['info_efficiency_mae']*100:.2f}%)"
         )
 
-    print("\n  Per-Movie Synthetic Ceiling Breakdown (Voltron Bayes vs Movie Oracle Bayes vs Particle Oracle MAP):")
+    print("\n  Per-Movie Synthetic Ceiling Breakdown (Exodia Bayes vs Movie Oracle Bayes vs Particle Oracle MAP):")
     for x in part_a_raw:
         m_ex = x["tiers"]["0_mode"]["share_exact"]
-        v_ex = x["tiers"]["3_voltron"]["bayes_T1_lam1"]["share_exact"]
+        v_ex = x["tiers"]["3_exodia"]["bayes_T1_lam1"]["share_exact"]
         mo_ex = x["tiers"]["4_movie_oracle"]["bayes_T1_lam1"]["share_exact"]
         po_ex = x["tiers"]["5_particle_oracle"]["map"]["share_exact"]
         ie = (v_ex - m_ex) / max(po_ex - m_ex, 1e-12) * 100.0
         print(
             f"    {x['movie_id']:19s} (tracks={x['n_tracks']:4d}, rows={x['n_positions']:7d}): "
             f"Mode={m_ex:.4f} -> 1D={x['tiers']['2_hmm_1d']['mean']['share_exact']:.4f} -> "
-            f"Voltron={v_ex:.4f} -> MovOr={mo_ex:.4f} -> PartOr(MAP)={po_ex:.4f} | "
+            f"Exodia={v_ex:.4f} -> MovOr={mo_ex:.4f} -> PartOr(MAP)={po_ex:.4f} | "
             f"Eff={ie:5.1f}%, Gap={(po_ex-v_ex)*100:.2f}pp"
         )
 
@@ -1932,27 +1932,27 @@ def main() -> None:
     # STEP 3: Strictly Evaluate Part B on Real `examples_bonds/` & `examples_kinetics/`
     # =========================================================================
     print("\n" + "=" * 92)
-    print("PART B: UNIFIED VOLTRON SOLVER ON REAL examples_bonds/ & examples_kinetics/ (score.py VERIFIED!)")
+    print("PART B: UNIFIED EXODIA SOLVER ON REAL examples_bonds/ & examples_kinetics/ (score.py VERIFIED!)")
     print("=" * 92)
 
     # 3A. examples_bonds/
     preds_roll = {m: part_b_raw[("examples_bonds", m)]["roll_bonds"] for m in eb_mids}
     preds_v1_mean = {m: part_b_raw[("examples_bonds", m)]["v1_bonds_mean"] for m in eb_mids}
     preds_v1_med = {m: part_b_raw[("examples_bonds", m)]["v1_bonds_median"] for m in eb_mids}
-    preds_vol_mean = {m: part_b_raw[("examples_bonds", m)]["voltron"]["bonds"]["mean"] for m in eb_mids}
-    preds_vol_med = {m: part_b_raw[("examples_bonds", m)]["voltron"]["bonds"]["median"] for m in eb_mids}
-    preds_vol_bayes = {m: part_b_raw[("examples_bonds", m)]["voltron"]["bonds"]["bayes_T1_lam1"] for m in eb_mids}
-    preds_vol_map = {m: part_b_raw[("examples_bonds", m)]["voltron"]["bonds"]["map"] for m in eb_mids}
+    preds_vol_mean = {m: part_b_raw[("examples_bonds", m)]["exodia"]["bonds"]["mean"] for m in eb_mids}
+    preds_vol_med = {m: part_b_raw[("examples_bonds", m)]["exodia"]["bonds"]["median"] for m in eb_mids}
+    preds_vol_bayes = {m: part_b_raw[("examples_bonds", m)]["exodia"]["bonds"]["bayes_T1_lam1"] for m in eb_mids}
+    preds_vol_map = {m: part_b_raw[("examples_bonds", m)]["exodia"]["bonds"]["map"] for m in eb_mids}
 
     eb_eval: dict[str, Any] = {}
     for label, pdict in [
         ("rolling_baseline", preds_roll),
         ("v1_1d_hmm_mean", preds_v1_mean),
         ("v1_1d_hmm_median", preds_v1_med),
-        ("voltron_mean", preds_vol_mean),
-        ("voltron_median", preds_vol_med),
-        ("voltron_bayes_T1_lam1", preds_vol_bayes),
-        ("voltron_map", preds_vol_map),
+        ("exodia_mean", preds_vol_mean),
+        ("exodia_median", preds_vol_med),
+        ("exodia_bayes_T1_lam1", preds_vol_bayes),
+        ("exodia_map", preds_vol_map),
     ]:
         ev = evaluate_examples(bonds_preds=pdict, params_preds=None)
         assert ev["score_py_verified"] is True, f"score.py verification failed for {label}!"
@@ -1972,14 +1972,14 @@ def main() -> None:
     # 3B. examples_kinetics/
     truth_ek = pd.read_csv(PUBLIC_DIR / "examples_kinetics" / "kinetics.csv")
     rows_v1 = [part_b_raw[("examples_kinetics", m)]["v1_params"] for m in ek_mids]
-    rows_vol_tight = [part_b_raw[("examples_kinetics", m)]["voltron"]["params"] for m in ek_mids]
-    rows_vol_dl = [part_b_raw[("examples_kinetics", m)]["voltron"]["params_dl_sd"] for m in ek_mids]
+    rows_vol_tight = [part_b_raw[("examples_kinetics", m)]["exodia"]["params"] for m in ek_mids]
+    rows_vol_dl = [part_b_raw[("examples_kinetics", m)]["exodia"]["params_dl_sd"] for m in ek_mids]
 
     ek_eval: dict[str, Any] = {}
     for label, rows in [
         ("v1_baseline", rows_v1),
-        ("voltron_dl_sd_eb", rows_vol_dl),
-        ("voltron_tight_eb", rows_vol_tight),
+        ("exodia_dl_sd_eb", rows_vol_dl),
+        ("exodia_tight_eb", rows_vol_tight),
     ]:
         ev = evaluate_examples(bonds_preds=None, params_preds=rows)
         assert ev["score_py_verified"] is True, f"score.py verification failed for {label}!"
@@ -2011,7 +2011,7 @@ def main() -> None:
     ev_unified = evaluate_examples(bonds_preds=preds_vol_bayes, params_preds=rows_vol_tight)
     assert ev_unified["score_py_verified"] is True, "Unified 6-metric score.py verification failed!"
     print(
-        f"\n  >>> UNIFIED VOLTRON 6-METRIC OFFICIAL `score.py` CHECK: score_py_verified = {ev_unified['score_py_verified']}"
+        f"\n  >>> UNIFIED EXODIA 6-METRIC OFFICIAL `score.py` CHECK: score_py_verified = {ev_unified['score_py_verified']}"
     )
 
     # =========================================================================
@@ -2026,18 +2026,18 @@ def main() -> None:
             "summary_all_9_synthetic": sum_all,
             "per_movie": part_a_raw,
         },
-        "part_b_voltron_real": {
+        "part_b_exodia_real": {
             "examples_bonds": eb_eval,
             "examples_kinetics": ek_eval,
             "examples_bonds_kinetics_diagnostics": {
                 m: {
-                    "params": part_b_raw[("examples_bonds", m)]["voltron"]["params"],
-                    "diagnostics": part_b_raw[("examples_bonds", m)]["voltron"]["diagnostics"],
+                    "params": part_b_raw[("examples_bonds", m)]["exodia"]["params"],
+                    "diagnostics": part_b_raw[("examples_bonds", m)]["exodia"]["diagnostics"],
                 }
                 for m in eb_mids
             },
             "examples_kinetics_diagnostics": {
-                m: part_b_raw[("examples_kinetics", m)]["voltron"]["diagnostics"]
+                m: part_b_raw[("examples_kinetics", m)]["exodia"]["diagnostics"]
                 for m in ek_mids
             },
             "unified_6metric_score_py_verified": bool(ev_unified["score_py_verified"]),
