@@ -10,8 +10,14 @@ Modes:
 
 from __future__ import annotations
 
-import argparse
 import os
+
+# One BLAS/numba thread per worker process: movies are parallelised across processes.
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import argparse
+import pickle
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -41,7 +47,14 @@ from pipeline.data import (
 )
 from pipeline.fit import FitResult, fit_movie_mle
 from pipeline.hmm import decode_bonds, hmm_posterior
-from pipeline.kdig import KdigResult, M_LPS_0_REF, fit_kdig_movie, pool_condition_kdig
+from pipeline.kdig import (
+    KdigResult,
+    M_LPS_0_REF,
+    apply_phage_prior,
+    fit_kdig_movie,
+    learn_phage_kdig_priors,
+    pool_condition_kdig,
+)
 from pipeline.regime import RegimePrediction, fit_regime_model, predict_regime
 from pipeline.sim_test import build_test_suite
 from pipeline.validate import evaluate_examples, validate_submission
@@ -77,12 +90,29 @@ def _decode_from_kdig(
     return decode_bonds(gamma, mode=decode_mode)
 
 
+def _progress(done: int, total: int, res: dict[str, Any], t_start: float) -> None:
+    took = "cached" if res.get("cached") else f"{res['elapsed_s']:.0f}s"
+    print(f"  [{done}/{total}] {res['split']}/{res['movie_id']} {took} "
+          f"(elapsed {time.perf_counter() - t_start:.0f}s)", flush=True)
+
+
 def _worker_fit_one(task: dict[str, Any]) -> dict[str, Any]:
-    """Process worker: load one movie, run MLE + joint kdig depletion, optionally decode bonds."""
+    """Process worker: load one movie, run MLE + joint kdig depletion, optionally decode bonds.
+
+    Checkpointed: with `task["cache_dir"]`, the (fit_res, kdig_res) pair is pickled per movie and
+    a rerun returns the cached result if both the pickle and the bonds file exist.
+    """
     t0 = time.perf_counter()
     split = task["split"]
     movie_id = task["movie_id"]
     public_dir = Path(task["public_dir"])
+    cache = Path(task["cache_dir"]) / f"{split}__{movie_id}.pkl" if task.get("cache_dir") else None
+    bonds_file = Path(task["bonds_out_dir"]) / f"{movie_id}.csv" if task.get("bonds_out_dir") else None
+    if cache is not None and cache.exists() and (bonds_file is None or bonds_file.exists()):
+        with open(cache, "rb") as fh:
+            fit_res, kdig_res = pickle.load(fh)
+        return {"split": split, "movie_id": movie_id, "fit_res": fit_res, "kdig_res": kdig_res,
+                "elapsed_s": 0.0, "cached": True}
     movie = load_movie(split, movie_id, public_dir=public_dir)
 
     N = int(task["N"])
@@ -109,6 +139,12 @@ def _worker_fit_one(task: dict[str, Any]) -> dict[str, Any]:
     if bonds_out_dir is not None:
         bonds_pred = _decode_from_kdig(movie, fit_res, kdig_res, decode_mode=decode_mode)
         write_bonds_prediction(bonds_out_dir, movie, bonds_pred)
+    if cache is not None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cache.with_suffix(".tmp")
+        with open(tmp, "wb") as fh:
+            pickle.dump((fit_res, kdig_res), fh)
+        tmp.replace(cache)  # written last: marks the movie as done
 
     return {
         "split": split,
@@ -116,6 +152,7 @@ def _worker_fit_one(task: dict[str, Any]) -> dict[str, Any]:
         "fit_res": fit_res,
         "kdig_res": kdig_res,
         "elapsed_s": time.perf_counter() - t0,
+        "cached": False,
     }
 
 
@@ -291,6 +328,7 @@ def run_full_submission(
     limit: int | None = None,
     decode_mode: str = "mean",
     pool_test_conf_threshold: float = 0.80,
+    use_phage_prior: bool = True,
 ) -> dict[str, Any]:
     t_start = time.perf_counter()
     bonds_dir = out_dir / "bonds"
@@ -366,7 +404,17 @@ def run_full_submission(
             }
         )
 
-    print(f"=== [2/4] Fitting HMM + MLE + joint depletion & decoding bonds for {len(tasks)} movies ({workers} workers) ===")
+    cache_dir = out_dir / "cache"
+    for t in tasks:
+        t["cache_dir"] = str(cache_dir)
+    # longest movies first (C10: 18k frames; N=18 ~3x per row) so the pool does not end on a straggler
+    test_meta_idx = test_meta.set_index("movie_id")
+    size = {m: float(r["n_frames"]) * float(r["n_tracks"]) for m, r in data_meta_idx.iterrows()}
+    size.update({m: float(r["n_frames"]) * float(r["n_tracks"]) for m, r in test_meta_idx.iterrows()})
+    tasks.sort(key=lambda t: -size.get(t["movie_id"], 0.0) * (3.0 if int(t["N"]) > 6 else 1.0))
+    n_cached = sum(1 for t in tasks if (cache_dir / f"{t['split']}__{t['movie_id']}.pkl").exists())
+    print(f"=== [2/4] Fitting HMM + MLE + joint depletion & decoding bonds for {len(tasks)} movies "
+          f"({workers} workers, {n_cached} already cached in {cache_dir}) ===", flush=True)
     t1 = time.perf_counter()
     raw_kdig_data: dict[str, KdigResult] = {}
     raw_kdig_test: dict[str, KdigResult] = {}
@@ -380,8 +428,7 @@ def run_full_submission(
                 raw_kdig_data[res["movie_id"]] = res["kdig_res"]
             else:
                 raw_kdig_test[res["movie_id"]] = res["kdig_res"]
-            if done % 15 == 0 or done == len(tasks):
-                print(f"  Completed {done}/{len(tasks)} movies ({time.perf_counter() - t1:.1f}s)")
+            _progress(done, len(tasks), res, t1)
     else:
         with ProcessPoolExecutor(max_workers=workers) as ex:
             futs = [ex.submit(_worker_fit_one, t) for t in tasks]
@@ -392,17 +439,41 @@ def run_full_submission(
                     raw_kdig_data[res["movie_id"]] = res["kdig_res"]
                 else:
                     raw_kdig_test[res["movie_id"]] = res["kdig_res"]
-                if done % 15 == 0 or done == len(tasks):
-                    print(f"  Completed {done}/{len(tasks)} movies ({time.perf_counter() - t1:.1f}s)")
+                _progress(done, len(tasks), res, t1)
 
-    # 3. Hierarchical condition pooling for kdig (data/ + high-confidence test/ joined cleanly)
-    print("=== [3/4] Hierarchical condition pooling for kdig & writing params CSVs ===")
+    # 3. Phage-specific Empirical-Bayes prior (learned from data/ ONLY), then condition pooling
+    print("=== [3/4] Phage-EB prior + hierarchical condition pooling for kdig ===", flush=True)
     combined_raw: dict[str, KdigResult] = {**raw_kdig_data, **raw_kdig_test}
+    particles_all: dict[str, str] = {m: str(data_meta_idx.loc[m, "particle"]) for m in data_mids}
+    particles_all.update({m: test_regimes[m].particle for m in test_mids})
+
+    phage_priors: dict[str, tuple[float, float]] = {}
+    if use_phage_prior:
+        # Learned on data/ only: condition_id and particle are known there, so test/ labels
+        # never feed back into the prior.
+        phage_priors = learn_phage_kdig_priors(
+            results=raw_kdig_data,
+            condition_ids=cond_ids_data,
+            particles={m: particles_all[m] for m in data_mids},
+            M_lps_0_ref=M_LPS_0_REF,
+        )
+        for ptcl, (f_mean, f_sd) in sorted(phage_priors.items()):
+            print(f"  phage prior  {ptcl}: f = kdig/kloss = {f_mean:.3f} +/- {f_sd:.3f}")
+        if phage_priors:
+            combined_raw = {
+                mid: apply_phage_prior(r, particles_all.get(mid), phage_priors, M_LPS_0_REF)
+                for mid, r in combined_raw.items()
+            }
+        else:
+            print("  no active condition found — keeping the generic 0.58 +/- 0.20 prior")
+
     pooled_all = pool_condition_kdig(
         results=combined_raw,
         condition_ids=cond_ids_all,
         M_lps_0_ref=M_LPS_0_REF,
         rel_lps_concs=rel_lps_all,
+        phage_priors=phage_priors or None,
+        particles=particles_all,
     )
 
     data_rows = [_kdig_to_param_row(mid, pooled_all[mid]) for mid in data_mids]
@@ -425,6 +496,7 @@ def run_full_submission(
             {
                 "movie_id": mid,
                 "pred_condition": test_regimes[mid].condition_id,
+                "phage_prior_f": phage_priors.get(test_regimes[mid].particle, (float("nan"),))[0],
                 "N": test_regimes[mid].N,
                 "particle": test_regimes[mid].particle,
                 "rel_lps_conc": test_regimes[mid].rel_lps_conc,
@@ -480,6 +552,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional limit on movies per split (for fast smoke testing)",
     )
     parser.add_argument(
+        "--no-phage-prior",
+        action="store_true",
+        help="Disable the data/-learned per-phage kdig prior (use the generic 0.58 +/- 0.20)",
+    )
+    parser.add_argument(
         "--decode-mode",
         choices=["mean", "median", "map"],
         default="mean",
@@ -500,6 +577,7 @@ def main(argv: list[str] | None = None) -> int:
             workers=args.workers,
             limit=args.limit,
             decode_mode=args.decode_mode,
+            use_phage_prior=not args.no_phage_prior,
         )
         return 0 if res.get("valid", False) else 1
     return 0
