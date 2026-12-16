@@ -3,6 +3,8 @@
 **Branch:** `exp/ngsolve-and-ml` (branched cleanly off `feat/step-by-step-pipeline`, leaving `main` and `feat/step-by-step-pipeline` untouched)  
 **Environment:** Python 3.12.15 (`.venv-exp`), `ngsolve 6.2.2608`, `netgen-mesher 6.2.2608`, `torch 2.15.0`, `scikit-learn 1.10.0`, `scipy 1.18.1`, `matplotlib 3.11.2`.
 
+> **Status, 16 Dec evening:** these experiments are merged (branch `combine/main-v2`). The recommended stack below is available as a production engine: `pipeline/exodia.py`, run with `python -m pipeline.run --mode examples|full --engine exodia`. It reproduces the Round-3 Exodia numbers on the example movies (`0.5668 / 0.4615` bonds; `kon 0.0047`, `koff 0.0115`, `kdig 0.0059`, `D_anchor 0.0219`). Use the wrapper rather than `run_exodia_movie` for anything involving `dt = 0.2 s` movies (see the note in Part V §1). `v2_stress_n18_c10.py`, `v2_danchor_audit.py` and `dl_synth/` are committed without results files.
+
 All **11 experimental scripts** across **2 waves of parallel agents** were verified with zero data leakage against `public/score.py`, logged in `experiments/results_*.json`, and summarized in [`leaderboard.json`](leaderboard.json).
 
 ---
@@ -121,6 +123,8 @@ All **11 experimental scripts** across **2 waves of parallel agents** were verif
 
 ## Final Recommended `v2` Production Stack (All Proven Winners Combined)
 
+Items 1 and 2 are implemented in `pipeline/exodia.py` (`--tier 3d|2d`, `--decode-mode bayes`, `--prior-sd`). Item 3's Sinkhorn variant is not wired into the runner; `pipeline.run` uses `pipeline/regime.py`, which agrees with `src.regime` on all 75 `test/` movies.
+
 1. **Task 1 (`bonds`):** **Fused 2D Affinity (`5×3`, fast) or 3D Indep (`5×3×3`, max accuracy) Edge-Emitted Van Loan CT-HMM + 2-Pass Adaptive Laplace-AGHQ + Bayes Decoding (`T=1.0, λ=0.4..2.0`)** → **`0.5667–0.5671` exact / `0.4610–0.4616` MAE**.
 2. **Task 2 (`kon, koff, kdig, D_anchor`):** **3D CT-HMM + Exact `L ≥ 5` Left-Truncation Correction + `C10` Time-Stride Fix + `M_het = 1.153e5` + Data-Only Phage-Specific Empirical Bayes (`f_P22 = 0.769, f_9NA = 0.550`)** → **`kon 0.011`, `kloss 0.004`, `koff 0.014–0.059`, `kdig 0.008–0.026`, `D 0.020`** (**4-param mean `0.013–0.029`** vs `0.076` v1!).
 3. **Hidden `test/` Regime ID:** **`HMM_Hybrid_PhysicsTieBreak`** (with optional Soft UOT Sinkhorn `η = 0.5`) → **`97.3%` LOMO-CV, NLL `0.0905`, `13/15` `test/` classes at exact 5/5**.
@@ -143,6 +147,8 @@ Eight additional parallel experiments ran across all **156 real movies (58.4M ro
       - `FZKVZK`: `kon=0.00643` (`0.00648`), `koff=0.00384` (`0.00381`), `kdig=0.00000` (`0.00000`)
       - `X6BIQ3`: `kon=0.00818` (`0.00822`), `koff=0.00298` (`0.00283`), `kdig=0.00794` (`0.00775`)
   - **Exact Bayes Information Ceiling Proof (9 synthetic movies, 2.32M rows):** Unsupervised **Exodia captures `99.86%` of the Movie-Level Oracle** (only `0.04 pp` estimation gap!) and **`89.1%` exact / `92.8%` MAE efficiency of the God-Mode Particle-Level Bayes Ceiling** (the remaining `3.4 pp` gap is mathematically irreducible per-particle latent heterogeneity).
+
+- **Known defect in `run_exodia_movie` (fixed in `pipeline/exodia.py`):** for `dt <= 0.35 s` movies the fit runs on a strided copy and the function takes `L_min` from that copy's shortest track, which is 1, so the left-truncation correction is silently skipped for all of `C10`. `v2_stress_n18_c10.py` documents the fix (evaluate the term at the original frame interval with `L_min = 5`), and the production wrapper applies it. The example movies are all `dt = 1 s`, so the numbers above are unaffected.
 
 ### 2. Emission-Indexing (`40.8σ`) & `C10` Shutter Motion-Blur (`88.2σ`) Proofs (`wild_indexing_and_blur.py`)
 - **Results:** [`results_wild_indexing_blur.json`](results_wild_indexing_blur.json)
@@ -192,6 +198,9 @@ $PY hackathon13/experiments/crazy_phage_kdig.py
 $PY hackathon13/experiments/crazy_arrival_depletion.py
 $PY hackathon13/experiments/crazy_regime_sinkhorn.py
 $PY hackathon13/experiments/crazy_deconv_and_ensemble.py
+
+# Production wrapper around the Round-3 solver (scores the six example movies, ~7 min on 6 workers)
+$PY -m pipeline.run --mode examples --engine exodia --workers 6
 
 # Round 3: Exodia + Bayes Ceiling, Indexing & C10 Blur, Alien Scanner, NGSolve Rafts, Squiggle CNN, Geometry/GP, TrailGNN, Mega-Ensemble + Sonification
 $PY hackathon13/experiments/wild_bayes_ceiling_exodia.py
