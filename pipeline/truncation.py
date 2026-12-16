@@ -135,10 +135,12 @@ def log_detect_prob(
 
 
 def detect_l_min(movie: Movie, l_min: int | None = None) -> int:
-    """Resolve `L_min` for a movie: explicit value, else the observed minimum span (>= 1).
+    """Resolve `L_min` for a movie: explicit value, else the tracker filter capped by what is seen.
 
-    Real movies hit the tracker's hard filter at 5; synthetic movies from `pipeline.sim_test`
-    are untruncated and return 1 unless they happen to contain no short track.
+    Real movies hit the tracker's hard filter at 5. A movie whose shortest track happens to span
+    6 or 7 frames was still filtered at 5, so the observed minimum is capped at `REAL_DATA_L_MIN`
+    (using the larger value would over-correct `kloss`). Synthetic movies from
+    `pipeline.sim_test` are untruncated and return 1.
     """
     if l_min is not None:
         return max(1, int(l_min))
@@ -148,4 +150,4 @@ def detect_l_min(movie: Movie, l_min: int | None = None) -> int:
     observed = int(spans.min())
     if movie.split == "sim":
         return 1
-    return max(1, observed)
+    return max(1, min(observed, REAL_DATA_L_MIN))

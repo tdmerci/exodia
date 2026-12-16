@@ -63,6 +63,25 @@ Check the Hub's idle-culling policy before leaving it overnight. Keeping the tab
 
 Download both via the file browser (right-click → Download).
 
+## Alternative: the Exodia engine (`pipeline.run`)
+
+`hub/run.sh` and everything above drive the `src/` engine. The Exodia engine
+(`pipeline/exodia.py`, better scores on the example movies, see [../HANDOVER.md](../HANDOVER.md))
+has its own single-command runner and no hub script yet:
+
+```bash
+export PHAGE_PUBLIC_DIR=${PHAGE_PUBLIC_DIR:-$PWD/data_hub/Phage_tracking_kinetics_hackaton/public}
+python3 -m pip install --user scikit-learn          # needed by the experiment modules it imports
+python3 -m pipeline.run --mode examples --engine exodia --workers 6     # sanity: prints score.py numbers
+nohup python3 -m pipeline.run --mode full --engine exodia --workers 32 \
+    --out-dir runs/exodia/submission > run_exodia.log 2>&1 &
+```
+
+It does regime identification, fits, the per-phage `kdig` prior, decoding and submission validation
+in one go, and **resumes**: fits are pickled per movie under `<out-dir>/cache/exodia/`, so rerunning
+the same command skips finished movies. It has only been run on the laptop (about 5 minutes per
+standard movie; N = 18 untimed) and never on the Hub. Budget roughly 1 GB per worker.
+
 ## What `hub/run.sh` produces & Running `src.regime` + `src.kdig`
 
 - **Bonds**: per-movie gap-aware EM + per-track random diffusion scale ($\tau = 0.14$) + L-BFGS-B
