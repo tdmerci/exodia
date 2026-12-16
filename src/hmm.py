@@ -136,48 +136,58 @@ def _prepare(movie: MovieData, params: HMMParams):
         var = (v1[None, :] - s2) * g[:, None].astype(np.float64) + s2
     else:
         var = np.broadcast_to(v1[None, :], (movie.n_rows, n))
-    logem = -_LOG_2PI_FREE - np.log(var) - r2[:, None] / var
+    return pa, pexit, ttype.astype(np.int64), b_row, var, r2, n_bins, g_max
+
+
+def _log_emissions(var: np.ndarray, r2: np.ndarray, same: np.ndarray, scale: float) -> np.ndarray:
+    v = var * scale
+    logem = -_LOG_2PI_FREE - np.log(v) - r2[:, None] / v
     logem[~same] = 0.0
-    return pa, pexit, ttype.astype(np.int64), b_row, logem, n_bins, g_max
+    return np.ascontiguousarray(logem)
 
 
 # --------------------------------------------------------------------------------------
 # numba kernel
 # --------------------------------------------------------------------------------------
 @nb.njit(cache=True, fastmath=False)
-def _fb_kernel(starts, ends, censored, ttype, b_row, logem, pa, pexit, compute_stats):
+def _fb_kernel(starts, ends, censored, ttype, b_row, logem, pa, pexit, mode, track_w, inv_s,
+               post_acc, post_inv_acc, gain_acc, loss_acc, xi_acc, exit_acc):
+    """Per-track scaled forward-backward.
+
+    mode 0: forward only, returns per-track log-likelihoods.
+    mode 1: full pass; adds track_w[tr] * (posteriors, pairwise stats, ...) into the
+            accumulators (and track_w[tr] * inv_s * posteriors into post_inv_acc).
+    """
     n_rows, n = logem.shape
-    n_types = pa.shape[0]
-    n_bins = pexit.shape[0]
-    post = np.zeros((n_rows, n))
-    gain = np.zeros(n_rows)
-    loss = np.zeros(n_rows)
-    xi = np.zeros((n_types, n, n))
-    exit_by_bin = np.zeros((n_bins, n))
-    loglik = 0.0
+    n_tr = starts.shape[0]
+    ll_tr = np.zeros(n_tr)
 
     max_t = 1
-    for tr in range(starts.shape[0]):
+    for tr in range(n_tr):
         if ends[tr] - starts[tr] > max_t:
             max_t = ends[tr] - starts[tr]
     al = np.zeros((max_t, n))
     be = np.zeros((max_t, n))
     em = np.zeros((max_t, n))
-    tmp = np.zeros(n)
+    term_v = np.zeros(n)
+    pt = np.zeros(n)
 
-    for tr in range(starts.shape[0]):
+    for tr in range(n_tr):
+        w_tr = track_w[tr]
+        if mode == 1 and w_tr <= 0.0:
+            continue
         s = starts[tr]
         e = ends[tr]
         T = e - s
-        # terminal factor
         if censored[tr]:
             for a in range(n):
-                tmp[a] = 1.0
+                term_v[a] = 1.0
         else:
             for a in range(n):
-                tmp[a] = pexit[b_row[e - 1], a]
+                term_v[a] = pexit[b_row[e - 1], a]
 
         # forward
+        ll = 0.0
         for a in range(n):
             al[0, a] = 0.0
         al[0, 0] = 1.0
@@ -205,18 +215,21 @@ def _fb_kernel(starts, ends, censored, ttype, b_row, logem, pa, pexit, compute_s
             else:
                 for b in range(n):
                     al[t, b] /= tot
-            loglik += np.log(tot) + mx
+            ll += np.log(tot) + mx
         term = 0.0
         for a in range(n):
-            term += al[T - 1, a] * tmp[a]
-        loglik += np.log(max(term, 1e-300))
+            term += al[T - 1, a] * term_v[a]
+        ll += np.log(max(term, 1e-300))
+        ll_tr[tr] = ll
+        if mode == 0:
+            continue
 
         # backward
         tot = 0.0
         for a in range(n):
-            tot += tmp[a]
+            tot += term_v[a]
         for a in range(n):
-            be[T - 1, a] = tmp[a] / max(tot, 1e-300)
+            be[T - 1, a] = term_v[a] / max(tot, 1e-300)
         for t in range(T - 2, -1, -1):
             p = pa[ttype[s + t + 1]]
             tot = 0.0
@@ -237,44 +250,44 @@ def _fb_kernel(starts, ends, censored, ttype, b_row, logem, pa, pexit, compute_s
         for t in range(T):
             tot = 0.0
             for a in range(n):
-                v = al[t, a] * be[t, a]
-                post[s + t, a] = v
-                tot += v
+                pt[a] = al[t, a] * be[t, a]
+                tot += pt[a]
             if tot <= 0.0:
                 for a in range(n):
-                    post[s + t, a] = 1.0 / n
-            else:
+                    pt[a] = 1.0 / n
+                tot = 1.0
+            for a in range(n):
+                v = w_tr * pt[a] / tot
+                post_acc[s + t, a] += v
+                post_inv_acc[s + t, a] += v * inv_s
+            if t == T - 1 and not censored[tr]:
                 for a in range(n):
-                    post[s + t, a] /= tot
+                    exit_acc[b_row[e - 1], a] += w_tr * pt[a] / tot
 
-        if compute_stats:
-            if not censored[tr]:
-                # detachment happened from the state at the last row
-                for a in range(n):
-                    exit_by_bin[b_row[e - 1], a] += post[e - 1, a]
-            for t in range(1, T):
-                i = s + t
-                p = pa[ttype[i]]
-                tot = 0.0
-                for a in range(n):
-                    for b in range(n):
-                        tot += al[t - 1, a] * p[a, b] * em[t, b] * be[t, b]
-                if tot <= 0.0:
-                    continue
-                ty = ttype[i]
-                gsum = 0.0
-                lsum = 0.0
-                for a in range(n):
-                    for b in range(n):
-                        w = al[t - 1, a] * p[a, b] * em[t, b] * be[t, b] / tot
-                        xi[ty, a, b] += w
-                        if b > a:
-                            gsum += w * (b - a)
-                        elif a > b:
-                            lsum += w * (a - b)
-                gain[i] = gsum
-                loss[i] = lsum
-    return post, loglik, gain, loss, xi, exit_by_bin
+        # pairwise statistics
+        for t in range(1, T):
+            i = s + t
+            p = pa[ttype[i]]
+            tot = 0.0
+            for a in range(n):
+                for b in range(n):
+                    tot += al[t - 1, a] * p[a, b] * em[t, b] * be[t, b]
+            if tot <= 0.0:
+                continue
+            ty = ttype[i]
+            gsum = 0.0
+            lsum = 0.0
+            for a in range(n):
+                for b in range(n):
+                    wv = w_tr * al[t - 1, a] * p[a, b] * em[t, b] * be[t, b] / tot
+                    xi_acc[ty, a, b] += wv
+                    if b > a:
+                        gsum += wv * (b - a)
+                    elif a > b:
+                        lsum += wv * (a - b)
+            gain_acc[i] += gsum
+            loss_acc[i] += lsum
+    return ll_tr
 
 
 # --------------------------------------------------------------------------------------
@@ -283,24 +296,68 @@ def _fb_kernel(starts, ends, censored, ttype, b_row, logem, pa, pexit, compute_s
 def run_forward_backward(
     movie: MovieData, params: HMMParams, compute_stats: bool = True
 ) -> HMMResult:
-    """Run scaled continuous-time forward-backward inference over all tracks in `movie`."""
+    """Run scaled continuous-time forward-backward inference over all tracks in `movie`.
+
+    With `params.track_scale_sd > 0` each track's emission variances are scaled by a latent
+    log-normal factor, integrated with Gauss-Hermite: a forward pass per node gives per-track
+    node weights, then a weighted full pass per node accumulates all statistics.
+    """
     n = int(params.n_max)
-    pa, pexit, ttype, b_row, logem, n_bins, g_max = _prepare(movie, params)
-    post, loglik, gain, loss, xi, exit_by_bin = _fb_kernel(
-        movie.track_starts.astype(np.int64),
-        movie.track_ends.astype(np.int64),
-        movie.track_censored.astype(np.bool_),
-        ttype,
-        b_row,
-        np.ascontiguousarray(logem),
-        pa,
-        pexit,
-        bool(compute_stats),
-    )
+    pa, pexit, ttype, b_row, var, r2, n_bins, g_max = _prepare(movie, params)
+    same = movie.same_track
+    starts = movie.track_starts.astype(np.int64)
+    ends = movie.track_ends.astype(np.int64)
+    cens = movie.track_censored.astype(np.bool_)
+    n_tr = starts.shape[0]
+
+    post = np.zeros((movie.n_rows, n))
+    post_inv = np.zeros((movie.n_rows, n))
+    gain = np.zeros(movie.n_rows)
+    loss = np.zeros(movie.n_rows)
+    xi = np.zeros((pa.shape[0], n, n))
+    exit_by_bin = np.zeros((n_bins, n))
+    dummy_rows = np.zeros((1, n))
+    ones_tr = np.ones(n_tr)
+
+    tau = float(params.track_scale_sd)
+    if tau > 0:
+        x, wq = np.polynomial.hermite.hermgauss(int(params.n_scale_nodes))
+        log_s = np.sqrt(2.0) * tau * x
+        logw = np.log(wq / np.sqrt(np.pi))
+    else:
+        log_s = np.zeros(1)
+        logw = np.zeros(1)
+
+    if log_s.size == 1:
+        weights = np.ones((1, n_tr))
+        ll_total = None
+    else:
+        ll_q = np.empty((log_s.size, n_tr))
+        for q, ls in enumerate(log_s):
+            logem = _log_emissions(var, r2, same, float(np.exp(ls)))
+            ll_q[q] = _fb_kernel(starts, ends, cens, ttype, b_row, logem, pa, pexit, 0, ones_tr,
+                                 1.0, dummy_rows, dummy_rows, gain[:1], loss[:1], xi, exit_by_bin)
+        a = ll_q + logw[:, None]
+        amax = a.max(axis=0)
+        ll_tr_mix = amax + np.log(np.exp(a - amax).sum(axis=0))
+        weights = np.exp(a - ll_tr_mix[None, :])
+        ll_total = float(ll_tr_mix.sum())
+
+    ll_single = None
+    for q, ls in enumerate(log_s):
+        logem = _log_emissions(var, r2, same, float(np.exp(ls)))
+        ll_tr = _fb_kernel(starts, ends, cens, ttype, b_row, logem, pa, pexit, 1, weights[q],
+                           float(np.exp(-ls)), post, post_inv, gain, loss, xi, exit_by_bin)
+        if log_s.size == 1:
+            ll_single = float(ll_tr.sum())
+    loglik = ll_single if ll_total is None else ll_total
+
     ks = np.arange(1, n + 1, dtype=np.float64)
     exp_bonds = post @ ks
     bonds_map = (np.argmax(post, axis=1) + 1).astype(np.int32)
     bonds_mean_round = np.clip(np.rint(exp_bonds), 1, n).astype(np.int32)
+    ls_mean = weights.T @ log_s
+    ls_sq = weights.T @ (log_s ** 2)
 
     xi_dict = None
     if compute_stats:
@@ -321,6 +378,9 @@ def run_forward_backward(
         xi_by_bin_gap=xi_dict,
         exit_post=exit_by_bin.sum(axis=0) if compute_stats else None,
         exit_post_by_bin=exit_by_bin if compute_stats else None,
+        posteriors_inv_scale=post_inv,
+        track_log_scale_mean=ls_mean,
+        track_log_scale_sq=ls_sq,
     )
 
 
