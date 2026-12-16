@@ -3,16 +3,17 @@
 Supersedes the wave schedule in PROJECT_PLAN.md §5 (the findings in §1 still stand).
 **Assumed hard freeze: 17 Dec 10:00** (final submission + slides). Shift every time below if it differs.
 
-## 0. Where we actually are (16 Dec, ~15:50)
+## 0. Where we actually are (16 Dec, ~15:50; superseded in part by the ~18:15 entry in the status log)
 
 - **Waves 0–2, Gate 1, Gate 2, validation experiments, and G5 figures are complete (`main` @ `0542dac`).**
   `py -3.13 -E -m pytest -q`: **13/13 passed** (6 contract/scoring tests + all 7 read-only golden tests).
   `numba` is installed locally; Gate-1 fallback submission (`runs/v2/submission_fallback/`, 150 movies,
   validated), blind `test/` regime predictions (`runs/v2/regime/regime_test.csv`), example fits, and all
   5 presentation figures (`figures/fig1_bond_ceiling.png` .. `fig5_polish.png`) are on disk.
-- **Remaining before freeze (17 Dec 10:00):** Finish the 75 `data/` + 75 regime-guided `test/` EM+polish
-  batch fits (`runs/v2/fits/` currently has 3/75 `data/` and 0/75 `test/`), run `src.kdig` over all 150
-  fits, assemble `submission/`, and pass `python -m src.scoring validate submission`.
+- **Remaining before freeze (17 Dec 10:00):** produce and validate a final `submission/` with one of the
+  two engines (see [HANDOVER.md](HANDOVER.md), Path A / Path B). As of 16 Dec ~18:15 `runs/v2/fits/` has
+  31/75 `data/` and 26/75 `test/` `src/` fits, the `src.run_all` batch is not running, and the Exodia
+  engine has not been run on the 150 movies.
 - The 4 PDFs in `papers/` are the organiser's own MD/software papers (ESPResSo++, polysomes,
   2Danalysis, a BPS abstract). **No priors, no rates, nothing about phages/LPS/SPT.** Ignore them.
 - Data-scan facts established on 16 Dec morning (not in `PROJECT_PLAN.md`):
@@ -95,6 +96,27 @@ New findings (these change §1):
   `fig5_polish.png`) rendered directly from dataset and pipeline outputs.
 - **T3/T4 batch runner (`src/run_all.py`, `hub/`):** Checkpointed parallel runner and JupyterHub scripts
   committed; full 75 `data/` + 75 `test/` production sweep is the remaining compute step.
+
+**16 Dec, ~18:15 — `main-v2` merged, Exodia engine in the production runner (branch `combine/main-v2`).**
+- **Merge:** `origin/main-v2` (Round-3 experiments, Exodia solver, forensic audits) merged into `main`
+  without conflicts; it adds only files under `experiments/` and `scratch/explore_speeds.py`.
+- **`pipeline/exodia.py` + `pipeline.run --engine exodia`:** Gregor's Exodia solver driven by the
+  checkpointed, regime-guided runner. Two changes against `run_exodia_movie`: the left-truncation term
+  stays at the original frame interval when a `dt = 0.2 s` movie is fitted on its strided copy (the
+  experiment function turned it off for all of C10), and the posterior is computed in track chunks.
+- **`pipeline/truncation.py`:** `L_min` is capped at the tracker filter (5); a movie whose shortest
+  track is longer no longer gets a larger correction. Affects the `pipeline` v1 engine too.
+- **Scores (official `score.py`, this branch):** `examples_bonds` **0.5668** exact / **0.4615** MAE;
+  `examples_kinetics` `kon` **0.0047**, `koff` **0.0115**, `kdig` **0.0059**, `D_anchor` 0.0219. These
+  match `main-v2`'s reported record. `koff`/`kdig` use the tight prior (`sd = 0.12`).
+- **Timing (6 movies in parallel, 22-core laptop):** `C09` 277 s fit + 17 s decode; `C10` 236 s + 56 s
+  (2D tier) / 301 s + 95 s (3D); `C11` 90 s + 5 s. N = 18 not yet measured.
+- **Regime cross-check:** `pipeline.regime` and `src.regime` agree on all 75 `test/` movies.
+- **Tests:** 24/24 (`tests/test_exodia.py` adds 6).
+- **`src.run_all` batch:** stopped at 17:28 with `PermissionError: [WinError 5]` at worker spawn
+  (`runs/v2/fit_data3.err`, `fit_test3.err`); 31/75 `data/` and 26/75 `test/` fits on disk.
+- **Not done:** no 150-movie run with either engine, no N = 18 / C10 accuracy check, prior spread not
+  validated outside the three kinetics examples. Unbuilt ideas are in [IDEAS.md](IDEAS.md).
 
 ## 1. Decisions: what we built, what we cut
 
