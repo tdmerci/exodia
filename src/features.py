@@ -21,7 +21,9 @@ Exact mathematical definitions locked by `tests/test_golden.py`:
 - `compute_movie_features(movie)`:
   Returns summary dict including `"share_cens"`, `"med_dwell_unc_s"`, `"d_med"`,
   `"d_q90"`, `"sigma_app_um"`, `"n_tracks"`, `"label_fraction"`, `"dt_s"`,
-  reproducing `scratch/check_within_condition.py`, plus extra regime features.
+  reproducing `scratch/check_within_condition.py`, plus exploratory movie summaries.
+  (The production 17-feature RDA classifier in `src.regime` uses `src.regime.extract_regime_features`,
+  sharing `estimate_sigma_app` from this module.)
 
 CLI: `python -m src.features --split data --out <dir>` writes `features_<split>.csv`.
 """
@@ -184,8 +186,8 @@ def compute_movie_features(movie: MovieData) -> dict[str, float]:
     """Compute movie-level diagnostic features including `share_cens` and CVE noise.
 
     The first block reproduces `scratch/check_within_condition.py` exactly (censored = the
-    track's last frame equals the movie's last OBSERVED frame). The rest are regime /
-    kdig features used by `src.regime`.
+    track's last frame equals the movie's last OBSERVED frame). The remaining fields are
+    exploratory movie summaries (production regime ID uses `src.regime.extract_regime_features`).
     """
     dt = float(movie.meta.dt_s)
     last_frames = movie.frame[movie.track_ends - 1]

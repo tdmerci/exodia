@@ -7,6 +7,12 @@ against `examples_bonds/tracks`; kon and D_anchor go through `score.py params` a
 `examples_kinetics/kinetics.csv`. kloss = koff + kdig is scored with the same log10 formula
 (score.py has no kloss column; the koff/kdig split is src.kdig's job).
 
+Verified finding (16 Dec, official score.py, EM -> EM + polish):
+  - `examples_bonds` `share_exact`: 8PXAOX 0.491 -> 0.5067, BWPU3Z 0.584 -> 0.5830,
+    9HV39E 0.575 -> 0.5789; position-weighted overall 0.5517 -> 0.5577.
+  - `examples_kinetics` mean `|log10 err|`: `kon` 0.0734 -> 0.0284, `kloss` 0.0509 -> 0.0305,
+    `D_anchor` 0.0147 -> 0.0201.
+
     py -3.13 -E -m experiments.compare_polish --out <dir>
 """
 

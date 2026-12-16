@@ -1,4 +1,8 @@
-"""Wave 3 (Agent C3) — STEP-style continuous-log-D(t) 1D Dilated ResNet / BiGRU."""
+"""[DE-SCOPED / SUPERSEDED STUB — see WORKPLAN.md §1] Wave 3 (C3) STEP-style neural segmenter.
+
+Cut because bond inference is dwell-time information-limited (~0.51–0.58 `share_exact`) and
+already saturated by the gap-aware random-effect HMM + L-BFGS polish in `src/hmm.py` / `src/fit.py`.
+"""
 
 from __future__ import annotations
 

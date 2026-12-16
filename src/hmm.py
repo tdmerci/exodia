@@ -2,15 +2,19 @@
 
 Model (see `HMMParams` / `HMMResult` docstrings in `src.contracts` for exact conventions):
 - Alive states k = 1..n_max (index 0..n_max-1); k = 0 absorbing (detached, never observed).
-- Generator `Q`: gain `kon_c * (n_max - k)`, loss `kloss * k` (loss from k=1 goes to 0).
+- Generator `Q`: gain `kon_c * (n_max - k)`, loss `kloss * k` (loss from k=1 goes to 0);
+  optionally piecewise-constant in time via `kon_c` array + `kon_c_bin_edges_s`.
 - Landing prior at the first row of every track: k = 1 (no track starts at frame 0 in the data).
 - Step row i-1 -> row i: transition `expm(Q * dt * g)[1:, 1:]` (dense, NOT tridiagonal), then
   2D Gaussian emission of `r2_um2[i]` from the state at row i (destination convention).
   `g = dframe[i]` if `scale_for_frame_gaps` else 1.
+- Per-track random diffusion scale (optional, `track_scale_sd > 0`): multiplies each track's
+  emission variances by `s_i`, `ln s_i ~ N(0, track_scale_sd^2)`, marginalized via `n_scale_nodes`
+  Gauss-Hermite quadrature (7 nodes in production with `tau = 0.14`).
 - Track end: non-censored tracks exit to k = 0 within one frame (`expm(Q dt)[1:, 0]`);
   right-censored tracks get no terminal factor.
 - Decoding: marginal posterior argmax (`bonds_map`) and rounded posterior mean
-  (`bonds_mean_round`). Never Viterbi.
+  (`bonds_mean_round`, used in production; +0.01 share_exact). Never Viterbi.
 
 The per-track recursion is a numba kernel over all rows of a movie; it also accumulates the
 EM / depletion sufficient statistics (pairwise posteriors by (kon_c bin, gap), expected
@@ -391,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--n-max", type=int, default=6)
     args = parser.parse_args(argv)
-    from src.io import load_movie  # local import: io is owned by another work package
+    from src.io import load_movie  # local import to keep src.hmm decoupled from parquet I/O
     from src.scoring import score_bonds_arrays
 
     pub = resolve_public_dir(args.public_dir)

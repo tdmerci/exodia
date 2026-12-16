@@ -1,4 +1,9 @@
-"""Wave 3 (Agent C1) — Random-effect s_i Gauss-Hermite HMM and Berglund lag-1 ablations."""
+"""[DE-SCOPED / SUPERSEDED STUB — see WORKPLAN.md §1] Wave 3 (C1) HMM refinements.
+
+Per-track random diffusion scale `s_i` (7-node Gauss-Hermite quadrature, fixed `tau = 0.14`)
+was promoted to core and implemented directly in `src/contracts.py`, `src/hmm.py`
+(`run_forward_backward`), and `src/fit.py`. Berglund lag-1 emission ablations were cut.
+"""
 
 from __future__ import annotations
 

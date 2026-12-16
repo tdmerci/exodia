@@ -1,22 +1,33 @@
 """Wave 2 (B2 / G3) — Bond-gain depletion, Leslie-DeLury fit, and the kdig / koff split.
 
-Why: the HMM/EM only identifies kloss = koff + kdig (release and cleavage look identical in
-the motion). Cleavage consumes LPS, so the per-free-site bond-gain rate kon * c(t) declines
-over the movie in proportion to cumulative bound-bond time, while kloss stays flat
-(PROJECT_PLAN.md §1.C; ~10 sigma on true bonds). Landing-rate decay is refuted (§1.B).
+Why: the HMM/EM only identifies `kloss = koff + kdig` (release and cleavage look identical in
+single-step motion). Cleavage consumes LPS, so the per-free-site bond-gain rate `kon * c(t)`
+declines over the movie in proportion to cumulative bound-bond time while `kloss` stays flat
+(`PROJECT_PLAN.md` §1.C; ~10 sigma on true bonds). Landing-rate decay is refuted (§1.B).
 
-Model (Leslie-DeLury depletion, Poisson regression on posterior-EXPECTED counts):
-    G_b ~ Poisson(kon * c_b * X_b),   c_b = 1 - a * S_b,
-    X_b = sum_rows (N - E[k_prev]) dt g        (free-site exposure, visible particles)
-    S_b = cumulative E[k] dt / label_fraction  (bond-time of ALL particles, to the bin middle)
-    a   = kdig / M0,   M0 = M_REF * rel_lps_conc  (LPS pool, molecules in the field)
-`kon` is profiled out exactly; `a` is estimated unconstrained (may be < 0) so the zero test is
-unbiased; the LRT and SE are inflated by the Pearson dispersion (expected counts are not
-Poisson). `M_REF` is calibrated on the rate-labelled movies (SAUJ7P, X6BIQ3).
+Depletion models (two methods, selectable via `--method`):
+    c_b = max(1 - a * S_b, C_FLOOR),
+    S_b = cumulative E[k] dt / label_fraction  (bond-time of ALL particles, to the bin middle),
+    a   = kdig / M0,   M0 = M_REF * rel_lps_conc  (LPS pool, molecules in the field).
+  - `--method lik` (default, `likelihood_depletion_fit`): tests `kon_c(t) = kon * c(t)` INSIDE
+    the HMM forward log-likelihood (profiling `(log kon, a)` with `kloss, D_anchor, sigma, tau`
+    fixed at the plain fit). Needed because the plain HMM's constant-`kon` prior attenuates
+    post-hoc count regression (`8PXAOX` ratio ~0.90 vs oracle 0.831).
+  - `--method poisson` (`depletion_fit`): Leslie-DeLury Poisson regression on 60 s binned
+    posterior-expected gain counts `G_b ~ Poisson(kon * c_b * X_b)`, dispersion-inflated SE/LRT.
 
-Decision (score.py makes kdig = 0 vs > 0 worth 1.9 log-units): per condition on data/ by
-pooling the movies' z-scores; on test/ by the regime-predicted condition, with the movie's own
-depletion z as a tie-breaker when the regime is unsure.
+Gate-2 finding & production decision (`finalize()`):
+  In-likelihood LRT detects strong depletion (`8PXAOX` z = 6.54) and stays cleanly null on C12
+  (`BWPU3Z` z = 0.37, `FZKVZK` z = -0.22), but per-movie depletion is below single-movie SNR in
+  lower-flux active movies (`SAUJ7P` z = 0.98, `X6BIQ3` z = -0.52). Because `score.py` penalises
+  a wrong `kdig = 0` vs `> 0` call by ~1.9 log-units, production `finalize()` sets:
+  - `kdig = 0, koff = kloss` on `--zero-conditions` (default `C12` on `data/`; `p_c12 >= 0.5`
+    from `--regime-csv` on `test/`, 100% LOMO-CV accuracy).
+  - Active movies: `--value ratio` (default) sets `kdig = 0.64 * kloss`, `koff = 0.36 * kloss`
+    (mean digestion share of `SAUJ7P` 0.55 and `X6BIQ3` 0.73; gives 3/3 zero-calls and ~0.042
+    4-parameter mean `|log10 err|` on `examples_kinetics`), while condition-pooled IVW depletion
+    in `kdig_conditions.csv` serves as a cross-check. `--value depletion` instead uses calibrated
+    `a * M_REF * rel_lps_conc` (clamped to `[0.05, 0.9] * kloss`) and populates `c_profiles.csv`.
 
 Exact mathematical definition locked by `tests/test_golden.py`:
 - `compute_binned_rates_from_bonds(movie, bonds=None, n_max=6, n_bins=6)`:
@@ -29,10 +40,10 @@ Exact mathematical definition locked by `tests/test_golden.py`:
     `kon_c_last_over_first`, `kloss_last_over_first`, `cum_loss_events`.
 
 CLI (consumes `python -m src.run_all fit` outputs):
-    python -m src.kdig --out runs/v2 [--regime-csv runs/v2/regime/regime_test.csv] [--round c]
+    python -m src.kdig --out runs/v2 [--regime-csv runs/v2/regime/regime_test.csv] [--round plain|c]
 writes `<out>/kdig/{kdig_movies.csv, kdig_conditions.csv, kdig.csv, c_profiles.csv,
-calibration.json}`; `kdig.csv` (movie_id, kdig, koff) feeds `run_all assemble --kdig-csv`,
-`c_profiles.csv` feeds `run_all fit --c-profiles` (the depletion round).
+calibration.json}`; `kdig.csv` (`movie_id, kdig, koff`) feeds `run_all assemble --kdig-csv`, and
+`c_profiles.csv` (populated under `--value depletion`) feeds `run_all fit --c-profiles`.
 """
 
 from __future__ import annotations
@@ -51,7 +62,7 @@ C_FLOOR = 0.05
 Z_ZERO = 3.0                 # pooled-condition z below which kdig is called 0
 MAX_KDIG_FRAC = 0.9          # kdig <= 0.9 kloss (koff must stay positive)
 MIN_KDIG_FRAC = 0.05         # a condition called active gets at least this share of kloss
-P_ZERO_SURE = 0.9            # regime p(C12) above which test movies are 0 regardless of z
+P_ZERO_SURE = 0.9            # legacy threshold; finalize() currently calls kdig=0 when p_zero >= 0.5
 KINETICS_TRUTH_ACTIVE = ("SAUJ7P", "X6BIQ3")
 
 

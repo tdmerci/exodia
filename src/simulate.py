@@ -1,4 +1,8 @@
-"""Wave 1 (Agent A3) — Exact Gillespie forward simulator for synthetic validation and SBI."""
+"""[DE-SCOPED / SUPERSEDED STUB — see WORKPLAN.md §1] Wave 1 (A3) Gillespie forward simulator.
+
+Cut after SBI/NPE (`src/npe.py`) and neural segmenters (`src/net.py`) were de-scoped; validation
+is anchored directly on the 6 ground-truth labelled movies, 75-movie LOMO-CV, and CMA-ES checks.
+"""
 
 from __future__ import annotations
 
