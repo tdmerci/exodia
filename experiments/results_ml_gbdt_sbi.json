@@ -1,0 +1,2559 @@
+{
+  "part_a": {
+    "n_sim_movies": 25,
+    "n_sim_rows": 550000,
+    "n_features_standalone": 57,
+    "n_features_stacked": 78,
+    "baselines": {
+      "hmm_kdig_mean": {
+        "overall": {
+          "positions": 1109999,
+          "answered": 1109999,
+          "share_exact": 0.5583491516659024,
+          "mean_abs_err": 0.47306529104981176
+        },
+        "per_movie": {
+          "8PXAOX": {
+            "positions": 349055,
+            "answered": 349055,
+            "share_exact": 0.507664981163427,
+            "mean_abs_err": 0.5436793628511266
+          },
+          "BWPU3Z": {
+            "positions": 398980,
+            "answered": 398980,
+            "share_exact": 0.5843776630407539,
+            "mean_abs_err": 0.43206175748157805
+          },
+          "9HV39E": {
+            "positions": 361964,
+            "answered": 361964,
+            "share_exact": 0.5785354344630957,
+            "mean_abs_err": 0.450166314882143
+          }
+        },
+        "score_py_verified": true
+      },
+      "hmm_kdig_median": {
+        "overall": {
+          "positions": 1109999,
+          "answered": 1109999,
+          "share_exact": 0.5579770792586299,
+          "mean_abs_err": 0.4746625897861169
+        },
+        "per_movie": {
+          "8PXAOX": {
+            "positions": 349055,
+            "answered": 349055,
+            "share_exact": 0.5075188723840083,
+            "mean_abs_err": 0.5452521808883987
+          },
+          "BWPU3Z": {
+            "positions": 398980,
+            "answered": 398980,
+            "share_exact": 0.5837159757381323,
+            "mean_abs_err": 0.4337034437816432
+          },
+          "9HV39E": {
+            "positions": 361964,
+            "answered": 361964,
+            "share_exact": 0.5782646893061189,
+            "mean_abs_err": 0.45173829441601926
+          }
+        },
+        "score_py_verified": true
+      },
+      "hmm_kdig_map": {
+        "overall": {
+          "positions": 1109999,
+          "answered": 1109999,
+          "share_exact": 0.5568032043272111,
+          "mean_abs_err": 0.4770743036705438
+        },
+        "per_movie": {
+          "8PXAOX": {
+            "positions": 349055,
+            "answered": 349055,
+            "share_exact": 0.5063500021486586,
+            "mean_abs_err": 0.5479910042829926
+          },
+          "BWPU3Z": {
+            "positions": 398980,
+            "answered": 398980,
+            "share_exact": 0.5825605293498421,
+            "mean_abs_err": 0.4357636974284425
+          },
+          "9HV39E": {
+            "positions": 361964,
+            "answered": 361964,
+            "share_exact": 0.5770656750395067,
+            "mean_abs_err": 0.45422196682543015
+          }
+        },
+        "score_py_verified": true
+      },
+      "hmm_const_mean": {
+        "overall": {
+          "positions": 1109999,
+          "answered": 1109999,
+          "share_exact": 0.5587563592399633,
+          "mean_abs_err": 0.47248511034694624
+        },
+        "per_movie": {
+          "8PXAOX": {
+            "positions": 349055,
+            "answered": 349055,
+            "share_exact": 0.5087736889601925,
+            "mean_abs_err": 0.5421552477403274
+          },
+          "BWPU3Z": {
+            "positions": 398980,
+            "answered": 398980,
+            "share_exact": 0.5843776630407539,
+            "mean_abs_err": 0.43206175748157805
+          },
+          "9HV39E": {
+            "positions": 361964,
+            "answered": 361964,
+            "share_exact": 0.5787150103325193,
+            "mean_abs_err": 0.4498568918455979
+          }
+        },
+        "score_py_verified": true
+      }
+    },
+    "zero_shot_sim_to_real": {
+      "standalone_gbdt": {
+        "fit_s": 261.08839154199813,
+        "n_iter": 240,
+        "map": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5337347150763199,
+            "mean_abs_err": 0.5064680238450665
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.49597341393190186,
+              "mean_abs_err": 0.5596481929781839
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5366584791217605,
+              "mean_abs_err": 0.49614517018396914
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5669265451812887,
+              "mean_abs_err": 0.46656297311334827
+            }
+          },
+          "score_py_verified": true
+        },
+        "mean": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5360302126398312,
+            "mean_abs_err": 0.49891846749411484
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.5001905143888499,
+              "mean_abs_err": 0.550251393046941
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5388164820291744,
+              "mean_abs_err": 0.4876409845105018
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.567520526903228,
+              "mean_abs_err": 0.4618470345117194
+            }
+          },
+          "score_py_verified": true
+        },
+        "median": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5361815641275353,
+            "mean_abs_err": 0.5008211719109656
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.4990760768360287,
+              "mean_abs_err": 0.5533655154631791
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.53987417915685,
+              "mean_abs_err": 0.489137300115294
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5678934921704921,
+              "mean_abs_err": 0.46302947254423094
+            }
+          },
+          "score_py_verified": true
+        }
+      },
+      "hmm_stacked_gbdt": {
+        "fit_s": 118.69091566698626,
+        "n_iter": 240,
+        "map": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5582257281312866,
+            "mean_abs_err": 0.47386979627909576
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.5074271962871181,
+              "mean_abs_err": 0.5443067711392188
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5832497869567397,
+              "mean_abs_err": 0.4347085066920648
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5796294659137373,
+              "mean_abs_err": 0.4491109613110696
+            }
+          },
+          "score_py_verified": true
+        },
+        "mean": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5593113146948782,
+            "mean_abs_err": 0.4698040268504746
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.5101860738279068,
+              "mean_abs_err": 0.5369268453395597
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5838613464334051,
+              "mean_abs_err": 0.43206426387287583
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5796239405023704,
+              "mean_abs_err": 0.44667425489827717
+            }
+          },
+          "score_py_verified": true
+        },
+        "median": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.559529332909309,
+            "mean_abs_err": 0.47083285660617713
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.5096589362707883,
+              "mean_abs_err": 0.5392760453223704
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5844854378665597,
+              "mean_abs_err": 0.4323449796982305
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.580112939408339,
+              "mean_abs_err": 0.4472544230917992
+            }
+          },
+          "score_py_verified": true
+        }
+      }
+    },
+    "real_lomo": {
+      "standalone_gbdt": {
+        "total_fit_s": 323.4708112909575,
+        "map": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.4494085129806423,
+            "mean_abs_err": 0.6398690449270675
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.4782197647935139,
+              "mean_abs_err": 0.5935683488275487
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.3817885608301168,
+              "mean_abs_err": 0.7503534011729911
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.496159839100021,
+              "mean_abs_err": 0.5627355206595132
+            }
+          },
+          "score_py_verified": true
+        },
+        "mean": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.4578481602235678,
+            "mean_abs_err": 0.6204392976930609
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.48945868129664377,
+              "mean_abs_err": 0.571623383134463
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.39494711514361625,
+              "mean_abs_err": 0.7234773672865807
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.49669856670829143,
+              "mean_abs_err": 0.5539390657634461
+            }
+          },
+          "score_py_verified": true
+        },
+        "median": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.4547427520204973,
+            "mean_abs_err": 0.6276843492651795
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.48481184913552305,
+              "mean_abs_err": 0.5804701264843649
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.3892124918542283,
+              "mean_abs_err": 0.7347962303874881
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.4979776994397233,
+              "mean_abs_err": 0.5551491308527919
+            }
+          },
+          "score_py_verified": true
+        }
+      },
+      "hmm_stacked_gbdt": {
+        "total_fit_s": 195.9440639159875,
+        "map": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5226067771232227,
+            "mean_abs_err": 0.5211166856907078
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.49686725587658104,
+              "mean_abs_err": 0.5577974817722136
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5080755927615419,
+              "mean_abs_err": 0.5354378665597274
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5634455360201567,
+              "mean_abs_err": 0.46995833839829376
+            }
+          },
+          "score_py_verified": true
+        },
+        "mean": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5354707526763538,
+            "mean_abs_err": 0.4993454949058513
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.5036226382661758,
+              "mean_abs_err": 0.5457535345432668
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5294125018797935,
+              "mean_abs_err": 0.49821043661336406
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5728608369893139,
+              "mean_abs_err": 0.45584367506160833
+            }
+          },
+          "score_py_verified": true
+        },
+        "median": {
+          "overall": {
+            "positions": 1109999,
+            "answered": 1109999,
+            "share_exact": 0.5305986762150237,
+            "mean_abs_err": 0.5075941509857216
+          },
+          "per_movie": {
+            "8PXAOX": {
+              "positions": 349055,
+              "answered": 349055,
+              "share_exact": 0.502470957298993,
+              "mean_abs_err": 0.5479824096489092
+            },
+            "BWPU3Z": {
+              "positions": 398980,
+              "answered": 398980,
+              "share_exact": 0.5204847360769963,
+              "mean_abs_err": 0.5139706250939897
+            },
+            "9HV39E": {
+              "positions": 361964,
+              "answered": 361964,
+              "share_exact": 0.5688714899824292,
+              "mean_abs_err": 0.46161772993999406
+            }
+          },
+          "score_py_verified": true
+        }
+      }
+    },
+    "top_feature_importances_lomo": {
+      "standalone_gbdt": [
+        {
+          "feature": "sym_logLinD_W31",
+          "perm_acc_drop": 0.050333333333333334
+        },
+        {
+          "feature": "sym_logLinD_W61",
+          "perm_acc_drop": 0.03781481481481481
+        },
+        {
+          "feature": "sym_logLinD_W15",
+          "perm_acc_drop": 0.018155555555555557
+        },
+        {
+          "feature": "trk_logD_p50",
+          "perm_acc_drop": 0.00698518518518518
+        },
+        {
+          "feature": "sym_logLinD_W7",
+          "perm_acc_drop": 0.006229629629629628
+        },
+        {
+          "feature": "dist_from_start_s",
+          "perm_acc_drop": 0.005059259259259269
+        },
+        {
+          "feature": "trk_log_len",
+          "perm_acc_drop": 0.0043333333333333305
+        },
+        {
+          "feature": "sym_logD_mean_W61",
+          "perm_acc_drop": 0.0039555555555555585
+        },
+        {
+          "feature": "anticausal_logLinD_W31",
+          "perm_acc_drop": 0.003370370370370363
+        },
+        {
+          "feature": "rel_logLinD_W15_vs_trk",
+          "perm_acc_drop": 0.0029481481481481563
+        },
+        {
+          "feature": "dist_to_end_s",
+          "perm_acc_drop": 0.002451851851851847
+        },
+        {
+          "feature": "causal_logLinD_W31",
+          "perm_acc_drop": 0.0023481481481481487
+        },
+        {
+          "feature": "rel_logD_W31_vs_trk",
+          "perm_acc_drop": 0.0018444444444444448
+        },
+        {
+          "feature": "rel_logLinD_W31_vs_trk",
+          "perm_acc_drop": 0.0014592592592592526
+        },
+        {
+          "feature": "trk_logD_std",
+          "perm_acc_drop": 0.0007185185185185194
+        }
+      ],
+      "hmm_stacked_gbdt": [
+        {
+          "feature": "hmm_gamma_k3",
+          "perm_acc_drop": 0.03180740740740741
+        },
+        {
+          "feature": "hmm_gamma_k4",
+          "perm_acc_drop": 0.030607407407407423
+        },
+        {
+          "feature": "hmm_gamma_k2",
+          "perm_acc_drop": 0.030607407407407403
+        },
+        {
+          "feature": "hmm_gamma_k1",
+          "perm_acc_drop": 0.023614814814814825
+        },
+        {
+          "feature": "hmm_E_k_m1",
+          "perm_acc_drop": 0.00974074074074074
+        },
+        {
+          "feature": "hmm_gamma_k5",
+          "perm_acc_drop": 0.009488888888888894
+        },
+        {
+          "feature": "hmm_gamma_k6",
+          "perm_acc_drop": 0.008829629629629625
+        },
+        {
+          "feature": "hmm_E_k",
+          "perm_acc_drop": 0.002229629629629631
+        },
+        {
+          "feature": "hmm_E_k_m5",
+          "perm_acc_drop": 0.0019333333333333425
+        },
+        {
+          "feature": "trk_logD_mean",
+          "perm_acc_drop": 0.0017481481481481532
+        },
+        {
+          "feature": "hmm_E_k_p5",
+          "perm_acc_drop": 0.0012962962962962954
+        },
+        {
+          "feature": "hmm_trk_mean_E_k",
+          "perm_acc_drop": 0.0010444444444444529
+        },
+        {
+          "feature": "hmm_entropy",
+          "perm_acc_drop": 0.0007407407407407393
+        },
+        {
+          "feature": "anticausal_logLinD_W15",
+          "perm_acc_drop": 0.000696296296296312
+        },
+        {
+          "feature": "sym_logLinD_W15",
+          "perm_acc_drop": 0.0006296296296296282
+        }
+      ]
+    },
+    "elapsed_s": 1863.6998019580205
+  },
+  "figures": [
+    "/Users/gregorsamonig/Documents/TuWien/26WS/Hackathon/hackathon13/experiments/figures/sbi_kinetics_comparison.png",
+    "/Users/gregorsamonig/Documents/TuWien/26WS/Hackathon/hackathon13/experiments/figures/sbi_kinetics_task1_gbdt_stacking.png"
+  ],
+  "total_elapsed_s": 1148.4623194170126,
+  "part_b": {
+    "n_sbi_movies": 96,
+    "n_active_movies": 72,
+    "n_inactive_movies": 24,
+    "n_features": 52,
+    "feature_names": [
+      "D_Q4_Q1",
+      "D_age_200_35",
+      "D_age_L_M",
+      "D_body_over_D_anc",
+      "D_depl_ctrl",
+      "N",
+      "acf_20",
+      "acf_60",
+      "alpha_se",
+      "alpha_signed",
+      "c_end",
+      "c_end_alt",
+      "delta_ll",
+      "dt_s",
+      "dur_p50",
+      "excess_var_log_r2",
+      "is_active_phys",
+      "kdig_raw",
+      "kdig_raw_frac",
+      "kdig_se",
+      "kdig_se_frac",
+      "label_fraction",
+      "land_Q4_Q1",
+      "land_mean_t",
+      "log1p_delta_ll",
+      "log_D_anchor_mle",
+      "log_D_anchor_phys",
+      "log_E_total",
+      "log_N",
+      "log_bf",
+      "log_dt_s",
+      "log_dur_p50",
+      "log_kdig_phys",
+      "log_kloss_N_dt",
+      "log_kloss_mle",
+      "log_kloss_phys",
+      "log_koff_phys",
+      "log_kon_N_dt",
+      "log_kon_alt",
+      "log_kon_alt_minus_mle",
+      "log_kon_mle",
+      "log_kon_over_kloss_mle",
+      "log_kon_phys",
+      "log_n_tracks",
+      "power_ref",
+      "share_cens",
+      "sig_over_step",
+      "sigma_loc",
+      "surv_300",
+      "u_se",
+      "u_signed",
+      "z_pos"
+    ],
+    "synth_bank_pure_physics_bias": {
+      "kon": {
+        "mean_signed_log10_res": 0.01958602075336524,
+        "std_log10_res": 0.048461908389665145
+      },
+      "koff": {
+        "mean_signed_log10_res": 0.037023101267789495,
+        "std_log10_res": 0.17752349946057058
+      },
+      "kdig": {
+        "mean_signed_log10_res": -0.061696549142809386,
+        "std_log10_res": 0.3460321114673637
+      },
+      "D_anchor": {
+        "mean_signed_log10_res": 0.0034945988094227352,
+        "std_log10_res": 0.013913962007435063
+      }
+    },
+    "holdout_20pct": {
+      "n_test": 20,
+      "metrics": {
+        "PurePhysics": {
+          "kon_log10_err": 0.02706625923428525,
+          "koff_log10_err": 0.14616874595930288,
+          "kdig_log10_err": 0.14137277409752777,
+          "D_anchor_log10_err": 0.010711211147001663
+        },
+        "Ridge": {
+          "kon_log10_err": 0.02684810034461005,
+          "koff_log10_err": 0.1271063367962712,
+          "kdig_log10_err": 0.13974419910338057,
+          "D_anchor_log10_err": 0.009443864258810697
+        },
+        "HistGBDT": {
+          "kon_log10_err": 0.02300946730813073,
+          "koff_log10_err": 0.13088819025653764,
+          "kdig_log10_err": 0.22775634060191613,
+          "D_anchor_log10_err": 0.011238500517155275
+        },
+        "ExtraTrees": {
+          "kon_log10_err": 0.026783979987008145,
+          "koff_log10_err": 0.13133705387576367,
+          "kdig_log10_err": 0.16223488914234083,
+          "D_anchor_log10_err": 0.009582535382571748
+        },
+        "MLP": {
+          "kon_log10_err": 0.024166124182899054,
+          "koff_log10_err": 0.12133909280176983,
+          "kdig_log10_err": 0.23179855502712937,
+          "D_anchor_log10_err": 0.009593887908030344
+        },
+        "GatedSBI": {
+          "kon_log10_err": 0.02395043545508669,
+          "koff_log10_err": 0.12265049530916039,
+          "kdig_log10_err": 0.158866225550853,
+          "D_anchor_log10_err": 0.009155668188250355
+        }
+      },
+      "active_clf": {
+        "physics_acc": 0.95,
+        "hgbdt_acc": 0.95,
+        "hgbdt_auc": 0.96
+      },
+      "truth": [
+        {
+          "movie_id": "SBI_028",
+          "kon": 0.009090865313880979,
+          "koff": 0.006521385248833083,
+          "kdig": 0.0,
+          "D_anchor": 0.2833651716196828,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 1.0
+        },
+        {
+          "movie_id": "SBI_070",
+          "kon": 0.005226394946098959,
+          "koff": 0.005730550718083205,
+          "kdig": 0.012900646865542494,
+          "D_anchor": 0.7690968018438182,
+          "N": 18,
+          "particle": "9NA",
+          "c_end": 0.816849192067589
+        },
+        {
+          "movie_id": "SBI_076",
+          "kon": 0.017365754798170364,
+          "koff": 0.0018700735367500985,
+          "kdig": 0.0,
+          "D_anchor": 0.580156006625247,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 1.0
+        },
+        {
+          "movie_id": "SBI_056",
+          "kon": 0.0075463297282028895,
+          "koff": 0.005316232478127076,
+          "kdig": 0.0,
+          "D_anchor": 0.7632475085964572,
+          "N": 6,
+          "particle": "P22",
+          "c_end": 1.0
+        },
+        {
+          "movie_id": "SBI_095",
+          "kon": 0.007494114671904871,
+          "koff": 0.006142193694343835,
+          "kdig": 0.007236927329400472,
+          "D_anchor": 0.40092159817746986,
+          "N": 6,
+          "particle": "P22",
+          "c_end": 0.9767336274686121
+        },
+        {
+          "movie_id": "SBI_038",
+          "kon": 0.002131952173282481,
+          "koff": 0.01015796327559537,
+          "kdig": 0.007756499096397266,
+          "D_anchor": 0.8656797898817304,
+          "N": 18,
+          "particle": "P22",
+          "c_end": 0.9330893199919869
+        },
+        {
+          "movie_id": "SBI_040",
+          "kon": 0.00792961156363373,
+          "koff": 0.006642929824862188,
+          "kdig": 0.0,
+          "D_anchor": 0.43633207477434094,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 1.0
+        },
+        {
+          "movie_id": "SBI_065",
+          "kon": 0.029947719261261257,
+          "koff": 0.01485110858678421,
+          "kdig": 0.012362551139271745,
+          "D_anchor": 0.6391649261069681,
+          "N": 6,
+          "particle": "P22",
+          "c_end": 0.9566248101474688
+        },
+        {
+          "movie_id": "SBI_051",
+          "kon": 0.004439310210364707,
+          "koff": 0.0022536182399170678,
+          "kdig": 0.0170207389672575,
+          "D_anchor": 0.382204998209718,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.9368916437608037
+        },
+        {
+          "movie_id": "SBI_024",
+          "kon": 0.007916244209692848,
+          "koff": 0.0031241831015819026,
+          "kdig": 0.0,
+          "D_anchor": 0.6185603590569995,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 1.0
+        },
+        {
+          "movie_id": "SBI_059",
+          "kon": 0.011347112612265503,
+          "koff": 0.0017370956428784917,
+          "kdig": 0.00419508820671986,
+          "D_anchor": 0.6402669267808662,
+          "N": 6,
+          "particle": "P22",
+          "c_end": 0.7215686323799889
+        },
+        {
+          "movie_id": "SBI_087",
+          "kon": 0.003825448509839074,
+          "koff": 0.006638394750885295,
+          "kdig": 0.020774379101639918,
+          "D_anchor": 0.4626199106488217,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.9860591106924796
+        },
+        {
+          "movie_id": "SBI_086",
+          "kon": 0.005426455342973935,
+          "koff": 0.006270488497343853,
+          "kdig": 0.007432419697532147,
+          "D_anchor": 0.3418707281837258,
+          "N": 18,
+          "particle": "P22",
+          "c_end": 0.7005055258195507
+        },
+        {
+          "movie_id": "SBI_069",
+          "kon": 0.012406760268777751,
+          "koff": 0.003995604961586035,
+          "kdig": 0.0030557473021160762,
+          "D_anchor": 0.42907997876183795,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.7738480263047625
+        },
+        {
+          "movie_id": "SBI_047",
+          "kon": 0.00432088738693531,
+          "koff": 0.012167652559829953,
+          "kdig": 0.00933921005038658,
+          "D_anchor": 0.8289587561669836,
+          "N": 6,
+          "particle": "P22",
+          "c_end": 0.9764281471991132
+        },
+        {
+          "movie_id": "SBI_046",
+          "kon": 0.005346240193965795,
+          "koff": 0.013033727771962536,
+          "kdig": 0.004053280950431339,
+          "D_anchor": 0.39659373578409657,
+          "N": 18,
+          "particle": "9NA",
+          "c_end": 0.7541091068465952
+        },
+        {
+          "movie_id": "SBI_073",
+          "kon": 0.003623835577895778,
+          "koff": 0.01474639423570231,
+          "kdig": 0.0031961422459605283,
+          "D_anchor": 0.5051870154061388,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.997429527821995
+        },
+        {
+          "movie_id": "SBI_014",
+          "kon": 0.008267322452643907,
+          "koff": 0.003904473564683804,
+          "kdig": 0.010812893154035203,
+          "D_anchor": 0.5978356045241678,
+          "N": 18,
+          "particle": "P22",
+          "c_end": 0.4093843956212844
+        },
+        {
+          "movie_id": "SBI_009",
+          "kon": 0.012193859599652447,
+          "koff": 0.013710649514461982,
+          "kdig": 0.018698697919185693,
+          "D_anchor": 0.34883521100028025,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.9812545245429103
+        },
+        {
+          "movie_id": "SBI_039",
+          "kon": 0.011196634558913796,
+          "koff": 0.004866280021766388,
+          "kdig": 0.003304401534103771,
+          "D_anchor": 0.4648631304424932,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.9462058770369964
+        }
+      ],
+      "preds": {
+        "PurePhysics": [
+          {
+            "movie_id": "SBI_028",
+            "kon": 0.009083165214045862,
+            "koff": 0.006413795566285217,
+            "kdig": 0.0,
+            "D_anchor": 0.2890498253265031
+          },
+          {
+            "movie_id": "SBI_070",
+            "kon": 0.004774466100606321,
+            "koff": 0.007030682880433955,
+            "kdig": 0.00985125500533118,
+            "D_anchor": 0.7577472818967713
+          },
+          {
+            "movie_id": "SBI_076",
+            "kon": 0.015154336019286913,
+            "koff": 0.0018252298155905892,
+            "kdig": 0.0,
+            "D_anchor": 0.5445980548454736
+          },
+          {
+            "movie_id": "SBI_056",
+            "kon": 0.006875638558945441,
+            "koff": 0.0047467139646835506,
+            "kdig": 0.0,
+            "D_anchor": 0.7559294539213521
+          },
+          {
+            "movie_id": "SBI_095",
+            "kon": 0.008206334010800538,
+            "koff": 0.00548737744032388,
+            "kdig": 0.008001808262291318,
+            "D_anchor": 0.3918429550135832
+          },
+          {
+            "movie_id": "SBI_038",
+            "kon": 0.0021075689744181215,
+            "koff": 0.008112512883073368,
+            "kdig": 0.009470640340656802,
+            "D_anchor": 0.8613189806241254
+          },
+          {
+            "movie_id": "SBI_040",
+            "kon": 0.007346185070443128,
+            "koff": 0.005922677241410901,
+            "kdig": 0.0,
+            "D_anchor": 0.43210351301133026
+          },
+          {
+            "movie_id": "SBI_065",
+            "kon": 0.030199206369053877,
+            "koff": 0.014685325520028441,
+            "kdig": 0.012235145441867585,
+            "D_anchor": 0.6274449669803555
+          },
+          {
+            "movie_id": "SBI_051",
+            "kon": 0.0033675534146735743,
+            "koff": 0.00749051836905811,
+            "kdig": 0.010035058839942846,
+            "D_anchor": 0.36027008537402877
+          },
+          {
+            "movie_id": "SBI_024",
+            "kon": 0.007609519382022908,
+            "koff": 0.0012173354464120071,
+            "kdig": 0.0017778810049201804,
+            "D_anchor": 0.5974773255629223
+          },
+          {
+            "movie_id": "SBI_059",
+            "kon": 0.010790177441877404,
+            "koff": 0.0019541250950043604,
+            "kdig": 0.004118211893774342,
+            "D_anchor": 0.6230317570068307
+          },
+          {
+            "movie_id": "SBI_087",
+            "kon": 0.0038637919304406673,
+            "koff": 0.010656347578751491,
+            "kdig": 0.014816892803961194,
+            "D_anchor": 0.46195334065982746
+          },
+          {
+            "movie_id": "SBI_086",
+            "kon": 0.00533102740789502,
+            "koff": 0.002562349804928095,
+            "kdig": 0.010219468606361038,
+            "D_anchor": 0.33217458175813286
+          },
+          {
+            "movie_id": "SBI_069",
+            "kon": 0.012075543965340236,
+            "koff": 0.002903880600460423,
+            "kdig": 0.003973632168668822,
+            "D_anchor": 0.42550307518137037
+          },
+          {
+            "movie_id": "SBI_047",
+            "kon": 0.003954242252812521,
+            "koff": 0.008303319434403905,
+            "kdig": 0.010842830135453882,
+            "D_anchor": 0.8186086416429749
+          },
+          {
+            "movie_id": "SBI_046",
+            "kon": 0.004664327280070568,
+            "koff": 0.010906197053811375,
+            "kdig": 0.003609973390234597,
+            "D_anchor": 0.3810613790723468
+          },
+          {
+            "movie_id": "SBI_073",
+            "kon": 0.003786060223737593,
+            "koff": 0.006735315448836416,
+            "kdig": 0.009250514945661424,
+            "D_anchor": 0.519229633223448
+          },
+          {
+            "movie_id": "SBI_014",
+            "kon": 0.008247813987528569,
+            "koff": 0.0021484718920830956,
+            "kdig": 0.01217467405513754,
+            "D_anchor": 0.6300905862817597
+          },
+          {
+            "movie_id": "SBI_009",
+            "kon": 0.012600112951279057,
+            "koff": 0.011792911925820215,
+            "kdig": 0.01750791934678035,
+            "D_anchor": 0.3529089223536259
+          },
+          {
+            "movie_id": "SBI_039",
+            "kon": 0.011602979992846919,
+            "koff": 0.004685981923746939,
+            "kdig": 0.0035465929694187795,
+            "D_anchor": 0.4774670705956662
+          }
+        ],
+        "Ridge": [
+          {
+            "movie_id": "SBI_028",
+            "kon": 0.009594093186495522,
+            "koff": 0.006597340550775243,
+            "kdig": 0.0,
+            "D_anchor": 0.291207865515033
+          },
+          {
+            "movie_id": "SBI_070",
+            "kon": 0.0050174235708858265,
+            "koff": 0.007702986670406839,
+            "kdig": 0.008678222550288113,
+            "D_anchor": 0.7634826203431231
+          },
+          {
+            "movie_id": "SBI_076",
+            "kon": 0.01662448011392272,
+            "koff": 0.0019110477394499936,
+            "kdig": 0.0,
+            "D_anchor": 0.548503866036344
+          },
+          {
+            "movie_id": "SBI_056",
+            "kon": 0.0070650103064237016,
+            "koff": 0.005039988739079765,
+            "kdig": 0.0,
+            "D_anchor": 0.7614483112665987
+          },
+          {
+            "movie_id": "SBI_095",
+            "kon": 0.008398859460132907,
+            "koff": 0.005682523551141866,
+            "kdig": 0.006992660709366477,
+            "D_anchor": 0.394720180200869
+          },
+          {
+            "movie_id": "SBI_038",
+            "kon": 0.002281759924525259,
+            "koff": 0.0088311142504332,
+            "kdig": 0.008337649089046346,
+            "D_anchor": 0.868013984841797
+          },
+          {
+            "movie_id": "SBI_040",
+            "kon": 0.007768434484025931,
+            "koff": 0.006208359838438659,
+            "kdig": 0.0,
+            "D_anchor": 0.4353344899754792
+          },
+          {
+            "movie_id": "SBI_065",
+            "kon": 0.03006009637163457,
+            "koff": 0.014514222297838298,
+            "kdig": 0.010666653731312021,
+            "D_anchor": 0.6313195648368893
+          },
+          {
+            "movie_id": "SBI_051",
+            "kon": 0.003969285341988206,
+            "koff": 0.00743423848264633,
+            "kdig": 0.008804218157389887,
+            "D_anchor": 0.3629711793894307
+          },
+          {
+            "movie_id": "SBI_024",
+            "kon": 0.0077834852317091715,
+            "koff": 0.0013221760483998124,
+            "kdig": 0.0015335040440915394,
+            "D_anchor": 0.6019665702218931
+          },
+          {
+            "movie_id": "SBI_059",
+            "kon": 0.011539809202305403,
+            "koff": 0.0020977002949615583,
+            "kdig": 0.0036108574890639654,
+            "D_anchor": 0.6276386103839688
+          },
+          {
+            "movie_id": "SBI_087",
+            "kon": 0.003090550713393716,
+            "koff": 0.010558222034293253,
+            "kdig": 0.01301214179978173,
+            "D_anchor": 0.4648408452611484
+          },
+          {
+            "movie_id": "SBI_086",
+            "kon": 0.005721313590242654,
+            "koff": 0.0030633194189078937,
+            "kdig": 0.009003787319931468,
+            "D_anchor": 0.3349817032250935
+          },
+          {
+            "movie_id": "SBI_069",
+            "kon": 0.012331925828634759,
+            "koff": 0.0031385011542287063,
+            "kdig": 0.003465814029894706,
+            "D_anchor": 0.428617849612271
+          },
+          {
+            "movie_id": "SBI_047",
+            "kon": 0.004506178802030131,
+            "koff": 0.008474590111227599,
+            "kdig": 0.009444377461573094,
+            "D_anchor": 0.8243115109436713
+          },
+          {
+            "movie_id": "SBI_046",
+            "kon": 0.004909036820009279,
+            "koff": 0.012060079390593798,
+            "kdig": 0.0031630604036727637,
+            "D_anchor": 0.38411333085771504
+          },
+          {
+            "movie_id": "SBI_073",
+            "kon": 0.0039785745959100005,
+            "koff": 0.006899820404139307,
+            "kdig": 0.008031729596335845,
+            "D_anchor": 0.5229610986630869
+          },
+          {
+            "movie_id": "SBI_014",
+            "kon": 0.008387899813465178,
+            "koff": 0.002882019203497144,
+            "kdig": 0.010847350712704177,
+            "D_anchor": 0.6352592136084354
+          },
+          {
+            "movie_id": "SBI_009",
+            "kon": 0.010865526410501966,
+            "koff": 0.012073000353068178,
+            "kdig": 0.01536444791258904,
+            "D_anchor": 0.35520100566352636
+          },
+          {
+            "movie_id": "SBI_039",
+            "kon": 0.012147299677219694,
+            "koff": 0.00481375146708275,
+            "kdig": 0.0030818899091852414,
+            "D_anchor": 0.4808848627422436
+          }
+        ],
+        "HistGBDT": [
+          {
+            "movie_id": "SBI_028",
+            "kon": 0.009534814681381712,
+            "koff": 0.007707028644897841,
+            "kdig": 0.0,
+            "D_anchor": 0.28879838477968556
+          },
+          {
+            "movie_id": "SBI_070",
+            "kon": 0.005089704528708622,
+            "koff": 0.008378029026481902,
+            "kdig": 0.007868426620129963,
+            "D_anchor": 0.7783749895505263
+          },
+          {
+            "movie_id": "SBI_076",
+            "kon": 0.016600648700894165,
+            "koff": 0.0017671900338469444,
+            "kdig": 0.0,
+            "D_anchor": 0.5483598991604881
+          },
+          {
+            "movie_id": "SBI_056",
+            "kon": 0.007258621803444236,
+            "koff": 0.006126556817016737,
+            "kdig": 0.0,
+            "D_anchor": 0.7646590265784844
+          },
+          {
+            "movie_id": "SBI_095",
+            "kon": 0.008187563026199475,
+            "koff": 0.006813983039145099,
+            "kdig": 0.00708132170810873,
+            "D_anchor": 0.3911058880906705
+          },
+          {
+            "movie_id": "SBI_038",
+            "kon": 0.002146594961344535,
+            "koff": 0.00867115382035082,
+            "kdig": 0.005567935491317681,
+            "D_anchor": 0.8871368810039015
+          },
+          {
+            "movie_id": "SBI_040",
+            "kon": 0.007782806740174344,
+            "koff": 0.007255523660081887,
+            "kdig": 3.4728697166107244e-06,
+            "D_anchor": 0.4335079123835379
+          },
+          {
+            "movie_id": "SBI_065",
+            "kon": 0.03318865691995729,
+            "koff": 0.019738303049244114,
+            "kdig": 0.005737796384862998,
+            "D_anchor": 0.6241998063579002
+          },
+          {
+            "movie_id": "SBI_051",
+            "kon": 0.0041597821494667505,
+            "koff": 0.006217128730838053,
+            "kdig": 0.009245367869617608,
+            "D_anchor": 0.36499686336678044
+          },
+          {
+            "movie_id": "SBI_024",
+            "kon": 0.007765984096574985,
+            "koff": 0.0014566889019510742,
+            "kdig": 0.0016879514274300467,
+            "D_anchor": 0.6070644982970772
+          },
+          {
+            "movie_id": "SBI_059",
+            "kon": 0.010745907764469957,
+            "koff": 0.0017774698037488457,
+            "kdig": 0.004081983532261934,
+            "D_anchor": 0.6231284903107536
+          },
+          {
+            "movie_id": "SBI_087",
+            "kon": 0.003882341105020583,
+            "koff": 0.01242639555074436,
+            "kdig": 0.006470021112774382,
+            "D_anchor": 0.474506945754724
+          },
+          {
+            "movie_id": "SBI_086",
+            "kon": 0.005873204553624751,
+            "koff": 0.0038979634130586606,
+            "kdig": 0.010068704638057008,
+            "D_anchor": 0.34950743181954513
+          },
+          {
+            "movie_id": "SBI_069",
+            "kon": 0.012434296655979088,
+            "koff": 0.003177617230786276,
+            "kdig": 0.005373195729122621,
+            "D_anchor": 0.41844513320922333
+          },
+          {
+            "movie_id": "SBI_047",
+            "kon": 0.004416251440108682,
+            "koff": 0.010318200426371722,
+            "kdig": 0.0033463439743782954,
+            "D_anchor": 0.8504555624198336
+          },
+          {
+            "movie_id": "SBI_046",
+            "kon": 0.004877159378244238,
+            "koff": 0.011675085545094114,
+            "kdig": 0.004334508077237349,
+            "D_anchor": 0.38416806348482785
+          },
+          {
+            "movie_id": "SBI_073",
+            "kon": 0.003973379020603025,
+            "koff": 0.007106572955457817,
+            "kdig": 0.008226572735303233,
+            "D_anchor": 0.5115439288274864
+          },
+          {
+            "movie_id": "SBI_014",
+            "kon": 0.00842502948101724,
+            "koff": 0.003544262779205019,
+            "kdig": 0.01422008182657822,
+            "D_anchor": 0.6536646986931333
+          },
+          {
+            "movie_id": "SBI_009",
+            "kon": 0.010227690629734809,
+            "koff": 0.010191876219174667,
+            "kdig": 0.00657189684468483,
+            "D_anchor": 0.34683102666697097
+          },
+          {
+            "movie_id": "SBI_039",
+            "kon": 0.011939379025523285,
+            "koff": 0.006196370143162949,
+            "kdig": 0.003208024171060795,
+            "D_anchor": 0.4744610812044928
+          }
+        ],
+        "ExtraTrees": [
+          {
+            "movie_id": "SBI_028",
+            "kon": 0.009588131689576635,
+            "koff": 0.007398444075896794,
+            "kdig": 0.0,
+            "D_anchor": 0.29277732744671014
+          },
+          {
+            "movie_id": "SBI_070",
+            "kon": 0.005209157777380733,
+            "koff": 0.007501065363738208,
+            "kdig": 0.007939601839175846,
+            "D_anchor": 0.7691273720350353
+          },
+          {
+            "movie_id": "SBI_076",
+            "kon": 0.016446864930637555,
+            "koff": 0.0017878881551429506,
+            "kdig": 0.0,
+            "D_anchor": 0.5444641304549422
+          },
+          {
+            "movie_id": "SBI_056",
+            "kon": 0.007182518272560397,
+            "koff": 0.005394226761812477,
+            "kdig": 0.0,
+            "D_anchor": 0.7652661514887954
+          },
+          {
+            "movie_id": "SBI_095",
+            "kon": 0.008568342580187148,
+            "koff": 0.007416806289677143,
+            "kdig": 0.005636049782841278,
+            "D_anchor": 0.3925551019712947
+          },
+          {
+            "movie_id": "SBI_038",
+            "kon": 0.00217170465549671,
+            "koff": 0.007194971181244826,
+            "kdig": 0.01040382407315157,
+            "D_anchor": 0.8769705548645451
+          },
+          {
+            "movie_id": "SBI_040",
+            "kon": 0.007852543299147162,
+            "koff": 0.006702246077236752,
+            "kdig": 0.0,
+            "D_anchor": 0.438088929126538
+          },
+          {
+            "movie_id": "SBI_065",
+            "kon": 0.03216276603613391,
+            "koff": 0.01620967092048211,
+            "kdig": 0.008885459342294136,
+            "D_anchor": 0.622263655460194
+          },
+          {
+            "movie_id": "SBI_051",
+            "kon": 0.0038031045363968283,
+            "koff": 0.007048638160393348,
+            "kdig": 0.009430951138847501,
+            "D_anchor": 0.37005073586417186
+          },
+          {
+            "movie_id": "SBI_024",
+            "kon": 0.007900663195328589,
+            "koff": 0.0014554549857196978,
+            "kdig": 0.0010355610963577399,
+            "D_anchor": 0.6059756051061165
+          },
+          {
+            "movie_id": "SBI_059",
+            "kon": 0.011635200502885716,
+            "koff": 0.0015300749010299082,
+            "kdig": 0.0033048831160480898,
+            "D_anchor": 0.6252006397484416
+          },
+          {
+            "movie_id": "SBI_087",
+            "kon": 0.003376001439300158,
+            "koff": 0.011499280783651918,
+            "kdig": 0.008222261995662955,
+            "D_anchor": 0.4660706768266676
+          },
+          {
+            "movie_id": "SBI_086",
+            "kon": 0.005830113256881187,
+            "koff": 0.003729677417402439,
+            "kdig": 0.009131343283991036,
+            "D_anchor": 0.34323784721300754
+          },
+          {
+            "movie_id": "SBI_069",
+            "kon": 0.012753189357041263,
+            "koff": 0.0029526616201226365,
+            "kdig": 0.0037745293737000687,
+            "D_anchor": 0.42379159185904536
+          },
+          {
+            "movie_id": "SBI_047",
+            "kon": 0.004267377484423948,
+            "koff": 0.010420854844094777,
+            "kdig": 0.008110453540780134,
+            "D_anchor": 0.821230230903324
+          },
+          {
+            "movie_id": "SBI_046",
+            "kon": 0.005072676418054789,
+            "koff": 0.011149041676133576,
+            "kdig": 0.0037466231626940493,
+            "D_anchor": 0.3880665464698949
+          },
+          {
+            "movie_id": "SBI_073",
+            "kon": 0.003965299657963353,
+            "koff": 0.005587834689316755,
+            "kdig": 0.007694574992965489,
+            "D_anchor": 0.5260642897474418
+          },
+          {
+            "movie_id": "SBI_014",
+            "kon": 0.008864018501367588,
+            "koff": 0.003726332170280284,
+            "kdig": 0.011394686438771605,
+            "D_anchor": 0.642743847273681
+          },
+          {
+            "movie_id": "SBI_009",
+            "kon": 0.01053563743450507,
+            "koff": 0.010471309041896904,
+            "kdig": 0.015903366530753228,
+            "D_anchor": 0.3447046348043561
+          },
+          {
+            "movie_id": "SBI_039",
+            "kon": 0.012156475374455798,
+            "koff": 0.005352015877219584,
+            "kdig": 0.0025217183382665134,
+            "D_anchor": 0.4752190337673269
+          }
+        ],
+        "MLP": [
+          {
+            "movie_id": "SBI_028",
+            "kon": 0.0094875421713349,
+            "koff": 0.006135531384753644,
+            "kdig": 2.2027269105860355e-05,
+            "D_anchor": 0.2903328729061838
+          },
+          {
+            "movie_id": "SBI_070",
+            "kon": 0.005020164764302882,
+            "koff": 0.005544445469315878,
+            "kdig": 0.01347049500596048,
+            "D_anchor": 0.7628132079324853
+          },
+          {
+            "movie_id": "SBI_076",
+            "kon": 0.01665301862897655,
+            "koff": 0.0017420731166394453,
+            "kdig": 0.0,
+            "D_anchor": 0.5483182683903788
+          },
+          {
+            "movie_id": "SBI_056",
+            "kon": 0.007108452418967942,
+            "koff": 0.005067815632998485,
+            "kdig": 4.579627633751013e-06,
+            "D_anchor": 0.7600291281626126
+          },
+          {
+            "movie_id": "SBI_095",
+            "kon": 0.00827746004961595,
+            "koff": 0.006169445146813677,
+            "kdig": 0.007408295665387156,
+            "D_anchor": 0.39344949605683605
+          },
+          {
+            "movie_id": "SBI_038",
+            "kon": 0.002263860142098192,
+            "koff": 0.0055718797235286876,
+            "kdig": 0.01685117982312944,
+            "D_anchor": 0.8674431338915622
+          },
+          {
+            "movie_id": "SBI_040",
+            "kon": 0.007723743807095216,
+            "koff": 0.00649840894810705,
+            "kdig": 6.3314337610267485e-06,
+            "D_anchor": 0.4345235756862236
+          },
+          {
+            "movie_id": "SBI_065",
+            "kon": 0.02964906128585564,
+            "koff": 0.018816235543212625,
+            "kdig": 0.0068547759291701475,
+            "D_anchor": 0.6254425408541522
+          },
+          {
+            "movie_id": "SBI_051",
+            "kon": 0.00390785135902036,
+            "koff": 0.007913670670359746,
+            "kdig": 0.00449499696812524,
+            "D_anchor": 0.362247558288897
+          },
+          {
+            "movie_id": "SBI_024",
+            "kon": 0.007899337573568031,
+            "koff": 0.0017327053522244566,
+            "kdig": 0.0010832748293038762,
+            "D_anchor": 0.6014406899318465
+          },
+          {
+            "movie_id": "SBI_059",
+            "kon": 0.011801831065214485,
+            "koff": 0.002135415819619041,
+            "kdig": 0.0018997424857494095,
+            "D_anchor": 0.6275644698163421
+          },
+          {
+            "movie_id": "SBI_087",
+            "kon": 0.003407926645404945,
+            "koff": 0.007402279545223004,
+            "kdig": 0.003342629681780503,
+            "D_anchor": 0.4618976410993129
+          },
+          {
+            "movie_id": "SBI_086",
+            "kon": 0.0057219937647120965,
+            "koff": 0.004584740694675936,
+            "kdig": 0.014180012747324213,
+            "D_anchor": 0.33563831393962446
+          },
+          {
+            "movie_id": "SBI_069",
+            "kon": 0.012453422861956385,
+            "koff": 0.0028407690882039445,
+            "kdig": 0.0027664989218442577,
+            "D_anchor": 0.4276509949107209
+          },
+          {
+            "movie_id": "SBI_047",
+            "kon": 0.004475772915204688,
+            "koff": 0.01258032760623103,
+            "kdig": 0.006962782761236563,
+            "D_anchor": 0.8196893757894085
+          },
+          {
+            "movie_id": "SBI_046",
+            "kon": 0.004874100062842623,
+            "koff": 0.011702297624586716,
+            "kdig": 0.004409818322346856,
+            "D_anchor": 0.38400377207820535
+          },
+          {
+            "movie_id": "SBI_073",
+            "kon": 0.0039006078775968562,
+            "koff": 0.005758283326279076,
+            "kdig": 0.004835628838746586,
+            "D_anchor": 0.5202888180121795
+          },
+          {
+            "movie_id": "SBI_014",
+            "kon": 0.008608247284533391,
+            "koff": 0.004926056494318218,
+            "kdig": 0.008575117346990884,
+            "D_anchor": 0.6368841970636613
+          },
+          {
+            "movie_id": "SBI_009",
+            "kon": 0.01116893947026319,
+            "koff": 0.010237638173257143,
+            "kdig": 0.023921348905783516,
+            "D_anchor": 0.35273856430789663
+          },
+          {
+            "movie_id": "SBI_039",
+            "kon": 0.012153475819727021,
+            "koff": 0.0060170331311478345,
+            "kdig": 0.0017466085120802707,
+            "D_anchor": 0.4792545857243463
+          }
+        ],
+        "GatedSBI": [
+          {
+            "movie_id": "SBI_028",
+            "kon": 0.009486194320269863,
+            "koff": 0.00677688032759123,
+            "kdig": 0.0,
+            "D_anchor": 0.2893643080246535
+          },
+          {
+            "movie_id": "SBI_070",
+            "kon": 0.0051077404363313655,
+            "koff": 0.0075316857250445155,
+            "kdig": 0.011081982539928798,
+            "D_anchor": 0.7710297797264166
+          },
+          {
+            "movie_id": "SBI_076",
+            "kon": 0.016577843349794032,
+            "koff": 0.0018018848188669492,
+            "kdig": 0.0,
+            "D_anchor": 0.5469802844346969
+          },
+          {
+            "movie_id": "SBI_056",
+            "kon": 0.007215398811836118,
+            "koff": 0.004967221132462359,
+            "kdig": 0.0,
+            "D_anchor": 0.7608405667373971
+          },
+          {
+            "movie_id": "SBI_095",
+            "kon": 0.008248067679049155,
+            "koff": 0.004963068138501565,
+            "kdig": 0.009634282333344712,
+            "D_anchor": 0.3919401906331807
+          },
+          {
+            "movie_id": "SBI_038",
+            "kon": 0.0022466485900317443,
+            "koff": 0.00896222723299234,
+            "kdig": 0.01090040327520795,
+            "D_anchor": 0.8771800225140041
+          },
+          {
+            "movie_id": "SBI_040",
+            "kon": 0.007784538397265038,
+            "koff": 0.006325743183799845,
+            "kdig": 0.0,
+            "D_anchor": 0.43455377685669133
+          },
+          {
+            "movie_id": "SBI_065",
+            "kon": 0.031215033628584046,
+            "koff": 0.015957103724910927,
+            "kdig": 0.011820881805435553,
+            "D_anchor": 0.6268513804929113
+          },
+          {
+            "movie_id": "SBI_051",
+            "kon": 0.004034774064282866,
+            "koff": 0.0072237389428299395,
+            "kdig": 0.011215249797351234,
+            "D_anchor": 0.3662884036163695
+          },
+          {
+            "movie_id": "SBI_024",
+            "kon": 0.007504085097681903,
+            "koff": 0.0030764950611646153,
+            "kdig": 0.0,
+            "D_anchor": 0.6056514124371494
+          },
+          {
+            "movie_id": "SBI_059",
+            "kon": 0.011240870857089937,
+            "koff": 0.0014602400217333406,
+            "kdig": 0.004807232992198056,
+            "D_anchor": 0.6245361677162911
+          },
+          {
+            "movie_id": "SBI_087",
+            "kon": 0.0034452213051433967,
+            "koff": 0.012393041976867572,
+            "kdig": 0.012978543063962294,
+            "D_anchor": 0.46605194415827317
+          },
+          {
+            "movie_id": "SBI_086",
+            "kon": 0.005754073576235668,
+            "koff": 0.0034147450130818362,
+            "kdig": 0.010260909657662737,
+            "D_anchor": 0.3394205775333675
+          },
+          {
+            "movie_id": "SBI_069",
+            "kon": 0.012437609250925897,
+            "koff": 0.002505403732129311,
+            "kdig": 0.004645105033764278,
+            "D_anchor": 0.4246156496511544
+          },
+          {
+            "movie_id": "SBI_047",
+            "kon": 0.004379485417588597,
+            "koff": 0.010236702513499339,
+            "kdig": 0.009597654634247279,
+            "D_anchor": 0.8351031500682797
+          },
+          {
+            "movie_id": "SBI_046",
+            "kon": 0.00492891741340102,
+            "koff": 0.011369001145268103,
+            "kdig": 0.004178817643531223,
+            "D_anchor": 0.3836613188366715
+          },
+          {
+            "movie_id": "SBI_073",
+            "kon": 0.003937552526886332,
+            "koff": 0.0068479315656350855,
+            "kdig": 0.009318464855395198,
+            "D_anchor": 0.5180372096212658
+          },
+          {
+            "movie_id": "SBI_014",
+            "kon": 0.00846801517611877,
+            "koff": 0.004073367322908781,
+            "kdig": 0.011389796764548056,
+            "D_anchor": 0.6390022965157593
+          },
+          {
+            "movie_id": "SBI_009",
+            "kon": 0.010513893447506308,
+            "koff": 0.01210952966561385,
+            "kdig": 0.017356304538838015,
+            "D_anchor": 0.3505844684455436
+          },
+          {
+            "movie_id": "SBI_039",
+            "kon": 0.012159562602763036,
+            "koff": 0.008752931788558908,
+            "kdig": 0.0,
+            "D_anchor": 0.4774956582066298
+          }
+        ]
+      }
+    },
+    "cv5_all_synth": {
+      "metrics": {
+        "PurePhysics": {
+          "kon_log10_err": 0.03955884267569193,
+          "koff_log10_err": 0.13160707500577495,
+          "kdig_log10_err": 0.1441451684471907,
+          "D_anchor_log10_err": 0.010268295133465903
+        },
+        "Ridge": {
+          "kon_log10_err": 0.03539598355062507,
+          "koff_log10_err": 0.12782644229372558,
+          "kdig_log10_err": 0.15776827098523288,
+          "D_anchor_log10_err": 0.010327588619911534
+        },
+        "HistGBDT": {
+          "kon_log10_err": 0.0376382839664461,
+          "koff_log10_err": 0.14551996852426796,
+          "kdig_log10_err": 0.19684806686943504,
+          "D_anchor_log10_err": 0.01063786559313322
+        },
+        "ExtraTrees": {
+          "kon_log10_err": 0.03555338457706207,
+          "koff_log10_err": 0.12849597738016275,
+          "kdig_log10_err": 0.16466485474858475,
+          "D_anchor_log10_err": 0.010349538948102964
+        },
+        "MLP": {
+          "kon_log10_err": 0.04344844898177367,
+          "koff_log10_err": 0.16970835991574437,
+          "kdig_log10_err": 0.23141390517716617,
+          "D_anchor_log10_err": 0.011656516148009903
+        },
+        "GatedSBI": {
+          "kon_log10_err": 0.03649832117286419,
+          "koff_log10_err": 0.13872604801919822,
+          "kdig_log10_err": 0.20277431749953953,
+          "D_anchor_log10_err": 0.010003293868371605
+        }
+      },
+      "active_clf": {
+        "physics_acc": 0.9479166666666666,
+        "hgbdt_acc": 0.9166666666666666,
+        "hgbdt_auc": 0.9441550925925926
+      }
+    },
+    "sim_test_suite": {
+      "metrics": {
+        "PurePhysics": {
+          "kon_log10_err": 0.03986685451925443,
+          "koff_log10_err": 0.1006295767479617,
+          "kdig_log10_err": 0.023626002986196784,
+          "D_anchor_log10_err": 0.011788014750199173
+        },
+        "Ridge": {
+          "kon_log10_err": 0.021511414901176782,
+          "koff_log10_err": 0.07728505796725692,
+          "kdig_log10_err": 0.05125446072319872,
+          "D_anchor_log10_err": 0.010614614917836877
+        },
+        "HistGBDT": {
+          "kon_log10_err": 0.023251918809319035,
+          "koff_log10_err": 0.18080591567884133,
+          "kdig_log10_err": 0.07641307325817377,
+          "D_anchor_log10_err": 0.009346340018578708
+        },
+        "ExtraTrees": {
+          "kon_log10_err": 0.01680078621708422,
+          "koff_log10_err": 0.13742778021558888,
+          "kdig_log10_err": 0.055858214663340115,
+          "D_anchor_log10_err": 0.010454035948484089
+        },
+        "MLP": {
+          "kon_log10_err": 0.023501778654283368,
+          "koff_log10_err": 0.24936346067632434,
+          "kdig_log10_err": 0.1040762998147045,
+          "D_anchor_log10_err": 0.010606988906141333
+        },
+        "GatedSBI": {
+          "kon_log10_err": 0.020780958004118152,
+          "koff_log10_err": 0.08903341433590643,
+          "kdig_log10_err": 0.03630794086093859,
+          "D_anchor_log10_err": 0.009768108791418895
+        }
+      },
+      "truth": [
+        {
+          "movie_id": "SIM01_9NA_ACTIVE",
+          "kon": 0.016,
+          "koff": 0.008,
+          "kdig": 0.011,
+          "D_anchor": 0.6,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.7412063016881556
+        },
+        {
+          "movie_id": "SIM02_9NA_INACTIVE",
+          "kon": 0.007,
+          "koff": 0.0035,
+          "kdig": 0.0,
+          "D_anchor": 0.55,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 1.0
+        },
+        {
+          "movie_id": "SIM03_P22_ACTIVE",
+          "kon": 0.01,
+          "koff": 0.003,
+          "kdig": 0.008,
+          "D_anchor": 0.45,
+          "N": 6,
+          "particle": "P22",
+          "c_end": 0.7357460824847143
+        },
+        {
+          "movie_id": "SIM04_9NA_N18",
+          "kon": 0.0045,
+          "koff": 0.006,
+          "kdig": 0.01,
+          "D_anchor": 0.65,
+          "N": 18,
+          "particle": "9NA",
+          "c_end": 0.6906468937742097
+        },
+        {
+          "movie_id": "SIM05_9NA_HIGHNOISE",
+          "kon": 0.015,
+          "koff": 0.007,
+          "kdig": 0.01,
+          "D_anchor": 0.55,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.7490369912426976
+        },
+        {
+          "movie_id": "SIM06_9NA_SLOWDT",
+          "kon": 0.015,
+          "koff": 0.007,
+          "kdig": 0.01,
+          "D_anchor": 0.55,
+          "N": 6,
+          "particle": "9NA",
+          "c_end": 0.752812147991852
+        }
+      ],
+      "preds": {
+        "PurePhysics": [
+          {
+            "movie_id": "SIM01_9NA_ACTIVE",
+            "kon": 0.01566758350111381,
+            "koff": 0.00734354425335979,
+            "kdig": 0.01045350332746906,
+            "D_anchor": 0.6006932533182897
+          },
+          {
+            "movie_id": "SIM02_9NA_INACTIVE",
+            "kon": 0.006596258965679057,
+            "koff": 0.003405116436914276,
+            "kdig": 0.0,
+            "D_anchor": 0.5544979942735209
+          },
+          {
+            "movie_id": "SIM03_P22_ACTIVE",
+            "kon": 0.009101307818962576,
+            "koff": 0.0027451165420487623,
+            "kdig": 0.007268329055508185,
+            "D_anchor": 0.44138845212220384
+          },
+          {
+            "movie_id": "SIM04_9NA_N18",
+            "kon": 0.0037088210848637286,
+            "koff": 0.00434119470822221,
+            "kdig": 0.008963496646379934,
+            "D_anchor": 0.605737200263437
+          },
+          {
+            "movie_id": "SIM05_9NA_HIGHNOISE",
+            "kon": 0.014163289889132253,
+            "koff": 0.0048687957845038946,
+            "kdig": 0.010434316446593104,
+            "D_anchor": 0.5458647928029634
+          },
+          {
+            "movie_id": "SIM06_9NA_SLOWDT",
+            "kon": 0.013126927585384045,
+            "koff": 0.004125567456753364,
+            "kdig": 0.010316563746649628,
+            "D_anchor": 0.5198106259022771
+          }
+        ],
+        "Ridge": [
+          {
+            "movie_id": "SIM01_9NA_ACTIVE",
+            "kon": 0.016234775452055684,
+            "koff": 0.007755021419603427,
+            "kdig": 0.010023878973159104,
+            "D_anchor": 0.6052821172556543
+          },
+          {
+            "movie_id": "SIM02_9NA_INACTIVE",
+            "kon": 0.006908411885235284,
+            "koff": 0.0038254205552066003,
+            "kdig": 0.0,
+            "D_anchor": 0.5591765688244362
+          },
+          {
+            "movie_id": "SIM03_P22_ACTIVE",
+            "kon": 0.009378393125119126,
+            "koff": 0.0031014735492500287,
+            "kdig": 0.005802645223161942,
+            "D_anchor": 0.4450224493703509
+          },
+          {
+            "movie_id": "SIM04_9NA_N18",
+            "kon": 0.003932716095339774,
+            "koff": 0.0053714384664966305,
+            "kdig": 0.008164344436274519,
+            "D_anchor": 0.6110013126848433
+          },
+          {
+            "movie_id": "SIM05_9NA_HIGHNOISE",
+            "kon": 0.014656498679264957,
+            "koff": 0.005278229367960303,
+            "kdig": 0.009676847532551946,
+            "D_anchor": 0.550070464706148
+          },
+          {
+            "movie_id": "SIM06_9NA_SLOWDT",
+            "kon": 0.014240851716721136,
+            "koff": 0.004071621589086762,
+            "kdig": 0.010694394103721189,
+            "D_anchor": 0.5239785159989306
+          }
+        ],
+        "HistGBDT": [
+          {
+            "movie_id": "SIM01_9NA_ACTIVE",
+            "kon": 0.016776004111417907,
+            "koff": 0.0061176793897093455,
+            "kdig": 0.015066623261566317,
+            "D_anchor": 0.604155911984984
+          },
+          {
+            "movie_id": "SIM02_9NA_INACTIVE",
+            "kon": 0.006900604033572505,
+            "koff": 0.004093135076396849,
+            "kdig": 0.0,
+            "D_anchor": 0.5577270052574292
+          },
+          {
+            "movie_id": "SIM03_P22_ACTIVE",
+            "kon": 0.00958994394517771,
+            "koff": 0.004636212232803314,
+            "kdig": 0.007355628907290297,
+            "D_anchor": 0.44387643187903913
+          },
+          {
+            "movie_id": "SIM04_9NA_N18",
+            "kon": 0.0038739159573947433,
+            "koff": 0.004773054242826006,
+            "kdig": 0.008984978731404093,
+            "D_anchor": 0.6253586557003218
+          },
+          {
+            "movie_id": "SIM05_9NA_HIGHNOISE",
+            "kon": 0.015850494911896947,
+            "koff": 0.00427677200903931,
+            "kdig": 0.012838222780186377,
+            "D_anchor": 0.5440393005365946
+          },
+          {
+            "movie_id": "SIM06_9NA_SLOWDT",
+            "kon": 0.014737765186280177,
+            "koff": 0.0026492762258605567,
+            "kdig": 0.013630376550884902,
+            "D_anchor": 0.5256635469662945
+          }
+        ],
+        "ExtraTrees": [
+          {
+            "movie_id": "SIM01_9NA_ACTIVE",
+            "kon": 0.016772632809149774,
+            "koff": 0.0067097878762088815,
+            "kdig": 0.011767087853697806,
+            "D_anchor": 0.6024592485527184
+          },
+          {
+            "movie_id": "SIM02_9NA_INACTIVE",
+            "kon": 0.0069264596781205565,
+            "koff": 0.0036484117467902935,
+            "kdig": 0.0,
+            "D_anchor": 0.5640819564667788
+          },
+          {
+            "movie_id": "SIM03_P22_ACTIVE",
+            "kon": 0.009645055656734692,
+            "koff": 0.0034197536355815086,
+            "kdig": 0.0058944387081655645,
+            "D_anchor": 0.4453513568349439
+          },
+          {
+            "movie_id": "SIM04_9NA_N18",
+            "kon": 0.003969808122848406,
+            "koff": 0.0048182248177011016,
+            "kdig": 0.009935344603475353,
+            "D_anchor": 0.6186803461152883
+          },
+          {
+            "movie_id": "SIM05_9NA_HIGHNOISE",
+            "kon": 0.015128331226560003,
+            "koff": 0.004533473334968499,
+            "kdig": 0.011341222341029515,
+            "D_anchor": 0.5465871496237524
+          },
+          {
+            "movie_id": "SIM06_9NA_SLOWDT",
+            "kon": 0.01487777541037435,
+            "koff": 0.0027419183935881667,
+            "kdig": 0.01316700378306315,
+            "D_anchor": 0.5235320141909969
+          }
+        ],
+        "MLP": [
+          {
+            "movie_id": "SIM01_9NA_ACTIVE",
+            "kon": 0.016067327756599317,
+            "koff": 0.010885908829491288,
+            "kdig": 0.007995049990912285,
+            "D_anchor": 0.598880943438124
+          },
+          {
+            "movie_id": "SIM02_9NA_INACTIVE",
+            "kon": 0.006922706835514707,
+            "koff": 0.002922701442447676,
+            "kdig": 0.0,
+            "D_anchor": 0.5586441487715549
+          },
+          {
+            "movie_id": "SIM03_P22_ACTIVE",
+            "kon": 0.009320938360200731,
+            "koff": 0.010191648227672706,
+            "kdig": 0.006297109299201772,
+            "D_anchor": 0.44515545653447786
+          },
+          {
+            "movie_id": "SIM04_9NA_N18",
+            "kon": 0.003844370847432901,
+            "koff": 0.0016449661406700115,
+            "kdig": 0.006198826845593425,
+            "D_anchor": 0.6136210902381847
+          },
+          {
+            "movie_id": "SIM05_9NA_HIGHNOISE",
+            "kon": 0.01449113542535258,
+            "koff": 0.010620685022860243,
+            "kdig": 0.008941268086053387,
+            "D_anchor": 0.5450352787786851
+          },
+          {
+            "movie_id": "SIM06_9NA_SLOWDT",
+            "kon": 0.014235987498690239,
+            "koff": 0.006311594709960317,
+            "kdig": 0.007357993446223713,
+            "D_anchor": 0.5222077870492793
+          }
+        ],
+        "GatedSBI": [
+          {
+            "movie_id": "SIM01_9NA_ACTIVE",
+            "kon": 0.016467535514695167,
+            "koff": 0.00754626113933351,
+            "kdig": 0.011780017978549594,
+            "D_anchor": 0.6050628779323297
+          },
+          {
+            "movie_id": "SIM02_9NA_INACTIVE",
+            "kon": 0.0069166924846625275,
+            "koff": 0.0035173624962594146,
+            "kdig": 0.0,
+            "D_anchor": 0.5593777369071089
+          },
+          {
+            "movie_id": "SIM03_P22_ACTIVE",
+            "kon": 0.00939702128483205,
+            "koff": 0.003220244916739113,
+            "kdig": 0.0075076610658050295,
+            "D_anchor": 0.4457417676644967
+          },
+          {
+            "movie_id": "SIM04_9NA_N18",
+            "kon": 0.0038935508505882053,
+            "koff": 0.005086113830682536,
+            "kdig": 0.009504722700476705,
+            "D_anchor": 0.6167992316275603
+          },
+          {
+            "movie_id": "SIM05_9NA_HIGHNOISE",
+            "kon": 0.01499297159874387,
+            "koff": 0.0058185662027527545,
+            "kdig": 0.010917010363796149,
+            "D_anchor": 0.5470466681686793
+          },
+          {
+            "movie_id": "SIM06_9NA_SLOWDT",
+            "kon": 0.014360519870973686,
+            "koff": 0.003238269095085282,
+            "kdig": 0.012660335982118957,
+            "D_anchor": 0.5270841070566515
+          }
+        ]
+      },
+      "gated_p_active": {
+        "SIM01_9NA_ACTIVE": 0.995313937950291,
+        "SIM02_9NA_INACTIVE": 0.018737416100574767,
+        "SIM03_P22_ACTIVE": 0.9600447917511357,
+        "SIM04_9NA_N18": 0.9885984502634033,
+        "SIM05_9NA_HIGHNOISE": 0.995313937950291,
+        "SIM06_9NA_SLOWDT": 0.995313937950291
+      }
+    },
+    "real_examples_kinetics": {
+      "models": {
+        "PurePhysics": {
+          "metrics": {
+            "kon_log10_err": 0.026692840991291277,
+            "koff_log10_err": 0.11301436448341314,
+            "kdig_log10_err": 0.14471285402055614,
+            "D_anchor_log10_err": 0.021304660838487977
+          },
+          "mean_log10_err": 0.07643118008343713,
+          "per_movie": {
+            "SAUJ7P": {
+              "kon_true": 0.0168859313057723,
+              "kon_pred": 0.015630094938659717,
+              "kon_log10_err": 0.033358019579124445,
+              "koff_true": 0.009260894690252,
+              "koff_pred": 0.010041220469888628,
+              "koff_log10_err": 0.034772864898202444,
+              "kdig_true": 0.01121417037262,
+              "kdig_pred": 0.008063499338394443,
+              "kdig_log10_err": 0.14174635231822846,
+              "D_anchor_true": 0.6675644864408306,
+              "D_anchor_pred": 0.7011983252193844,
+              "D_anchor_log10_err": 0.021316485787717634
+            },
+            "FZKVZK": {
+              "kon_true": 0.006483222616271,
+              "kon_pred": 0.006394072651923769,
+              "kon_log10_err": 0.005921398359341594,
+              "koff_true": 0.0038053890388858,
+              "koff_pred": 0.003812625265288864,
+              "koff_log10_err": 0.0008039519939015941,
+              "kdig_true": 0.0,
+              "kdig_pred": 0.0,
+              "kdig_log10_err": 0.0,
+              "D_anchor_true": 0.6075311965235816,
+              "D_anchor_pred": 0.6335263363352907,
+              "D_anchor_log10_err": 0.01816680505008936
+            },
+            "X6BIQ3": {
+              "kon_true": 0.0082218385872192,
+              "kon_pred": 0.007475654902231492,
+              "kon_log10_err": 0.04079910503540778,
+              "koff_true": 0.0028278180113765,
+              "koff_pred": 0.005788576950905931,
+              "koff_log10_err": 0.30346627655813535,
+              "kdig_true": 0.0077493312195563,
+              "kdig_pred": 0.003903505649785842,
+              "kdig_log10_err": 0.29239220974344,
+              "D_anchor_true": 0.4012614484106784,
+              "D_anchor_pred": 0.37925744110654314,
+              "D_anchor_log10_err": 0.024430691677656935
+            }
+          },
+          "score_py_verified": true
+        },
+        "Ridge": {
+          "metrics": {
+            "kon_log10_err": 0.011269635901966524,
+            "koff_log10_err": 0.13666460263285515,
+            "kdig_log10_err": 0.18138055175945156,
+            "D_anchor_log10_err": 0.0223919527158144
+          },
+          "mean_log10_err": 0.08792668575252191,
+          "per_movie": {
+            "SAUJ7P": {
+              "kon_true": 0.0168859313057723,
+              "kon_pred": 0.016544715498550737,
+              "kon_log10_err": 0.008812987050950074,
+              "koff_true": 0.009260894690252,
+              "koff_pred": 0.009829527045217681,
+              "koff_log10_err": 0.025611203570737002,
+              "kdig_true": 0.01121417037262,
+              "kdig_pred": 0.007919904011429096,
+              "kdig_log10_err": 0.14945354387291396,
+              "D_anchor_true": 0.6675644864408306,
+              "D_anchor_pred": 0.7065241994384417,
+              "D_anchor_log10_err": 0.024597995090063454
+            },
+            "FZKVZK": {
+              "kon_true": 0.006483222616271,
+              "kon_pred": 0.006667699811993706,
+              "kon_log10_err": 0.012002545586054505,
+              "koff_true": 0.0038053890388858,
+              "koff_pred": 0.004513260077629161,
+              "koff_log10_err": 0.07234363612063287,
+              "kdig_true": 0.0,
+              "kdig_pred": 0.0,
+              "kdig_log10_err": 0.0,
+              "D_anchor_true": 0.6075311965235816,
+              "D_anchor_pred": 0.6388297949412379,
+              "D_anchor_log10_err": 0.0217816126354052
+            },
+            "X6BIQ3": {
+              "kon_true": 0.0082218385872192,
+              "kon_pred": 0.007976550497242578,
+              "kon_log10_err": 0.012993375068894999,
+              "koff_true": 0.0028278180113765,
+              "koff_pred": 0.005905968448455888,
+              "koff_log10_err": 0.3120389682071956,
+              "kdig_true": 0.0077493312195563,
+              "kdig_pred": 0.0030633303204058247,
+              "kdig_log10_err": 0.3946881114054407,
+              "D_anchor_true": 0.4012614484106784,
+              "D_anchor_pred": 0.38245302005594556,
+              "D_anchor_log10_err": 0.020796250421974555
+            }
+          },
+          "score_py_verified": true
+        },
+        "HistGBDT": {
+          "metrics": {
+            "kon_log10_err": 0.0043857757911728405,
+            "koff_log10_err": 0.18347142025162885,
+            "kdig_log10_err": 0.26733627705702934,
+            "D_anchor_log10_err": 0.02366655105707528
+          },
+          "mean_log10_err": 0.11971500603922658,
+          "per_movie": {
+            "SAUJ7P": {
+              "kon_true": 0.0168859313057723,
+              "kon_pred": 0.01692530027901982,
+              "kon_log10_err": 0.0010054170154487065,
+              "koff_true": 0.009260894690252,
+              "koff_pred": 0.008609242962601467,
+              "koff_log10_err": 0.031336953196184916,
+              "kdig_true": 0.01121417037262,
+              "kdig_pred": 0.01092734145198143,
+              "kdig_log10_err": 0.01115189187619806,
+              "D_anchor_true": 0.6675644864408306,
+              "D_anchor_pred": 0.7129432720955247,
+              "D_anchor_log10_err": 0.02852040181386106
+            },
+            "FZKVZK": {
+              "kon_true": 0.006483222616271,
+              "kon_pred": 0.006631233729981351,
+              "kon_log10_err": 0.009656129601484003,
+              "koff_true": 0.0038053890388858,
+              "koff_pred": 0.00508269767818285,
+              "koff_log10_err": 0.12289157291053213,
+              "kdig_true": 0.0,
+              "kdig_pred": 0.0,
+              "kdig_log10_err": 0.0,
+              "D_anchor_true": 0.6075311965235816,
+              "D_anchor_pred": 0.6353308092806453,
+              "D_anchor_log10_err": 0.01940010365058693
+            },
+            "X6BIQ3": {
+              "kon_true": 0.0082218385872192,
+              "kon_pred": 0.008174152233533299,
+              "kon_log10_err": 0.0024957807565858118,
+              "koff_true": 0.0028278180113765,
+              "koff_pred": 0.0071900383471051165,
+              "koff_log10_err": 0.3961857346481695,
+              "kdig_true": 0.0077493312195563,
+              "kdig_pred": 0.0011705030623084497,
+              "kdig_log10_err": 0.79085693929489,
+              "D_anchor_true": 0.4012614484106784,
+              "D_anchor_pred": 0.3804426626496364,
+              "D_anchor_log10_err": 0.023079147706777842
+            }
+          },
+          "score_py_verified": true
+        },
+        "ExtraTrees": {
+          "metrics": {
+            "kon_log10_err": 0.007543437593972756,
+            "koff_log10_err": 0.16137031065051136,
+            "kdig_log10_err": 0.2414389756062846,
+            "D_anchor_log10_err": 0.022147177205083506
+          },
+          "mean_log10_err": 0.10812497526396306,
+          "per_movie": {
+            "SAUJ7P": {
+              "kon_true": 0.0168859313057723,
+              "kon_pred": 0.01688920291002709,
+              "kon_log10_err": 8.363997447035375e-05,
+              "koff_true": 0.009260894690252,
+              "koff_pred": 0.009611774528848545,
+              "koff_log10_err": 0.01598123167943771,
+              "kdig_true": 0.01121417037262,
+              "kdig_pred": 0.00870064314025084,
+              "kdig_log10_err": 0.10910830318727868,
+              "D_anchor_true": 0.6675644864408306,
+              "D_anchor_pred": 0.7045064765001786,
+              "D_anchor_log10_err": 0.023357701374427147
+            },
+            "FZKVZK": {
+              "kon_true": 0.006483222616271,
+              "kon_pred": 0.006686755687795528,
+              "kon_log10_err": 0.013223674263790664,
+              "koff_true": 0.0038053890388858,
+              "koff_pred": 0.00429862616486621,
+              "koff_log10_err": 0.051652750253824854,
+              "kdig_true": 0.0,
+              "kdig_pred": 0.0,
+              "kdig_log10_err": 0.0,
+              "D_anchor_true": 0.6075311965235816,
+              "D_anchor_pred": 0.6422058450143742,
+              "D_anchor_log10_err": 0.024067134963243034
+            },
+            "X6BIQ3": {
+              "kon_true": 0.0082218385872192,
+              "kon_pred": 0.008045097536452956,
+              "kon_log10_err": 0.00932299854365725,
+              "koff_true": 0.0028278180113765,
+              "koff_pred": 0.007538727687576658,
+              "koff_log10_err": 0.4164769500182715,
+              "kdig_true": 0.0077493312195563,
+              "kdig_pred": 0.0018038118769190907,
+              "kdig_log10_err": 0.6152086236315751,
+              "D_anchor_true": 0.4012614484106784,
+              "D_anchor_pred": 0.38402747190414,
+              "D_anchor_log10_err": 0.019016695277580337
+            }
+          },
+          "score_py_verified": true
+        },
+        "MLP": {
+          "metrics": {
+            "kon_log10_err": 0.0044727584510941285,
+            "koff_log10_err": 0.4861453596440302,
+            "kdig_log10_err": 0.3258093240610453,
+            "D_anchor_log10_err": 0.01907736091131332
+          },
+          "mean_log10_err": 0.20887620076687075,
+          "per_movie": {
+            "SAUJ7P": {
+              "kon_true": 0.0168859313057723,
+              "kon_pred": 0.016894690396530066,
+              "kon_log10_err": 0.0002238937768806157,
+              "koff_true": 0.009260894690252,
+              "koff_pred": 0.018437285865380085,
+              "koff_log10_err": 0.29672878781338397,
+              "kdig_true": 0.01121417037262,
+              "kdig_pred": 0.007379105343288632,
+              "kdig_log10_err": 0.17977306389792191,
+              "D_anchor_true": 0.6675644864408306,
+              "D_anchor_pred": 0.69864960543532,
+              "D_anchor_log10_err": 0.01973729002252408
+            },
+            "FZKVZK": {
+              "kon_true": 0.006483222616271,
+              "kon_pred": 0.006572051635113389,
+              "kon_log10_err": 0.005820857342926063,
+              "koff_true": 0.0038053890388858,
+              "koff_pred": 0.007206186398457192,
+              "koff_log10_err": 0.2720264449095386,
+              "kdig_true": 0.0,
+              "kdig_pred": 0.00011818859853498458,
+              "kdig_log10_err": 0.33883205274768263,
+              "D_anchor_true": 0.6075311965235816,
+              "D_anchor_pred": 0.6346994888955698,
+              "D_anchor_log10_err": 0.018969014890426652
+            },
+            "X6BIQ3": {
+              "kon_true": 0.0082218385872192,
+              "kon_pred": 0.008081741681732237,
+              "kon_log10_err": 0.007373524233475709,
+              "koff_true": 0.0028278180113765,
+              "koff_pred": 0.02261040736357342,
+              "koff_log10_err": 0.8896808462091681,
+              "kdig_true": 0.0077493312195563,
+              "kdig_pred": 0.0026290393633584858,
+              "kdig_log10_err": 0.45882285553753144,
+              "D_anchor_true": 0.4012614484106784,
+              "D_anchor_pred": 0.38446294503504225,
+              "D_anchor_log10_err": 0.018525777820989235
+            }
+          },
+          "score_py_verified": true
+        },
+        "GatedSBI": {
+          "metrics": {
+            "kon_log10_err": 0.007998964553024143,
+            "koff_log10_err": 0.19182313715344343,
+            "kdig_log10_err": 0.6460987370048942,
+            "D_anchor_log10_err": 0.023192251438801607
+          },
+          "mean_log10_err": 0.21727827253754084,
+          "per_movie": {
+            "SAUJ7P": {
+              "kon_true": 0.0168859313057723,
+              "kon_pred": 0.016827098732989935,
+              "kon_log10_err": 0.0015068360048304296,
+              "koff_true": 0.009260894690252,
+              "koff_pred": 0.009270275285221398,
+              "koff_log10_err": 0.00043499055084091743,
+              "kdig_true": 0.01121417037262,
+              "kdig_pred": 0.01013668073695601,
+              "kdig_log10_err": 0.04346355554705363,
+              "D_anchor_true": 0.6675644864408306,
+              "D_anchor_pred": 0.7093921493940979,
+              "D_anchor_log10_err": 0.026354849843432882
+            },
+            "FZKVZK": {
+              "kon_true": 0.006483222616271,
+              "kon_pred": 0.0066752026050426235,
+              "kon_log10_err": 0.01248374553168276,
+              "koff_true": 0.0038053890388858,
+              "koff_pred": 0.0040204104812856505,
+              "koff_log10_err": 0.023276180227729926,
+              "kdig_true": 0.0,
+              "kdig_pred": 0.0,
+              "kdig_log10_err": 0.0,
+              "D_anchor_true": 0.6075311965235816,
+              "D_anchor_pred": 0.6388753504433231,
+              "D_anchor_log10_err": 0.021812533044306616
+            },
+            "X6BIQ3": {
+              "kon_true": 0.0082218385872192,
+              "kon_pred": 0.008032292217002043,
+              "kon_log10_err": 0.010006312122559235,
+              "koff_true": 0.0028278180113765,
+              "koff_pred": 0.010330432546290352,
+              "koff_log10_err": 0.5517582406817594,
+              "kdig_true": 0.0077493312195563,
+              "kdig_pred": 0.0,
+              "kdig_log10_err": 1.894832655467629,
+              "D_anchor_true": 0.4012614484106784,
+              "D_anchor_pred": 0.38191205710437787,
+              "D_anchor_log10_err": 0.02140937142866532
+            }
+          },
+          "score_py_verified": true
+        }
+      },
+      "gated_p_active": {
+        "SAUJ7P": 0.993626365418196,
+        "FZKVZK": 0.03587992698869805,
+        "X6BIQ3": 0.19528280348867666
+      }
+    },
+    "elapsed_s": 1147.872986125003
+  }
+}

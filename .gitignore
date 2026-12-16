@@ -1,6 +1,12 @@
 Phage_tracking_kinetics_hackaton/
 Phage_tracking_kinetics_hackaton.zip
 Phage_tracking_kinetics_hackaton.zip.download/
+submission/
+.venv-exp/
+__pycache__/
+*.pyc
+.DS_Store
+
 
 __pycache__/
 *.pyc
