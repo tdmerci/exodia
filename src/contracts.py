@@ -335,6 +335,11 @@ class HMMParams:
     sigma_app_um: float = 0.0
     scale_for_frame_gaps: bool = False
     kon_c_bin_edges_s: np.ndarray | None = None
+    # Per-track random diffusion scale: every emission variance of track i is multiplied by
+    # s_i, ln s_i ~ N(0, track_scale_sd^2), integrated by Gauss-Hermite with n_scale_nodes.
+    # Measured on bond-labelled movies: sd ~ 0.135. 0.0 disables it (golden mode).
+    track_scale_sd: float = 0.0
+    n_scale_nodes: int = 7
 
 
 @dataclass(frozen=True)
@@ -356,6 +361,9 @@ class HMMResult:
     - `exit_post`     float64 (n_max,): sum over NON-censored tracks of the posterior at their
       last row (the state from which the particle detached).
     - `exit_post_by_bin` float64 (n_bins, n_max): same, split by the kon_c bin of the last row.
+    - `posteriors_inv_scale` (n_rows, n_max): E[1{k_i = k} / s_track | data] (random-effect
+      mode only; equals `posteriors` without it). Used for the emission M-step.
+    - `track_log_scale_mean`, `track_log_scale_sq` (n_tracks,): posterior E[ln s], E[(ln s)^2].
     """
 
     movie_id: str
@@ -370,6 +378,9 @@ class HMMResult:
     xi_by_bin_gap: dict | None = None
     exit_post: np.ndarray | None = None
     exit_post_by_bin: np.ndarray | None = None
+    posteriors_inv_scale: np.ndarray | None = None
+    track_log_scale_mean: np.ndarray | None = None
+    track_log_scale_sq: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
