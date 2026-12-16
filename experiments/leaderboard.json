@@ -1,0 +1,67 @@
+{
+  "branch": "exp/ngsolve-and-ml",
+  "baseline_branch": "feat/step-by-step-pipeline",
+  "environment": {
+    "python": "3.12.15",
+    "ngsolve": "6.2.2608",
+    "torch": "2.15.0",
+    "scikit_learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "task1_bonds_examples_bonds": [
+    {"rank": 1, "model": "3D Indep Rate+Mobility CT-HMM (het3d_5x3x3_s020)", "source": "hmm_upgrades.py", "share_exact": 0.5638, "mean_abs_err": 0.4645, "delta_exact_vs_hmm": 0.0055, "delta_mae_vs_hmm": -0.0086, "status": "WINNER"},
+    {"rank": 2, "model": "2D Affinity+Mobility CT-HMM (het2d_5x3_s0141)", "source": "hmm_upgrades.py", "share_exact": 0.5630, "mean_abs_err": 0.4658, "delta_exact_vs_hmm": 0.0047, "delta_mae_vs_hmm": -0.0073, "status": "FAST_WINNER"},
+    {"rank": 3, "model": "Zero-Shot HMM-Stacked HistGBDT (25 sim movies)", "source": "ml_gbdt_and_sbi.py", "share_exact": 0.5593, "mean_abs_err": 0.4698, "delta_exact_vs_hmm": 0.0010, "delta_mae_vs_hmm": -0.0033, "status": "BEST_ML_STACKER"},
+    {"rank": 4, "model": "PyTorch Blend (0.8 CT-HMM + 0.2 Dilated ResNet+BiGRU)", "source": "ml_neural_bonds.py", "share_exact": 0.5588, "mean_abs_err": 0.4719, "delta_exact_vs_hmm": 0.0005, "delta_mae_vs_hmm": -0.0012, "status": "BEST_NEURAL_BLEND"},
+    {"rank": 5, "model": "Edge-Emitted Van Loan 2-Moment CT-HMM", "source": "hmm_upgrades.py", "share_exact": 0.5587, "mean_abs_err": 0.4726, "delta_exact_vs_hmm": 0.0004, "delta_mae_vs_hmm": -0.0005, "status": "MODEST_WIN_SLOW_DT"},
+    {"rank": 6, "model": "PyTorch HybridHMMNet (Residual ResNet+BiGRU)", "source": "ml_neural_bonds.py", "share_exact": 0.5584, "mean_abs_err": 0.4727, "delta_exact_vs_hmm": 0.0001, "delta_mae_vs_hmm": -0.0004, "status": "MODEST_WIN"},
+    {"rank": 7, "model": "Baseline 1D Mobility CT-HMM (pipeline/hmm.py, GH-5)", "source": "pipeline/run.py", "share_exact": 0.5583, "mean_abs_err": 0.4731, "delta_exact_vs_hmm": 0.0, "delta_mae_vs_hmm": 0.0, "status": "BASELINE"},
+    {"rank": 8, "model": "Berglund Lag-1 AR(1) CT-HMM", "source": "hmm_upgrades.py", "share_exact": 0.5583, "mean_abs_err": 0.4732, "delta_exact_vs_hmm": 0.0, "delta_mae_vs_hmm": 0.0001, "status": "HIGH_NOISE_ONLY"},
+    {"rank": 9, "model": "PyTorch NeuralBondNet Standalone (Zero-Shot, MAP)", "source": "ml_neural_bonds.py", "share_exact": 0.5455, "mean_abs_err": 0.4897, "delta_exact_vs_hmm": -0.0128, "delta_mae_vs_hmm": 0.0166, "status": "STANDALONE_DL"},
+    {"rank": 10, "model": "Zero-Shot Standalone HistGBDT (57 multi-scale feats)", "source": "ml_gbdt_and_sbi.py", "share_exact": 0.5360, "mean_abs_err": 0.4989, "delta_exact_vs_hmm": -0.0223, "delta_mae_vs_hmm": 0.0258, "status": "STANDALONE_GBDT"},
+    {"rank": 11, "model": "Real 3-Fold LOMO HMM-Stacked GBDT", "source": "ml_gbdt_and_sbi.py", "share_exact": 0.5355, "mean_abs_err": 0.4993, "delta_exact_vs_hmm": -0.0228, "delta_mae_vs_hmm": 0.0262, "status": "OVERFIT_PRIOR"},
+    {"rank": 12, "model": "31-Frame Rolling-Variance Baseline (pipeline/baseline.py)", "source": "pipeline/baseline.py", "share_exact": 0.4513, "mean_abs_err": 0.6509, "delta_exact_vs_hmm": -0.1070, "delta_mae_vs_hmm": 0.1778, "status": "FLOOR_BASELINE"}
+  ],
+  "task2_kinetics_examples_kinetics": [
+    {"model": "3D Indep Rate+Mobility CT-HMM (kon, kloss, D_anchor)", "source": "hmm_upgrades.py", "kon_log10": 0.0137, "kloss_log10": 0.0111, "D_anchor_log10": 0.0205, "status": "WINNER_PHYSICS_CORE"},
+    {"model": "2D Affinity+Mobility CT-HMM (fast 15-pt)", "source": "hmm_upgrades.py", "kon_log10": 0.0222, "kloss_log10": 0.0154, "D_anchor_log10": 0.0216, "status": "FAST_WINNER"},
+    {"model": "Hybrid: Pure Physics kdig.py + SBI Ridge kon Debiaser", "source": "ml_gbdt_and_sbi.py", "kon_log10": 0.0113, "koff_log10": 0.1130, "kdig_log10": 0.1447, "D_anchor_log10": 0.0213, "mean_4param": 0.0725, "status": "BEST_HYBRID_4PARAM"},
+    {"model": "Pure Physics Pipeline (1D CT-HMM + kdig.py, pooled)", "source": "pipeline/kdig.py", "kon_log10": 0.0267, "koff_log10": 0.1059, "kdig_log10": 0.1351, "D_anchor_log10": 0.0213, "mean_4param": 0.0722, "status": "BASELINE_POOLED"},
+    {"model": "Pure Physics Pipeline (1D CT-HMM + kdig.py, standalone)", "source": "pipeline/run.py", "kon_log10": 0.0267, "koff_log10": 0.1130, "kdig_log10": 0.1447, "D_anchor_log10": 0.0213, "mean_4param": 0.0764, "status": "BASELINE"},
+    {"model": "SBI Ridge (all 4 params)", "source": "ml_gbdt_and_sbi.py", "kon_log10": 0.0113, "koff_log10": 0.1367, "kdig_log10": 0.1814, "D_anchor_log10": 0.0224, "mean_4param": 0.0879, "status": "KON_WINNER_KDIG_LOSER"},
+    {"model": "SBI HistGBDT (all 4 params)", "source": "ml_gbdt_and_sbi.py", "kon_log10": 0.0044, "koff_log10": 0.1835, "kdig_log10": 0.2673, "D_anchor_log10": 0.0237, "mean_4param": 0.1197, "status": "BEST_KON_ONLY"},
+    {"model": "31-Frame Rolling Baseline", "source": "pipeline/baseline.py", "kon_log10": 0.0818, "koff_log10": 0.2263, "kdig_log10": 0.4745, "D_anchor_log10": 0.0236, "mean_4param": 0.2016, "status": "FLOOR_BASELINE"}
+  ],
+  "task2_kinetics_sim_suite_6movies": [
+    {"model": "3D Indep Rate+Mobility CT-HMM (5x3x3)", "source": "hmm_upgrades.py", "bonds_exact": 0.5520, "bonds_mae": 0.4913, "kon_log10": 0.0153, "koff_log10": 0.0615, "kdig_log10": 0.0277, "kloss_log10": 0.0132, "D_anchor_log10": 0.0099, "mean_4param": 0.0286, "status": "WINNER"},
+    {"model": "2D Affinity+Mobility CT-HMM (5x3)", "source": "hmm_upgrades.py", "bonds_exact": 0.5528, "bonds_mae": 0.4913, "kon_log10": 0.0211, "koff_log10": 0.0518, "kdig_log10": 0.0267, "kloss_log10": 0.0206, "D_anchor_log10": 0.0111, "mean_4param": 0.0277, "status": "FAST_WINNER"},
+    {"model": "SBI GatedSBI", "source": "ml_gbdt_and_sbi.py", "kon_log10": 0.0208, "koff_log10": 0.0890, "kdig_log10": 0.0363, "D_anchor_log10": 0.0098, "mean_4param": 0.0390, "status": "ML_RUNNER_UP"},
+    {"model": "Baseline 1D Mobility CT-HMM", "source": "pipeline/run.py", "bonds_exact": 0.5459, "bonds_mae": 0.5083, "kon_log10": 0.0399, "koff_log10": 0.1006, "kdig_log10": 0.0236, "kloss_log10": 0.0459, "D_anchor_log10": 0.0118, "mean_4param": 0.0440, "status": "BASELINE"}
+  ],
+  "regime_lomo_cv_75movies": [
+    {"rank": 1, "model": "SoftVoting_PhysicsTieBreak", "acc_15way": 0.9733, "nll": 0.1069, "acc_N": 0.9867, "acc_particle_map": 1.0, "acc_rel_lps": 1.0, "acc_C04_C09_C12": 1.0, "status": "WINNER"},
+    {"rank": 2, "model": "RDA_Plus_ExtraFeats", "acc_15way": 0.9600, "nll": 0.1208, "acc_N": 0.9867, "acc_particle_map": 1.0, "acc_rel_lps": 1.0, "acc_C04_C09_C12": 0.9333, "status": "RUNNER_UP"},
+    {"rank": 3, "model": "Baseline_RDA (pipeline/regime.py)", "acc_15way": 0.9600, "nll": 0.1308, "acc_N": 0.9867, "acc_particle_map": 1.0, "acc_rel_lps": 1.0, "acc_C04_C09_C12": 0.9333, "status": "BASELINE"},
+    {"rank": 4, "model": "ExtraTrees", "acc_15way": 0.9200, "nll": 0.5225, "acc_N": 0.9467, "acc_particle_map": 0.9733, "acc_rel_lps": 0.9867, "acc_C04_C09_C12": 0.8000, "status": "BENCHMARK"},
+    {"rank": 5, "model": "L2_LogReg", "acc_15way": 0.8800, "nll": 0.5879, "acc_N": 0.9733, "acc_particle_map": 0.9600, "acc_rel_lps": 0.9867, "acc_C04_C09_C12": 0.9333, "status": "BENCHMARK"},
+    {"rank": 6, "model": "RandomForest", "acc_15way": 0.8800, "nll": 0.5646, "acc_N": 0.9733, "acc_particle_map": 0.9733, "acc_rel_lps": 0.9867, "acc_C04_C09_C12": 0.8667, "status": "BENCHMARK"},
+    {"rank": 7, "model": "MLP", "acc_15way": 0.8667, "nll": 0.3511, "acc_N": 0.9600, "acc_particle_map": 0.9867, "acc_rel_lps": 0.9867, "acc_C04_C09_C12": 0.8667, "status": "BENCHMARK"},
+    {"rank": 8, "model": "RBF_SVM", "acc_15way": 0.8533, "nll": 1.1275, "acc_N": 0.8800, "acc_particle_map": 0.8800, "acc_rel_lps": 0.8667, "acc_C04_C09_C12": 0.8667, "status": "BENCHMARK"},
+    {"rank": 9, "model": "HistGBDT", "acc_15way": 0.7733, "nll": 1.0375, "acc_N": 0.9467, "acc_particle_map": 0.8800, "acc_rel_lps": 1.0, "acc_C04_C09_C12": 0.6667, "status": "BENCHMARK"}
+  ],
+  "ngsolve_physics_validation": {
+    "brinkman_2d_fem": {
+      "evans_sackmann_max_err_pct": 0.266,
+      "lambda_B_upper_bound_fixed_Dbody_nm": 3.34,
+      "lambda_B_upper_bound_free_Dbody_nm": 3.87,
+      "saffman_delbruck_rms_err_pct_at_10_to_150nm": [6.17, 32.07],
+      "conclusion": "Proves SLB operates in strongly substrate-screened Brinkman regime (lambda_B/R_ring <= 0.22-0.26), physically justifying additive anchor drag."
+    },
+    "spatial_lps_pde_fem": {
+      "diffusion_mixing_length_um": 95.0,
+      "physical_decomposed_heterogeneity_pct": {"OJQYV0": 0.27, "8PXAOX": 0.46, "JIJHW7": 0.36, "SAUJ7P": 0.05, "BWPU3Z": 0.0},
+      "causal_spatial_hmm_delta_ll": {"OJQYV0": -2.81, "8PXAOX": -1.79},
+      "conclusion": "Rapid lateral LPS diffusion homogenizes the 100x100 um bilayer and causal new-landing tests show zero local depletion bias, rigorously validating well-mixed kdig.py."
+    }
+  }
+}
