@@ -314,11 +314,13 @@ class HMMParams:
     Hidden alive states are indexed 0..n_max-1 representing bond counts k=1..n_max.
     State k=0 is the absorbing detached state.
 
-    Emission of the step row i-1 -> row i (2D isotropic Gaussian, attributed to the state
-    at row i-1) has total variance `E[r2]`:
+    Emission of the step row i-1 -> row i (2D isotropic Gaussian) is attributed to the state
+    at row i (the DESTINATION of the transition; golden convention of `scratch/ceiling_hmm.py`)
+    and has total variance `E[r2]`:
       - `scale_for_frame_gaps=False`: `step_var_um2[k-1]` regardless of `dframe` (golden mode).
       - `scale_for_frame_gaps=True`:  `(step_var_um2[k-1] - 4*sigma_app_um**2) * g
         + 4*sigma_app_um**2` with `g = dframe[i]`; the transition uses `expm(Q * dt_s * g)`.
+      In both modes `p(dx, dy | k) = exp(-r2 / v_k) / (pi * v_k)`.
     `step_var_um2` is thus the 1-frame total variance `4*D(k)*dt + 4*sigma_app_um**2`.
 
     Time-varying gain (LPS depletion): if `kon_c` is an array of length B, then
