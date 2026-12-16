@@ -28,16 +28,19 @@ $PY -c "import os; print('usable CPUs:', len(os.sched_getaffinity(0)))"
 DATA="$REPO/data_hub/Phage_tracking_kinetics_hackaton/public"
 if [ ! -f "$DATA/conditions.csv" ]; then
   # 1) an already-unpacked copy somewhere in $HOME (public/ with conditions.csv + test/tracks)?
-  FOUND=$(find "$HOME" -maxdepth 7 -name conditions.csv -path "*public/conditions.csv" \
-            -not -path "$REPO/data_hub/*" 2>/dev/null | while read -r f; do
-            d=$(dirname "$f"); [ -d "$d/test/tracks" ] && [ -d "$d/data/tracks" ] && echo "$d"; done | head -1)
+  echo "== looking for the dataset under $HOME ..."
+  FOUND=$( { find "$HOME" -maxdepth 7 -name conditions.csv -path "*public/conditions.csv" \
+            -not -path "$REPO/data_hub/*" 2>/dev/null || true; } | while read -r f; do
+            d=$(dirname "$f")
+            if [ -d "$d/test/tracks" ] && [ -d "$d/data/tracks" ]; then echo "$d"; fi
+          done | head -1 || true)
   if [ -n "$FOUND" ]; then
     echo "== found existing dataset at $FOUND -> linking it as $DATA"
     mkdir -p "$(dirname "$DATA")"
     ln -sfn "$FOUND" "$DATA"
   else
     # 2) the zip anywhere in $HOME, else 3) Zenodo
-    ZIP=$(find "$HOME" -maxdepth 4 -name "Phage_tracking_kinetics_hackaton*.zip" 2>/dev/null | head -1)
+    ZIP=$( { find "$HOME" -maxdepth 4 -name "Phage_tracking_kinetics_hackaton*.zip" 2>/dev/null || true; } | head -1 || true)
     if [ -z "$ZIP" ]; then
       ZIP="$REPO/Phage_tracking_kinetics_hackaton.zip"
       echo "== no dataset or zip found under $HOME; trying Zenodo (record 24957323)"
