@@ -157,6 +157,195 @@ def make_params(n_max, particle, dt, kon, kloss, d_anchor, sigma2, gap_aware=Tru
                      track_scale_sd=float(track_scale_sd))
 
 
+def default_init(movie: MovieData, n_max: int, particle: str, init: dict | None = None) -> dict:
+    """Heuristic starting point `(sigma2, D_anchor, kon, kloss)`; keys in `init` override it."""
+    init = dict(init or {})
+    if "sigma2" not in init:
+        init["sigma2"] = _init_sigma2(movie)
+    if "D_anchor" not in init:
+        init["D_anchor"] = _init_d_anchor(movie, particle, init["sigma2"])
+    if "kon" not in init or "kloss" not in init:
+        kon0, kloss0 = _init_rates(movie, n_max)
+        init.setdefault("kon", kon0)
+        init.setdefault("kloss", kloss0)
+    return init
+
+
+# Deterministic multi-start offsets as multipliers on (D_anchor, kon, kloss). The first two
+# straddle the D_anchor/valency ridge (higher D_anchor <-> higher bond counts explain the same
+# step sizes); the next two move the kinetic balance kon/kloss, i.e. the typical valency.
+_START_MULTIPLIERS: tuple[tuple[float, float, float], ...] = (
+    (1.0, 1.0, 1.0),
+    (0.6, 1.0, 1.0),
+    (1.7, 1.0, 1.0),
+    (1.0, 3.0, 0.5),
+    (1.0, 0.4, 2.0),
+)
+
+
+def fit_movie_em_multistart(
+    movie: MovieData,
+    n_max: int,
+    particle: str,
+    n_starts: int = 4,
+    screen_iter: int = 6,
+    n_keep: int = 1,
+    max_iter: int = 40,
+    init: dict | None = None,
+    seed: int = 0,
+    verbose: bool = False,
+    **em_kwargs,
+) -> tuple[HMMParams, HMMResult, dict]:
+    """Multi-start EM: screen `n_starts` starting points, then finish the best `n_keep`.
+
+    Every start runs `screen_iter` EM iterations. The `n_keep` starts with the highest
+    log-likelihood are continued for the remaining `max_iter - screen_iter` iterations and the
+    best finished fit is returned. Start 0 is the heuristic `default_init`; starts 1-4 apply
+    `_START_MULTIPLIERS`; further starts draw log-uniform multipliers (seeded). EM increases the
+    likelihood monotonically, so a start's screening score is a lower bound on its final one.
+
+    `history` is that of the winning run plus `multistart` (one record per start),
+    `best_start`, and `n_iter_total` (EM iterations summed over all runs).
+    """
+    if n_starts <= 1:
+        return fit_movie_em(movie, n_max, particle, max_iter=max_iter, init=init,
+                            verbose=verbose, **em_kwargs)
+
+    base = default_init(movie, n_max, particle, init)
+    rng = np.random.default_rng(seed)
+    starts = []
+    for i in range(n_starts):
+        if i < len(_START_MULTIPLIERS):
+            m_da, m_kon, m_kloss = _START_MULTIPLIERS[i]
+        else:
+            m_da, m_kon, m_kloss = np.exp(rng.uniform(-0.7, 0.7, size=3))
+        starts.append(dict(base, D_anchor=float(np.clip(base["D_anchor"] * m_da, 0.02, 5.0)),
+                           kon=float(np.clip(base["kon"] * m_kon, 1e-5, 1.0)),
+                           kloss=float(np.clip(base["kloss"] * m_kloss, 1e-5, 1.0))))
+
+    screen_iter = max(1, min(screen_iter, max_iter))
+    records, n_total = [], 0
+    for i, s in enumerate(starts):
+        _, _, h = fit_movie_em(movie, n_max, particle, max_iter=screen_iter, init=s,
+                               verbose=False, **em_kwargs)
+        n_total += h["n_iter"]
+        records.append(dict(start=i, init={k: float(v) for k, v in s.items()},
+                            loglik_screen=h["loglik"], kon=h["kon"], kloss=h["kloss"],
+                            D_anchor=h["D_anchor"], sigma_um=h["sigma_um"], tau=h["tau"]))
+        if verbose:
+            print(f"  start {i}: ll={h['loglik']:.2f} Da={h['D_anchor']:.4f} "
+                  f"kon={h['kon']:.5f} kloss={h['kloss']:.5f}")
+
+    order = sorted(range(n_starts), key=lambda j: -records[j]["loglik_screen"])
+    best = None
+    for j in order[: max(1, n_keep)]:
+        r = records[j]
+        cont = dict(kon=r["kon"], kloss=r["kloss"], D_anchor=r["D_anchor"],
+                    sigma2=max(r["sigma_um"] ** 2, 1e-8), tau=r["tau"])
+        out = fit_movie_em(movie, n_max, particle, max_iter=max(1, max_iter - screen_iter),
+                           init=cont, verbose=verbose, **em_kwargs)
+        n_total += out[2]["n_iter"]
+        r["loglik_final"] = out[2]["loglik"]
+        if best is None or out[2]["loglik"] > best[2]["loglik"]:
+            best, best_start = out, j
+
+    params, res, hist = best
+    hist.update(multistart=records, best_start=int(best_start), n_iter_total=int(n_total))
+    return params, res, hist
+
+
+def fit_movie(
+    movie: MovieData,
+    n_max: int,
+    particle: str,
+    n_starts: int = 1,
+    polish: bool = True,
+    polish_iter: int = 30,
+    **kwargs,
+) -> tuple[HMMParams, HMMResult, dict]:
+    """Production entry point: (multi-start) EM, then optionally an L-BFGS polish.
+
+    `kwargs` go to `fit_movie_em_multistart` (and from there to `fit_movie_em`). With
+    `polish=True` the EM optimum is refined by `polish_mle` and the returned `params` /
+    `result` (incl. EM/kdig sufficient statistics) are recomputed at the polished point;
+    `history` gains `polish` (before/after log-lik, evals) and the polished values.
+    """
+    params, res, hist = fit_movie_em_multistart(movie, n_max, particle, n_starts=n_starts,
+                                                **kwargs)
+    if not polish:
+        return params, res, hist
+    gap_aware = kwargs.get("gap_aware", True)
+    c_profile = kwargs.get("c_profile")
+    pol = polish_mle(movie, n_max, particle, hist, gap_aware=gap_aware, c_profile=c_profile,
+                     tau=hist["tau"], max_iter=polish_iter)
+    params = make_params(n_max, particle, float(movie.meta.dt_s), pol["kon"], pol["kloss"],
+                         pol["D_anchor"], pol["sigma_um"] ** 2, gap_aware, c_profile, hist["tau"])
+    res = run_forward_backward(movie, params, compute_stats=True)
+    hist.update(polish=dict(loglik_em=hist["loglik"], loglik=float(res.log_likelihood),
+                            n_evals=pol["n_evals"], message=pol["message"],
+                            em=dict(kon=hist["kon"], kloss=hist["kloss"],
+                                    D_anchor=hist["D_anchor"], sigma_um=hist["sigma_um"])),
+                kon=pol["kon"], kloss=pol["kloss"], D_anchor=pol["D_anchor"],
+                sigma_um=pol["sigma_um"], loglik=float(res.log_likelihood))
+    return params, res, hist
+
+
+_POLISH_BOUNDS = np.log([[1e-5, 1.0], [1e-5, 1.0], [0.02, 5.0], [1e-8, 0.25]])
+
+
+def polish_mle(
+    movie: MovieData,
+    n_max: int,
+    particle: str,
+    start: dict,
+    gap_aware: bool = True,
+    c_profile: tuple[np.ndarray, np.ndarray] | None = None,
+    tau: float = 0.14,
+    max_iter: int = 30,
+    h: float = 1e-3,
+) -> dict:
+    """Finish the likelihood climb from an EM solution by direct L-BFGS-B.
+
+    EM crawls along the D_anchor/valency ridge and stops short of the maximum (CMA-ES finds
+    +5 to +19 log-lik on the labelled movies). This maximises the same log-likelihood over
+    x = log(kon, kloss, D_anchor, sigma2) from `start` (keys kon, kloss, D_anchor, sigma_um),
+    with central-difference gradients (step `h` in log units; the default finite-difference
+    step drowns in round-off at |loglik| ~ 1e6). Returns the polished values plus `loglik`,
+    `n_evals`. Never returns a point worse than `start`.
+    """
+    dt = float(movie.meta.dt_s)
+    n_evals = [0]
+
+    def negll(x):
+        n_evals[0] += 1
+        kon, kloss, da, s2 = np.exp(x)
+        p = make_params(n_max, particle, dt, kon, kloss, da, s2, gap_aware, c_profile, tau)
+        ll = run_forward_backward(movie, p, compute_stats=False).log_likelihood
+        return float(-ll) if np.isfinite(ll) else 1e30
+
+    def fun_grad(x):
+        f0 = negll(x)
+        g = np.empty_like(x)
+        for i in range(x.size):
+            e = np.zeros_like(x)
+            e[i] = h
+            g[i] = (negll(x + e) - negll(x - e)) / (2 * h)
+        return f0, g
+
+    x0 = np.log([start["kon"], start["kloss"], start["D_anchor"],
+                 max(start["sigma_um"] ** 2, 1e-8)])
+    lo, hi = _POLISH_BOUNDS[:, 0] + h, _POLISH_BOUNDS[:, 1] - h
+    x0 = np.clip(x0, lo, hi)
+    f_start = negll(x0)
+    res = minimize(fun_grad, x0, jac=True, method="L-BFGS-B", bounds=list(zip(lo, hi)),
+                   options=dict(maxiter=max_iter, ftol=1e-12, gtol=1e-3))
+    x, f = (res.x, float(res.fun)) if res.fun < f_start else (x0, f_start)
+    kon, kloss, da, s2 = np.exp(x)
+    return dict(kon=float(kon), kloss=float(kloss), D_anchor=float(da),
+                sigma_um=float(np.sqrt(s2)), loglik=-f, loglik_start=-f_start,
+                n_evals=int(n_evals[0]), message=str(res.message))
+
+
 def fit_movie_em(
     movie: MovieData,
     n_max: int,
@@ -177,11 +366,8 @@ def fit_movie_em(
     History holds final `kon, kloss, D_anchor, sigma_um, loglik, n_iter, converged, loglik_trace`.
     """
     dt = float(movie.meta.dt_s)
-    init = dict(init or {})
-    s2 = init.get("sigma2", _init_sigma2(movie))
-    da = init.get("D_anchor", _init_d_anchor(movie, particle, s2))
-    kon0, kloss0 = _init_rates(movie, n_max)
-    kon, kloss = init.get("kon", kon0), init.get("kloss", kloss0)
+    init = default_init(movie, n_max, particle, init)
+    s2, da, kon, kloss = init["sigma2"], init["D_anchor"], init["kon"], init["kloss"]
     c_bins = np.ones(1) if c_profile is None else np.asarray(c_profile[1], dtype=np.float64)
     tau = init.get("tau", 0.14) if random_effect else 0.0
 
@@ -226,6 +412,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--particle", default=None, help="9NA | P22 (default: from conditions)")
     parser.add_argument("--max-iter", type=int, default=30)
     parser.add_argument("--no-gaps", action="store_true")
+    parser.add_argument("--n-starts", type=int, default=1,
+                        help="multi-start EM: number of starting points (1 = single run)")
+    parser.add_argument("--screen-iter", type=int, default=6)
+    parser.add_argument("--no-polish", dest="polish", action="store_false",
+                        help="skip the L-BFGS refinement of the EM optimum (on by default)")
+    parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
     from src.io import load_movie  # owned by another work package
 
@@ -236,8 +428,10 @@ def main(argv: list[str] | None = None) -> int:
         movie = load_movie(mid, split=args.split, public_dir=pub)
         n_max = args.n_max or movie.meta.max_multivalency or 6
         particle = args.particle or movie.meta.particle or "9NA"
-        _, res, hist = fit_movie_em(movie, n_max, particle, max_iter=args.max_iter,
-                                    gap_aware=not args.no_gaps)
+        _, res, hist = fit_movie(
+            movie, n_max, particle, n_starts=args.n_starts, polish=args.polish,
+            screen_iter=args.screen_iter, max_iter=args.max_iter, gap_aware=not args.no_gaps,
+            verbose=args.verbose)
         hist.update(movie_id=mid, n_max=n_max, particle=particle, seconds=time.time() - t0)
         (args.out / f"{mid}_fit.json").write_text(json.dumps(hist, indent=1))
         np.save(args.out / f"{mid}_bonds.npy", res.bonds_map)

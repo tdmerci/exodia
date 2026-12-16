@@ -52,7 +52,7 @@ import numpy as np
 import pandas as pd
 
 from src.contracts import ParamEstimate, resolve_movie_ids, resolve_public_dir
-from src.fit import fit_movie_em
+from src.fit import fit_movie, fit_movie_em
 from src.io import load_movie, load_movies_table
 from src.submit import write_movie_bonds, write_params_csv
 
@@ -149,9 +149,11 @@ def run_job(job: dict) -> tuple[str, str, float]:
                 b = json.loads(base.read_text())
                 init = dict(kon=b["kon"], kloss=b["kloss"], D_anchor=b["D_anchor"],
                             sigma2=max(b["sigma_um"] ** 2, 1e-8))
-        _, res, hist = fit_movie_em(movie, job["n_max"], job["particle"],
-                                    max_iter=job["max_iter"], c_profile=job["c_profile"],
-                                    init=init)
+        # warm-started depletion rounds continue from the base fit: no multi-start needed
+        n_starts = 1 if init is not None else job.get("n_starts", 1)
+        _, res, hist = fit_movie(movie, job["n_max"], job["particle"], n_starts=n_starts,
+                                 polish=job.get("polish", True), max_iter=job["max_iter"],
+                                 c_profile=job["c_profile"], init=init)
         stats = binned_stats(movie, res, job["n_max"])
         np.savez_compressed(fdir / f"{tag}.npz",
                             bonds_mean_round=res.bonds_mean_round.astype(np.int8),
@@ -175,6 +177,8 @@ def cmd_fit(args) -> int:
     table = load_movies_table(args.split, pub).set_index("movie_id", drop=False)
     mids = resolve_movie_ids(pub, args.split, args.movies)
     c_prof = load_c_profiles(args.c_profiles)
+    regime = (pd.read_csv(args.regime_csv, dtype={"movie_id": str}).set_index("movie_id")
+              if args.regime_csv else None)
     fdir = args.out / "fits" / args.split
     fdir.mkdir(parents=True, exist_ok=True)
 
@@ -183,10 +187,15 @@ def cmd_fit(args) -> int:
         row = table.loc[mid]
         if c_prof and mid not in c_prof:
             continue
-        for particle, n_max in hypotheses_for(row, args.hypotheses):
+        hyps = hypotheses_for(row, args.hypotheses)
+        if regime is not None and mid in regime.index and not isinstance(row.get("particle"), str):
+            hyps = [(str(regime.loc[mid, "particle"]), int(regime.loc[mid, "n_max"]))]
+        for particle, n_max in hyps:
             cost = float(row["n_frames"]) * float(row["n_tracks"]) * n_max ** 2  # rough
             jobs.append(dict(movie_id=mid, split=args.split, particle=particle, n_max=n_max,
-                             max_iter=args.max_iter, c_profile=c_prof.get(mid),
+                             max_iter=args.max_iter, n_starts=args.n_starts,
+                             polish=args.polish,
+                             c_profile=c_prof.get(mid),
                              tag=tag_of(mid, particle, n_max, mid in c_prof),
                              fdir=str(fdir), public_dir=str(pub), cost=cost))
     jobs.sort(key=lambda j: -j["cost"])  # longest first
@@ -303,7 +312,13 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--workers", type=int, default=None)
     f.add_argument("--hypotheses", default="auto", choices=["auto", "known", "all"])
     f.add_argument("--max-iter", type=int, default=40)
+    f.add_argument("--n-starts", type=int, default=1,
+                   help="multi-start EM starting points per fit (1 = single run)")
+    f.add_argument("--no-polish", dest="polish", action="store_false",
+                   help="skip the L-BFGS refinement of each EM optimum (on by default)")
     f.add_argument("--c-profiles", type=Path, default=None)
+    f.add_argument("--regime-csv", type=Path, default=None,
+                   help="src.regime output: fit test movies only under the predicted (particle, N)")
     a = sp.add_parser("assemble")
     a.add_argument("--out", type=Path, required=True)
     a.add_argument("--submission", type=Path, required=True)
