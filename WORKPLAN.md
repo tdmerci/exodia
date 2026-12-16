@@ -21,6 +21,37 @@ Supersedes the wave schedule in PROJECT_PLAN.md §5 (the findings in §1 still s
   5. `numba` is not installed; the laptop has 22 cores. **With numba the whole dataset runs locally
      → drop JupyterHub entirely.**
 
+## Status log
+
+**16 Dec, T0–T2 + G1 done (Timur).** `src/io.py`, `src/hmm.py`, `src/fit.py` pushed; golden oracle test green.
+EM on the labelled movies (gap-aware, per-track random scale, rounded-posterior-mean decoding):
+
+| movie | ours | oracle HMM (golden) | rolling baseline |
+|---|---:|---:|---:|
+| 8PXAOX | **0.491** | 0.468 | 0.413 |
+| BWPU3Z | **0.584** | 0.500 | 0.442 |
+| 9HV39E | **0.575** | 0.544 | 0.488 |
+
+| movie | kon err | kloss err | D_anchor err |
+|---|---:|---:|---:|
+| SAUJ7P | 0.107 | 0.086 | 0.003 |
+| FZKVZK | 0.039 | 0.014 | 0.000 |
+| X6BIQ3 | 0.075 | 0.053 | 0.041 |
+
+New findings (these change §1):
+- **Per-track random diffusion scale is core, not a refinement.** Ground truth shows sigma_lnD ≈ 0.135
+  per track (sampling noise alone: 0.03–0.04). Without it the EM's likelihood optimum shifts every
+  bond count down by ~1 (BWPU3Z 0.307). With it the oracle parameters become the likelihood optimum.
+  tau is fixed at 0.14 (fitting it runs away on C12).
+- **We beat the "ceiling".** The 0.47–0.54 oracle lacked the random effect; oracle params + random
+  effect give 0.583 on BWPU3Z. The leak-guard threshold is therefore ~0.60, not 0.56.
+- **Init matters (EM has a D_anchor/valency ridge).** D_anchor init must use landing steps + exit
+  steps of NON-censored tracks only; the old init put C12 in the wrong basin.
+- Rounded posterior mean beats argmax by ~+0.01 share on all three: use `bonds_mean_round`.
+- kon is still low on the two kdig-active movies: expected, since constant kon = movie-average kon·c.
+  The c(t) round from kdig.py should fix it.
+- Runtime ~1 min per 350k-row movie (40 EM iterations × 7 quadrature nodes).
+
 ## 1. Decisions: what we build, what we cut
 
 **Build (in this order of value):**
