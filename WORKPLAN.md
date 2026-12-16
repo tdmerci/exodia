@@ -90,7 +90,7 @@ and push small commits often. **Only Timur edits `src/contracts.py`.** Nobody ed
 
 ## 4. Traps (put these in every agent brief)
 
-1. Emission indexing: step `t→t+1` belongs to the state at frame `t` (golden convention).
+1. Emission indexing: step `t→t+1` is emitted by the state at frame `t+1`, the destination (golden convention, `ceiling_hmm.py`).
 2. Marginal argmax, never Viterbi.
 3. Don't drop censored tracks (60–91 % censored in C04/C08/C12).
 4. State index ≠ bond count (index 0 ↔ k=1 among alive states; k=0 is absorbing, never observed).
