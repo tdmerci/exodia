@@ -27,8 +27,19 @@ Three of the ideas below have since been run; scripts and results are in `experi
   **Exodia has no frame-time bias on data that follow its model**, so the real-data shift at 5 s
   comes from something real movies contain and the model does not, for example the wobble around
   the anchors that the challenge README mentions. Which frame rate gives the right rates on real
-  data is open, and there is no basis yet for correcting the C11 (dt = 5 s) fits. Next step: add
-  anchor wobble to `pipeline/sim_test.py` and see whether it reproduces the shift.
+  data is open, and there is no basis yet for correcting the C11 (dt = 5 s) fits.
+- **Anchor wobble does not explain it** (same script, `--variants`). Real C10 movies show apparent
+  noise growing with the frame time (JJR17E 15 nm at 0.2 s, 33 nm on its 1 s copy; XMOURZ 18 to
+  27 nm), which points to a wobble relaxing over about 0.5 s, and about 95 nm at k = 1 on 8PXAOX.
+  `pipeline/sim_test.py` now has an optional anchor wobble (OU, SD `wobble_sd * k**-wobble_exponent`,
+  relaxation `wobble_tau_s`; off by default). Three versions, 3 seeds per parameter set: fast
+  (90 nm / k, fresh each frame), slow (100 nm / k, tau 0.5 s) and twice the slow amplitude. In all
+  of them 5 s vs 1 s stays within about ±3% for kon and kloss (largest: kon +2.8% ± 3.7% in the
+  C11-like set at double amplitude), and both stay close to the truth; Exodia's single noise term
+  absorbs the wobble. The +5-16% real-data shift at 5 s remains unexplained. Untested candidates:
+  rate heterogeneity of another shape or size than the model's ±20% log-normal, bond kinetics
+  that are not Markov (e.g. rates that change with time since landing), and mobility that varies
+  within a track.
 
 ## If only three get done
 

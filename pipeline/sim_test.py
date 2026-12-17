@@ -8,6 +8,9 @@ Implements:
   with exact sub-frame diffusion variance 2 * s_D * sum_j D(k_j) * delta_t_j
 - Coupled LPS substrate depletion c(t) updated every 10s block via mean-field cut scaling
 - Localization noise and interior frame dropouts (gaps)
+- Optional anchor wobble (off by default): the capsid fluctuates around its anchors as a 2D
+  Ornstein-Uhlenbeck process with per-axis SD wobble_sd * k**(-wobble_exponent) (stiffer with
+  more bonds) and relaxation time wobble_tau_s (0 = independent each frame)
 """
 
 from __future__ import annotations
@@ -103,6 +106,39 @@ def _advance_gillespie_vec(
     return k, var_acc, total_bond_time
 
 
+def _anchor_wobble(
+    tid: np.ndarray,
+    frame: np.ndarray,
+    k: np.ndarray,
+    dt_s: float,
+    sd_k1: float,
+    exponent: float,
+    tau_s: float,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per-row OU wobble (x, y) along each track; rows sorted by (track, frame)."""
+    n = len(tid)
+    sd = sd_k1 * np.power(np.maximum(k, 1).astype(np.float64), -float(exponent))
+    if tau_s > 0.0:
+        gap = np.ones(n, dtype=np.float64)
+        gap[1:] = np.maximum(frame[1:] - frame[:-1], 1)
+        rho = np.exp(-gap * dt_s / tau_s)
+    else:
+        rho = np.zeros(n, dtype=np.float64)
+    start = np.ones(n, dtype=bool)
+    start[1:] = tid[1:] != tid[:-1]
+    rho[start] = 0.0  # a new track starts from the stationary distribution
+    innov = np.sqrt(1.0 - rho**2) * sd
+    zx, zy = rng.standard_normal(n), rng.standard_normal(n)
+    wx, wy = np.empty(n), np.empty(n)
+    px = py = 0.0
+    for i in range(n):  # sequential AR(1) recursion
+        px = rho[i] * px + innov[i] * zx[i]
+        py = rho[i] * py + innov[i] * zy[i]
+        wx[i], wy[i] = px, py
+    return wx, wy
+
+
 def simulate_movie(
     kon: float,
     koff: float,
@@ -123,6 +159,9 @@ def simulate_movie(
     seed: int = 42,
     movie_id: str = "SIM001",
     field_um: float = 100.0,
+    wobble_sd: float = 0.0,
+    wobble_exponent: float = 1.0,
+    wobble_tau_s: float = 0.0,
 ) -> tuple[Movie, dict[str, Any]]:
     """Simulate a single phage-tracking movie via continuous-time Gillespie kinetics.
 
@@ -314,6 +353,15 @@ def simulate_movie(
             all_x = all_x[keep]
             all_y = all_y[keep]
             all_k = all_k[keep]
+
+        # Anchor wobble: observed capsid = anchor position + OU fluctuation whose stationary SD
+        # depends on the bond count at that frame. No random draws when it is off, so default
+        # simulations are unchanged.
+        if wobble_sd > 0.0:
+            wx, wy = _anchor_wobble(all_tid, all_frame, all_k, dt_s, wobble_sd, wobble_exponent,
+                                    wobble_tau_s, rng)
+            all_x = all_x + wx
+            all_y = all_y + wy
 
         # Add per-frame localization noise (independent of underlying Brownian state)
         if sigma_loc > 0.0:
