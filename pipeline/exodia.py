@@ -57,12 +57,12 @@ EXODIA_MAX_BAYES_LAM: float = 1.5
 EXODIA_MAX_SINKHORN_ETA: float = 0.5
 
 # Reference LPS pool for the heterogeneous-rate engine. The 1D engine's 1.50e5 is rescaled by the
-# median kdig ratio on the synthetic suite (no real labels involved): experiments/crazy_phage_kdig.py.
+# median kdig ratio on the synthetic suite (no real labels involved).
 M_HET_REF: float = 115310.44203593796
 
 # Per-phage digestion fraction f = kdig / kloss, pooled over the active data/ conditions
-# (experiments/results_crazy_phage_kdig.json, variant M_115k_sim_transfer). Second entry is the
-# between-movie spread from the same pool.
+# (development study, variant M_115k_sim_transfer). Second entry is the between-movie spread from
+# the same pool.
 PHAGE_F_PRIOR: dict[str, tuple[float, float]] = {
     "P22": (0.7695286946114801, 0.271420723521828),
     "9NA": (0.5503296896122393, 0.17524046368376164),

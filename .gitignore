@@ -1,33 +1,24 @@
 # Challenge dataset (download from https://zenodo.org/records/24957323)
 Phage_tracking_kinetics_hackaton/
 Phage_tracking_kinetics_hackaton.zip
-Phage_tracking_kinetics_hackaton.zip.download/
-data_hub/
 
-# Generated submissions, local run outputs, and binary caches
+# Generated submissions, run outputs and fit caches
 submission/
 submission_*/
 runs/
-viz/out/
 results/*/raw/
 results/*/cache/
-results_summaries.tgz
+results/*/bonds/
 *.json.tmp
-*.pt
 *.pkl
-*.wav
 
-# Local reference PDFs and screenshots
-papers/
-Screenshot*.png
-
-# Python packaging, caches, and virtual environments
+# Python packaging, caches and virtual environments
 .venv/
-.venv-exp/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 build/
 dist/
 *.egg-info/

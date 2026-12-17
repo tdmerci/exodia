@@ -9,8 +9,8 @@ authors:
   - family-names: Samonig
     given-names: Gregor
     affiliation: TU Wien
-repository-code: "https://github.com/tdmerci/hackathon13"
-url: "https://github.com/tdmerci/hackathon13"
+repository-code: "https://github.com/tdmerci/exodia"
+url: "https://github.com/tdmerci/exodia"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-17"

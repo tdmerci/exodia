@@ -1,8 +1,7 @@
 """Independent raw-data physics, wobble, kinetics, depletion, and condition diagnostics.
 
-Run as a script from the repo root:
-    uv run --offline --with pandas --with pyarrow --with numpy --with scipy \
-        python hackathon13/pipeline/diagnostics.py
+Run from the repo root:
+    python -m pipeline.diagnostics
 """
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ import pandas as pd
 from scipy.optimize import least_squares
 
 try:
-    from hackathon13.pipeline.data import PUBLIC_DIR, Movie, load_movie, load_movies_meta, load_split
+    from pipeline.data import PUBLIC_DIR, Movie, load_movie, load_movies_meta, load_split
 except ImportError:
     import sys
 

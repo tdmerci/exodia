@@ -18,7 +18,7 @@ from pipeline.exodia_kdig import RawKdigFit, prepare_opt_movie, stride_movie
 from pipeline.fit import _subset_movie
 from pipeline.kdig import KdigResult
 from pipeline.regime_hybrid import soft_sinkhorn_balance
-from pipeline.truncation import REAL_DATA_L_MIN, detect_l_min, log_detect_prob
+from pipeline.truncation import REAL_DATA_L_MIN, detect_l_min
 
 
 @pytest.fixture(scope="module")
@@ -31,18 +31,6 @@ def _kr(kon_bins: np.ndarray | None = None, active: bool = False) -> KdigResult:
     bins = np.full(6, 0.012) if kon_bins is None else kon_bins
     return KdigResult(kon=0.012, koff=0.004, kdig=0.005, D_anchor=0.5, kloss=0.009, alpha=0.0,
                       delta_ll=0.0, c_end=1.0, E_total=1.0, kon_bins=bins, is_active=active)
-
-
-def test_truncation_matches_experiment_implementation() -> None:
-    """The promoted normaliser equals the one the Exodia experiments were validated with."""
-    from experiments.crazy_deconv_and_ensemble import survival_log_detect_prob
-
-    for n, kon, kloss, dt in ((6, 0.012, 0.009, 1.0), (18, 0.004, 0.02, 1.0), (6, 0.01, 0.03, 0.2)):
-        want = survival_log_detect_prob(n, kon, kloss, dt, L_min=5, rate_het=0.20, n_rate=3,
-                                        condition_on_frame0=True)
-        got = log_detect_prob(n, kon, kloss, dt, L_min=5, rate_het=0.20, n_rate=3)
-        assert got == pytest.approx(want, abs=1e-10)
-        assert got < 0.0
 
 
 def test_l_min_is_the_tracker_filter_not_the_observed_minimum(small_movie) -> None:

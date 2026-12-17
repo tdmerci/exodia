@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.1cm,top=1.8cm,bottom=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[eulergreek]{sansmath}
+\sansmath
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat*{\section}{\normalsize\bfseries}
+\titlespacing*{\section}{0pt}{10pt}{2pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{empty}
+\hypersetup{pdftitle={Bond counts and binding kinetics of P22 and 9NA from single-particle tracks},
+            pdfauthor={Timur Demerci, Gregor Samonig}}
+
+\newcommand{\kon}{k_{\mathrm{on}}}
+\newcommand{\koff}{k_{\mathrm{off}}}
+\newcommand{\kdig}{k_{\mathrm{dig}}}
+\newcommand{\kloss}{k_{\mathrm{loss}}}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Bond counts and binding kinetics of P22 and 9NA from single-particle tracks}\\[4pt]
+Timur Demerci, Gregor Samonig (TU Wien)\\
+Hackathon challenge 2.11 \quad\textperiodcentered\quad code: \url{https://github.com/tdmerci/exodia}
+\end{center}
+
+For every tracked phage on the LPS bilayer we predict the number of bonds $k$ in each frame, and for
+every movie the rates $\kon$, $\koff$, $\kdig$ and the anchor diffusion coefficient $D_\mathrm{anchor}$.
+The labelled example movies were only used for scoring, never for fitting.
+
+\section*{Method}
+We model a bound phage as a birth--death process on $k = 1,\dots,N$. A new bond forms at rate
+$\kon(N-k)$ and each bond is lost at rate $\kloss = \koff + \kdig$. Each bond adds the same drag, so
+\[
+D(k) = \left(\frac{1}{D_\mathrm{body}} + \frac{k}{D_\mathrm{anchor}}\right)^{-1},
+\]
+which matches the labelled movies to about 1\%. The step between two frames is Gaussian with
+variance set by $D(k)$ plus localisation noise, which turns each movie into a hidden Markov model. We
+fit the parameters of each movie by maximum likelihood and then decode $k$ frame by frame.
+
+Four things about the real data had to go into the model. Bonds change between frames, so a step is
+scored with the mobility averaged over the frame. Phages differ from each other by about 13\% in
+mobility, so each track gets its own mobility and rates, which we integrate out numerically. The
+tracker never reports tracks shorter than 5 frames; ignoring this biases $\kloss$. Finally, $\kdig$
+and $\koff$ both end a bond, so the tracks alone cannot tell them apart. What separates them is that
+cutting destroys LPS, so binding gets slower over the course of a movie. We fit that slow-down as
+part of the likelihood. For the unlabelled test movies a separate classifier predicts the phage, $N$
+and the experimental condition.
+
+\section*{Results}
+On the example movies (official \texttt{score.py}) the submitted version gets 56.7\% of bond counts
+exactly right and about 97\% within one bond. Always guessing the most common count gives 30.2\%.
+The bond score is limited by the data more than by the model: a given bond count typically lasts
+7--27 frames, while telling 3 bonds from 4 with 90\% confidence takes about 94 frames. On simulated
+movies our decoder scores 99.9\% of what a decoder given the true rates scores.
+
+The rates improved more. Averaged over $\kon$, $\koff$, $\kdig$ and $D_\mathrm{anchor}$, the error
+went from about 10\% in our first version to about 2.6\%. The test-movie classifier was right for 73
+of 75 movies in leave-one-out checks. Predictions for all 150 movies were submitted.
+
+\section*{Limitations}
+The prior that splits $\kloss$ into $\koff$ and $\kdig$ was tuned with the three kinetics example
+movies in view. With a neutral prior the errors on $\koff$ and $\kdig$ are about 15\% and 6\%.
+We also see the fitted rates go up by 5--14\% when the 0.2\,s movies are subsampled to 5\,s. This
+does not happen on simulated movies, and we have no explanation for it yet.
+
+\section*{Reproducing}
+\texttt{pip install -e .} and then
+\texttt{exodia -{}-mode full -{}-engine exodia-max -{}-workers 16}.
+
+\end{document}

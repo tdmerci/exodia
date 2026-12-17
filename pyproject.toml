@@ -41,22 +41,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-viz = [
-    "matplotlib>=3.8",
-]
 dev = [
     "pytest>=8.0",
     "ruff>=0.4",
 ]
-experiments = [
-    "matplotlib>=3.8",
-    "cma>=3.3",
-    "torch>=2.2",
-]
 
 [project.urls]
-Homepage = "https://github.com/tdmerci/hackathon13"
-Repository = "https://github.com/tdmerci/hackathon13"
+Homepage = "https://github.com/tdmerci/exodia"
+Repository = "https://github.com/tdmerci/exodia"
 Dataset = "https://zenodo.org/records/24957323"
 
 [project.scripts]

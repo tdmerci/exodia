@@ -10,8 +10,9 @@ EXODIA infers two quantities directly from single-particle trajectories of bacte
 - **Authors:** Timur Demerci, Gregor Samonig (TU Wien)
 - **Challenge author:** Horacio Andrés Vargas Guzman (ICMAB), `hguzman@icmab.es`
 - **Dataset:** [zenodo.org/records/24957323](https://zenodo.org/records/24957323) (unpack locally under `Phage_tracking_kinetics_hackaton/` or set `PHAGE_PUBLIC_DIR`)
+- **Write-up:** one-page summary at [writeup/EXODIA_writeup.pdf](writeup/EXODIA_writeup.pdf) (LaTeX source alongside)
 - **Presentation:** Self-contained offline slide deck at [presentation/index.html](presentation/index.html) (arrow keys / space; `#n` jumps to slide *n*; `?all` shows all slides on one page)
-- **Submitted result:** **Exodia-Max** — all 150 movies, 56,212,606 bond positions, `pipeline.validate` verified (`valid=True`, 0 errors, 0 warnings); summary tables in [experiments/ilsb_max_opt/submission_summary/](experiments/ilsb_max_opt/submission_summary/)
+- **Submitted result:** **Exodia-Max** — all 150 movies, 56,212,606 bond positions, `pipeline.validate` verified (`valid=True`, 0 errors, 0 warnings); summary tables in [results/exodia_max_submission/](results/exodia_max_submission/)
 
 ---
 
@@ -37,7 +38,7 @@ For context on bond accuracy: always guessing the modal state scores `0.302`, a 
 
 ## Architecture: The Five Pieces of EXODIA
 
-The `pipeline/` package is fully self-contained (zero runtime dependency on `experiments/`) and stacks five verified physics layers:
+The `pipeline/` package is fully self-contained and stacks five verified physics layers:
 
 | Piece | Module | Role |
 |---|---|---|
@@ -54,7 +55,7 @@ The `pipeline/` package is fully self-contained (zero runtime dependency on `exp
 Requires **Python 3.11+**. Install in editable mode from the repository root:
 
 ```bash
-pip install -e ".[dev,viz]"
+pip install -e ".[dev]"
 ```
 
 Download and unpack the dataset from [Zenodo 24957323](https://zenodo.org/records/24957323) into `Phage_tracking_kinetics_hackaton/` (or point `PHAGE_PUBLIC_DIR` at its `public/` directory):
@@ -93,14 +94,6 @@ python -m src.scoring validate submission_scout
 
 *(You can also invoke `python -m pipeline.run` directly without installing the console script. On Windows with multiple Python installations, use `py -3.13 -E -m ...`.)*
 
-### Rebuilding the Interactive Presentation
-
-```bash
-python -m viz.learning_player --movies examples_bonds:8PXAOX examples_bonds:BWPU3Z examples_bonds:9HV39E
-python -m experiments.engine_blend
-python -m presentation.build          # writes presentation/index.html
-```
-
 ---
 
 ## Repository Structure
@@ -108,14 +101,13 @@ python -m presentation.build          # writes presentation/index.html
 | Path | Role |
 |---|---|
 | [pipeline/](pipeline/) | Self-contained **EXODIA / Exodia-Max** library & CLI (`run.py`, `exodia.py`, `exodia_hmm.py`, `exodia_kdig.py`, `regime.py`, `regime_hybrid.py`, `truncation.py`, `hmm.py`, `fit.py`, `kdig.py`, `data.py`, `sim_test.py`, `validate.py`, `baseline.py`, `diagnostics.py`). |
-| [src/](src/) | **Scout** EM + L-BFGS-B inference engine (`contracts.py`, `io.py`, `features.py`, `hmm.py`, `fit.py`, `regime.py`, `kdig.py`, `submit.py`, `scoring.py`, `run_fallback.py`, `run_all.py`). |
-| [tests/](tests/) | Automated `pytest` suite covering schema contracts, official `score.py` parity, read-only ground-truth golden checks on both engines, and Exodia / Exodia-Max unit tests. |
-| [presentation/](presentation/) | Self-contained 19-slide interactive HTML presentation (`index.html`), source (`build.py`, `template.html`, OFL `fonts/`), [SPEAKER_NOTES.md](presentation/SPEAKER_NOTES.md) and the in-depth presenter script for slides 7–19, [SCRIPT_SLIDES_7_19.md](presentation/SCRIPT_SLIDES_7_19.md). `index.html?short` shows the 5-slide, 2-minute version. |
-| [experiments/](experiments/) | Research and ablation scripts behind Exodia ([EXPERIMENTS.md](experiments/EXPERIMENTS.md)), the 26-approach ILSB SLURM sweep ([ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md)), synthetic DL study (`dl_synth/`), and JSON/CSV summaries. |
-| [results/](results/) | Lightweight server-run summaries (`exodia_full_run/`, `server_exploration/`); large binary checkpoints and 580 MB bond CSVs are excluded from `main` (see [results/exodia_full_run/README.md](results/exodia_full_run/README.md)). |
-| [docs/](docs/) | Full research documentation: [HANDOVER.md](docs/HANDOVER.md), [LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md), [PROJECT_PLAN.md](docs/PROJECT_PLAN.md), [IDEAS.md](docs/IDEAS.md), [WORKPLAN.md](docs/WORKPLAN.md), and original specification [TASK_2.11.md](docs/TASK_2.11.md). |
-| [viz/](viz/), [figures/](figures/) | Interactive per-EM-step track viewer (`viz/learning_player.py`) and static presentation figures (`figures/make_figures.py`). |
-| [hub/](hub/), [scratch/](scratch/) | Cluster execution scripts ([hub/README.md](hub/README.md)) and read-only Wave-0 diagnostic scripts (`scratch/`). |
+| [src/](src/) | **Scout** EM + L-BFGS-B baseline engine, plus the schema contracts and `score.py`-equivalent scoring used by the tests (`contracts.py`, `io.py`, `features.py`, `hmm.py`, `fit.py`, `regime.py`, `kdig.py`, `submit.py`, `scoring.py`, `run_fallback.py`, `run_all.py`). |
+| [tests/](tests/) | `pytest` suite: schema contracts, official `score.py` parity, read-only ground-truth golden checks on both engines, and Exodia / Exodia-Max unit tests. |
+| [results/](results/) | [exodia_max_submission/](results/exodia_max_submission/): parameter tables, test-regime diagnostics and build summary of the submitted Exodia-Max run. [exodia_full_run/](results/exodia_full_run/): the base Exodia full run with its logs and `score.py` numbers. The 150 bond files (580 MB) are not on `main`; see [results/exodia_full_run/README.md](results/exodia_full_run/README.md). |
+| [writeup/](writeup/) | One-page submission write-up ([EXODIA_writeup.pdf](writeup/EXODIA_writeup.pdf)) and its LaTeX source. |
+| [presentation/](presentation/) | Self-contained 19-slide offline HTML presentation ([index.html](presentation/index.html); `index.html?short` shows the 5-slide, 2-minute version). |
+
+The golden tests and some docstrings in `src/` cite the development diagnostic scripts (`scratch/*.py`) and planning notes from which each reference value was derived. Those files, together with the research and ablation experiments and the full documentation, are in the git history but not in the submitted tree.
 
 ---
 
@@ -140,6 +132,6 @@ Released under the [MIT License](LICENSE). Machine-readable citation metadata is
   title   = {{EXODIA}: Explicit O-antigen Diffusion Inference of Anchors},
   year    = {2026},
   version = {1.0.0},
-  url     = {https://github.com/tdmerci/hackathon13}
+  url     = {https://github.com/tdmerci/exodia}
 }
 ```

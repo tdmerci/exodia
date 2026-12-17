@@ -20,7 +20,7 @@ birth-death chain: eigendecomposition of the symmetrised tridiagonal sub-generat
 landing at k = 1. Optionally marginalised over per-track rate heterogeneity (+-20 %) by
 Gauss-Hermite quadrature.
 
-Measured effect (`experiments/crazy_deconv_and_ensemble.py`, 3 kinetics movies):
+Measured effect (development study, 3 kinetics movies):
 `kloss` abs log10 error 0.031 -> 0.0043.
 """
 

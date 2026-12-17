@@ -45,17 +45,8 @@ git checkout refs/archive/exodia-full-run -- results/exodia_full_run/bonds
 They can also be regenerated locally by running `exodia --mode full --engine exodia --out-dir <out>`
 (or `--engine exodia-max` for the submitted Exodia-Max build).
 
-## Open points on the cut-or-not calls
+## Relation to the submission
 
-*Resolved in the submitted Exodia-Max (17 Dec):* its condition consistency check sets `88MJZE` to no
-cutting and `H96AER`, `ZXGGYM` to cutting, and its regime classifier moves `276F6K` to C12 and
-gives 5 test movies to 13 of the 15 conditions. See
-[experiments/ilsb_max_opt/README.md](../../experiments/ilsb_max_opt/README.md). The points as found:
-
-1. `data/` movie `88MJZE` is condition C12 (the non-cutting mutant) but gets `kdig = 0.0014`.
-   The other four C12 movies get 0. Exodia decides per movie and does not use the known condition.
-2. The five C04 `data/` movies get mixed calls: `H96AER` and `ZXGGYM` get `kdig = 0`, the other
-   three get 0.0012–0.0018.
-3. Predicted test conditions are uneven: 3 movies for C05, 6 each for C04, C06 and C09, 4 for C12.
-   Test movie `276F6K` is assigned to C04 with confidence 0.80 and `kdig = 0`. Six test movies
-   have `kdig = 0` in total.
+This run is the base Exodia engine. The submitted Exodia-Max build corrects six cut-or-not calls
+and three test-movie condition assignments of this run; see
+[../exodia_max_submission/](../exodia_max_submission/).
