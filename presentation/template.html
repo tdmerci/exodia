@@ -190,7 +190,7 @@ body.all footer nav { display: none; }
         <div class="def"><i>N</i> from the condition <span class="q">(test movies: our classifier)</span>; <i>σ</i> from the correlation of consecutive steps.</div>
         <div class="tag"></div></div>
       <div class="row"><div class="lab">1. Start</div>
-        <div class="def">Rates and <i>D</i><sub>anchor</sub> read off the first steps of every track, which mostly hold one bond.</div>
+        <div class="def"><i>D</i><sub>anchor</sub> read off the first steps of every track, which mostly hold one bond; the rates start from a generic value.</div>
         <div class="tag"></div></div>
       <div class="row"><div class="lab">2. Optimise</div>
         <div class="def">Maximum likelihood by L-BFGS-B: first on 350 tracks with identical phages, then on all tracks with
@@ -572,7 +572,7 @@ function figModel() {
   $("specModel").style.display = modelStep ? "none" : "";
   $("specFit").style.display = modelStep ? "" : "none";
   $("modelNote").innerHTML = modelStep === 0 ? `<button type="button" id="modelBtn">How it is fitted</button>`
-    : `<span>One physics-based start per movie, no multistart; only the depletion strength, the parameter most prone to several optima, gets five starting values.</span>`;
+    : `<span>One start per movie, no multistart; only the depletion strength, the parameter most prone to several optima, gets five starting values.</span>`;
   const b = $("modelBtn"); if (b) b.onclick = () => setStep(1);
 }
 

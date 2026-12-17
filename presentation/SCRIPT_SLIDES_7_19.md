@@ -182,7 +182,7 @@ fitted": fitted per movie, fixed per phage, measured per movie, then the three s
 > measured for each movie.
 >
 > The fit starts from physics: the first steps of every track almost always hold one bond, so they give D of
-> one, and with it D-anchor. Then we maximise the likelihood with L-BFGS-B, first on 350 tracks, then on all
+> one, and with it D-anchor. The two rates start from a generic value. Then we maximise the likelihood with L-BFGS-B, first on 350 tracks, then on all
 > of them with everything switched on. Depletion gets five starting values because it's the parameter most
 > likely to have several optima. Afterwards the loss rate is split into release and cutting."
 
@@ -209,8 +209,8 @@ fitted": fitted per movie, fixed per phage, measured per movie, then the three s
 
 **If asked.**
 
-- *Do you use multistart?* No: one start per movie, but a physical one, not a random one. Only u gets five
-  starting values. On simulated movies the fit lands within 0.04 points of a decoder given the true rates,
+- *Do you use multistart?* No: one start per movie. D_anchor starts from physics (the first steps, mostly at one
+  bond); the two rates start from a generic 0.01 /s × 6/N. Only u gets five starting values. On simulated movies the fit lands within 0.04 points of a decoder given the true rates,
   which a stuck optimiser wouldn't do. Honest limit: no formal multistart test on the real movies.
 - *Why not EM, like Scout?* With per-phage factors and the tracker correction there is no closed-form EM
   update. Direct optimisation of the exact likelihood in four parameters is simpler and fast.
