@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting phage bonds from motion — Challenge 2.11</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f5f5f5; --field-bg: #fbfbfb;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e6e6e6; --axis: #bdbdbd; --neutral-mark: #9a9a9a;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --ramp: #84b9f3,#6aabf1,#519ced,#338ced,#257de0,#2370cd,#1b64be,#1757ac,#0f4a96,#0e3d7e;
+  --heat: #eef5fe,#cce3fd,#9dc8f7,#6aabf1,#338ced,#2370cd,#1757ac,#0e3d7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #232323; --field-bg: #111111;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #555555; --neutral-mark: #8a8a8a;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --ramp: #1757ac,#1b64be,#2370cd,#257de0,#338ced,#519ced,#6aabf1,#84b9f3,#9dc8f7,#cce3fd;
+    --heat: #1d2633,#0f4a96,#1757ac,#2370cd,#338ced,#6aabf1,#9dc8f7,#cce3fd;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #232323; --field-bg: #111111;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #555555; --neutral-mark: #8a8a8a;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --ramp: #1757ac,#1b64be,#2370cd,#257de0,#338ced,#519ced,#6aabf1,#84b9f3,#9dc8f7,#cce3fd;
+  --heat: #1d2633,#0f4a96,#1757ac,#2370cd,#338ced,#6aabf1,#9dc8f7,#cce3fd;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+.viz-root {
+  background: var(--surface-1); color: var(--text-primary);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh;
+}
+nav {
+  position: sticky; top: 0; z-index: 5; background: var(--surface-1); border-bottom: 1px solid var(--grid);
+  display: flex; gap: 4px 18px; align-items: center; padding: 8px 24px; flex-wrap: wrap; font-size: 13px;
+}
+nav a { color: var(--text-secondary); text-decoration: none; }
+nav a:hover { color: var(--text-primary); }
+nav .sp { flex: 1; }
+main { max-width: 1080px; margin: 0 auto; padding: 0 24px 60px; }
+section { padding: 44px 0 8px; border-top: 1px solid var(--grid); }
+section:first-of-type { border-top: 0; }
+h1 { font-size: 38px; line-height: 1.15; margin: 30px 0 10px; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; font-weight: 650; }
+h3 { font-size: 16px; margin: 0 0 2px; font-weight: 600; }
+p { margin: 0 0 12px; max-width: 760px; }
+.lead { font-size: 19px; color: var(--text-secondary); max-width: 780px; }
+.kicker { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.muted { color: var(--text-secondary); }
+.small { font-size: 13px; }
+a { color: var(--series-1); }
+code { font-size: 13px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 6px; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 16px 16px 14px; }
+.tile .num { font-size: 32px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .lab { font-size: 14px; margin-top: 4px; }
+.tile .sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; margin-top: 18px; }
+.fig { margin: 18px 0 6px; }
+.fig .desc { font-size: 13.5px; color: var(--text-secondary); margin: 0 0 8px; max-width: none; }
+.fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+.seg { display: inline-flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 8px; }
+button, select {
+  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+}
+button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
+button.primary { font-weight: 600; min-width: 74px; }
+.controls {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px;
+  padding: 9px 12px; background: var(--surface-2); border-radius: 8px; margin-bottom: 8px;
+}
+.controls label { color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.controls .lead2 { font-weight: 600; min-width: 96px; }
+input[type=range] { accent-color: var(--series-1); flex: 1 1 200px; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.panel canvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 8px; background: var(--field-bg); cursor: crosshair; }
+.panel .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.panel .stat { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
+.legend { display: flex; align-items: center; gap: 10px 18px; margin: 10px 0 0; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.ramp { display: flex; gap: 2px; }
+.ramp div { width: 22px; height: 12px; border-radius: 3px; position: relative; }
+.ramp span { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.key i.line { width: 18px; height: 3px; border-radius: 2px; }
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+.card { border: 1px solid var(--grid); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 12px; color: var(--text-secondary); letter-spacing: .06em; text-transform: uppercase; }
+.card p { font-size: 14.5px; margin: 4px 0 0; }
+ul.checks { padding-left: 20px; margin: 8px 0; max-width: 780px; }
+ul.checks li { margin-bottom: 8px; }
+.note { border-left: 3px solid var(--axis); padding: 4px 0 4px 14px; color: var(--text-secondary); font-size: 14.5px; max-width: 760px; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 500; }
+details { margin: 8px 0 0; font-size: 13.5px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+.tip {
+  position: fixed; pointer-events: none; z-index: 20; display: none; max-width: 340px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 6px 9px; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18); font-variant-numeric: tabular-nums;
+}
+.tip b { font-weight: 600; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+footer { border-top: 1px solid var(--grid); margin-top: 40px; padding-top: 18px; font-size: 13.5px; color: var(--text-secondary); }
+@media (max-width: 860px) {
+  .tiles { grid-template-columns: 1fr 1fr; } .two, .panels, .steps3 { grid-template-columns: 1fr; }
+  h1 { font-size: 30px; }
+}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<nav>
+  <b>Challenge 2.11</b>
+  <a href="#problem">Problem</a><a href="#method">Method</a><a href="#demo">Watch it learn</a>
+  <a href="#limit">How good</a><a href="#kinetics">Rates</a><a href="#unseen">Unseen movies</a><a href="#checks">Checks</a>
+  <span class="sp"></span><button id="theme" type="button">Light / dark</button>
+</nav>
+<main>
+
+<section id="top">
+  <div class="kicker">Single-bond kinetics from particle diffusion · Timur Demerci &amp; Gregor Samonig, TU Wien</div>
+  <h1>Counting the bonds a virus holds, from nothing but how it moves</h1>
+  <p class="lead">A bacteriophage on a membrane grips it with up to 6 or 18 bonds that form and break every few seconds.
+  We infer how many bonds each particle holds at every moment, and the rates at which bonds form, release and cut,
+  from position tracks alone. No labels are used to fit any movie.</p>
+  <div class="tiles" id="heroTiles"></div>
+  <p class="muted small">Scores are on the challenge's labelled example movies, computed with its own <code>score.py</code>.
+  The pipeline never sees those labels.</p>
+</section>
+
+<section id="problem">
+  <div class="kicker">1 · The problem</div>
+  <h2>More bonds, slower motion</h2>
+  <div class="two">
+    <div>
+      <p>Each phage lands on a lipid bilayer carrying LPS and binds it with its tailspikes. Every bond ties the particle
+      to one more anchor in the membrane, and every anchor adds drag. So the bond count <i>k</i> shows up in one place
+      only: how fast the particle diffuses.</p>
+      <p>The drag adds up exactly: 1/D(k) = 1/D<sub>body</sub> + k/D<sub>anchor</sub>. The chart checks this law against
+      the three movies where the true bond counts are known. It holds to within <span id="lawTxt"></span>.</p>
+      <p>The catch is visible in the same chart. Going from 1 to 2 bonds nearly halves the speed, but from 5 to 6 it
+      drops by only a sixth. High bond counts look almost alike.</p>
+      <div class="fig">
+        <h3>Three real 25-second track segments</h3>
+        <p class="desc">From movie 8PXAOX, each at a constant true bond count. Same scale.</p>
+        <div id="figExamples"></div>
+      </div>
+    </div>
+    <div class="fig" style="margin-top:0">
+      <h3>Diffusion coefficient by bond count</h3>
+      <p class="desc">Dots: measured from steps at a known true bond count. Line: the drag law with our fitted D<sub>anchor</sub>.</p>
+      <div class="seg" id="dkSeg" role="group" aria-label="Movie"></div>
+      <div id="figDk"></div>
+      <div class="legend"><span class="key"><i style="background:var(--series-1)"></i>measured</span>
+        <span class="key"><i class="line" style="background:var(--series-2)"></i>drag law</span></div>
+      <details><summary>Table</summary><table id="tblDk"></table></details>
+    </div>
+  </div>
+  <div class="tiles" id="dataTiles"></div>
+</section>
+
+<section id="method">
+  <div class="kicker">2 · The method</div>
+  <h2>A physical model of the particle, fitted to each movie on its own</h2>
+  <p>We describe each particle as a chain of hidden states, one per bond count. It gains a bond at rate
+  k<sub>on</sub>·(N−k), loses one at k<sub>loss</sub>·k, and leaves the surface when the last bond goes. Each observed
+  step is evidence for the current state, because its typical length is set by D(k).</p>
+  <div class="fig"><div id="figHmm"></div></div>
+  <div class="steps3">
+    <div class="card"><div class="n">Step 1 · unseen movies only</div><h3>Identify the condition</h3>
+      <p>Test movies come without phage type or valency. A classifier trained on movie-level statistics of the
+      labelled-condition movies names the condition.</p></div>
+    <div class="card"><div class="n">Step 2</div><h3>Fit the model, no labels</h3>
+      <p>Maximum likelihood per movie: guess the bonds from the current rates, update the rates from the guesses,
+      repeat. The fit also accounts for each particle's own mobility and rates, short tracks the tracker dropped, and LPS running out.</p></div>
+    <div class="card"><div class="n">Step 3</div><h3>Decode and split</h3>
+      <p>Compute the probability of every bond count at every position, pick the count that minimises the expected
+      scoring error, and split the loss rate into release (k<sub>off</sub>) and cutting (k<sub>dig</sub>).</p></div>
+  </div>
+  <p class="muted small">Two independent implementations cross-check each other: <code>src</code>, a fast EM engine, and
+  <code>Exodia</code>, the submitted engine, which also models bond changes within a frame and per-particle rate differences.</p>
+</section>
+
+<section id="demo">
+  <div class="kicker">3 · Watch it learn</div>
+  <h2>From a rough start to the final guess, on a real movie</h2>
+  <p>Left: the recorded particles of movie <span id="demoId"></span>, coloured by their true bond count. Right: what the pipeline
+  believes at each learning step. It starts from rates read off the step sizes and improves them without ever seeing the left panel.
+  Rings mark wrong guesses.</p>
+  <div class="controls">
+    <span class="lead2">Learning step</span>
+    <button id="replay" class="primary" type="button">Replay</button>
+    <div class="seg" id="stepSeg" role="group" aria-label="Learning step" style="margin:0"></div>
+  </div>
+  <div class="controls">
+    <span class="lead2">Movie</span>
+    <button id="play" class="primary" type="button">Pause</button>
+    <label>Speed <select id="speed"><option value="20">20 frames/s</option><option value="60" selected>60 frames/s</option><option value="200">200 frames/s</option></select></label>
+    <input id="scrub" type="range" min="0" value="0" step="1" aria-label="Frame">
+    <span id="clock" class="muted" style="min-width:120px;text-align:right;font-variant-numeric:tabular-nums"></span>
+  </div>
+  <div class="panels">
+    <div class="panel"><div class="cap"><h3>Recorded, true bonds</h3><span class="stat" id="statL"></span></div><canvas id="cvL"></canvas></div>
+    <div class="panel"><div class="cap"><h3 id="guessTitle">Pipeline's guess</h3><span class="stat" id="statR"></span></div><canvas id="cvR"></canvas></div>
+  </div>
+  <div class="legend"><span>Bonds held</span><div class="ramp" id="ramp"></div>
+    <span style="margin-left:14px">Dashed square: the 100 µm field. Hover a particle for details. Click a panel to pause.</span></div>
+  <div class="fig" style="margin-top:26px">
+    <h3>Share of bond guesses exactly right, by learning step</h3>
+    <p class="desc">Whole movie, all <span id="demoRows"></span> positions. Click a point to show the nearest saved step above.</p>
+    <div id="figLearn"></div>
+  </div>
+</section>
+
+<section id="limit">
+  <div class="kicker">4 · How good is that?</div>
+  <h2>About as good as this data allows</h2>
+  <p>Just over half of all positions exactly right sounds modest. Three facts put it in context.</p>
+  <div class="tiles" id="limitTiles"></div>
+  <div class="two">
+    <div class="fig">
+      <h3>Bond counts exactly right</h3>
+      <p class="desc">All positions of the three labelled movies. Hover for each movie.</p>
+      <div id="figLadder"></div>
+      <details><summary>Table</summary><table id="tblLadder"></table></details>
+    </div>
+    <div class="fig">
+      <h3>True vs guessed bond count</h3>
+      <p class="desc">Submitted engine, three labelled movies. Row %: where the positions of each true count were guessed.</p>
+      <div id="figConf"></div>
+    </div>
+  </div>
+  <p>The limit comes from the physics, not the method. A particle keeps the same bond count for a median of
+  <span id="runTxt"></span> frames in the three movies. Telling 3 bonds from 4 correctly nine times out of ten takes about
+  <span id="need34"></span> frames at a constant count, and 5 from 6 about <span id="need56"></span>.
+  A plain version of the model that is handed the true rates still scores below our label-free fit. What ours adds is each
+  particle's individual mobility and rates, which no single set of rates captures. On simulated movies, where the best possible decoder can be computed, the submitted engine
+  reaches <span id="ceilTxt"></span>.</p>
+</section>
+
+<section id="kinetics">
+  <div class="kicker">5 · The kinetic rates</div>
+  <h2>Rates land within a few percent of the truth</h2>
+  <p>Single positions are ambiguous, but rates average over hundreds of tracks. On the three movies with known rates, the
+  estimates come out as follows.</p>
+  <div class="fig">
+    <h3>Estimated rate relative to the true rate</h3>
+    <p class="desc">0% is a perfect estimate. One dot per movie. FZKVZK has no cutting (true k<sub>dig</sub> = 0), and the pipeline correctly reports 0.</p>
+    <div id="figKin"></div>
+    <div class="legend" id="kinLegend"></div>
+    <details><summary>Table</summary><table id="tblKin"></table></details>
+  </div>
+  <div class="note">An honest caveat. Splitting the loss rate into k<sub>off</sub> and k<sub>dig</sub> uses a per-phage prior whose width was
+  chosen with these three movies in view. With the width pooled from the unlabelled movies instead, the error on k<sub>off</sub> and
+  k<sub>dig</sub> rises from about 3% and 1% to about 15% and 6%. k<sub>on</sub> and D<sub>anchor</sub> do not depend on that choice.</div>
+</section>
+
+<section id="unseen">
+  <div class="kicker">6 · Unseen movies</div>
+  <h2>75 test movies with nothing known</h2>
+  <p>Test movies come shuffled, without their condition. The classifier names the right condition for <span id="lomoTxt"></span>
+  when each is held out in turn. On the test set it is confident: <span id="confTxt"></span>.
+  If the test set holds five movies per condition like the labelled set does, the predictions match that for <span id="fiveTxt"></span> conditions.</p>
+  <div class="fig">
+    <h3>Fitted values per condition: known-condition movies vs test movies</h3>
+    <p class="desc">Each dot is one movie. Test movies are placed at their predicted condition. They fall in the same range as the
+    movies whose condition is known, which is what a correct assignment and a stable fit should give. Labels list what sets a
+    condition apart: phage, binding sites, frame time, noise, phage and LPS concentration relative to the standard.</p>
+    <div class="seg" id="unSeg" role="group" aria-label="Quantity"></div>
+    <div id="figUnseen"></div>
+    <div class="legend"><span class="key"><i style="background:var(--series-1)"></i>condition known (data/)</span>
+      <span class="key"><i style="background:var(--series-2)"></i>test movie, condition predicted</span></div>
+  </div>
+</section>
+
+<section id="checks">
+  <div class="kicker">7 · Checks and honest limits</div>
+  <h2>What we tested, including what did not work</h2>
+  <div class="fig">
+    <h3>Does the answer depend on the camera's frame time?</h3>
+    <p class="desc">Change in fitted rate when the same movie is thinned to a slower frame rate. Real movies recorded at 0.2 s (compared with
+    their production fit); simulated movies with known rates (5 s compared with 1 s, bars: ± 1 standard error).</p>
+    <div id="figFrame"></div>
+    <div class="legend"><span class="key"><i style="background:var(--series-1)"></i><span>k<sub>on</sub></span></span>
+      <span class="key"><i style="background:var(--series-2)"></i><span>k<sub>loss</sub></span></span></div>
+  </div>
+  <ul class="checks" id="checkList"></ul>
+</section>
+
+<footer>
+  <p><b>Reproduce.</b> <code>py -3.13 -E -m pytest -q</code> (24 tests) · <code>py -3.13 -E -m pipeline.run --mode examples --engine exodia</code>
+  (prints the <code>score.py</code> numbers) · <code>py -3.13 -E -m presentation.build</code> (rebuilds this page from the result files).</p>
+  <p>Challenge 2.11, Horacio Andrés Vargas Guzman (ICMAB). Data: zenodo.org/records/24957323. The charts and headline numbers are computed by
+  <code>presentation/build.py</code> from files in the repository; its <code>DOCUMENTED</code> table lists the source of each result it does not recompute.</p>
+</footer>
+</main>
+<div class="tip" id="tip"></div>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+const DOC = D.documented, B = D.bonds, DM = D.demo;
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const sgn = (v, d = 1) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(d) + "%";
+const sig = v => v === 0 ? "0" : (+v).toPrecision(3);
+
+// ---------- helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e); return e;
+}
+function svgIn(host, W, H, aria) { host.innerHTML = ""; return el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": aria }, host); }
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+function hover(node, fn) { node.addEventListener("mousemove", ev => showTip(ev, fn())); node.addEventListener("mouseleave", hideTip); }
+function niceTicks(lo, hi, n = 5) {
+  const step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0 - 1e-12);
+  const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function segButtons(host, labels, onPick, initial = 0) {
+  host.innerHTML = "";
+  const set = j => [...host.children].forEach((b, i) => b.setAttribute("aria-pressed", i === j ? "true" : "false"));
+  labels.forEach((lab, j) => { const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
+    b.onclick = () => { set(j); onPick(j, true); }; host.appendChild(b); });
+  set(initial);
+  return set;
+}
+const hexToRgb = h => { h = h.trim().replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const rgbToHex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+function interp(stops, t) {
+  const p = Math.max(0, Math.min(1, t)) * (stops.length - 1), a = Math.floor(p), b = Math.min(a + 1, stops.length - 1), u = p - a;
+  return rgbToHex(stops[a].map((v, j) => v + (stops[b][j] - v) * u));
+}
+let C = {};
+function readColours() {
+  const cs = getComputedStyle(document.querySelector(".viz-root")), g = k => cs.getPropertyValue(k).trim();
+  const stops = g("--ramp").split(",").map(hexToRgb), heat = g("--heat").split(",").map(hexToRgb);
+  const N = DM.N, ramp = [null];
+  for (let k = 1; k <= N; k++) ramp.push(interp(stops, (k - 1) / (N - 1)));
+  C = { ramp, heat: t => interp(heat, t), surface: g("--surface-1"), surface2: g("--surface-2"), field: g("--field-bg"),
+        text: g("--text-primary"), text2: g("--text-secondary"), grid: g("--grid"), axis: g("--axis"), neutral: g("--neutral-mark"),
+        s: [g("--series-1"), g("--series-2"), g("--series-3")] };
+}
+const T11 = { "font-size": 11 }, T12 = { "font-size": 12 };
+
+// ---------- tiles ----------
+function tiles(host, items) {
+  $(host).innerHTML = items.map(t => `<div class="tile"><div class="num">${t.num}</div><div class="lab">${t.lab}</div><div class="sub">${t.sub || ""}</div></div>`).join("");
+}
+function buildTiles() {
+  const kin = DOC.kinetics_log10, mean4 = (kin.kon + kin.koff + kin.kdig + kin.D_anchor) / 4;
+  const u = D.unseen, ds = D.dataset;
+  tiles("heroTiles", [
+    { num: pct(DOC.exodia_max_score_py.share_exact), lab: "of bond counts exactly right", sub: `${pct(B.pooled.exodia_within1, 0)} within one bond · near the limit of the data` },
+    { num: "≈ " + ((Math.pow(10, mean4) - 1) * 100).toFixed(1) + "%", lab: "typical error on the four rates", sub: "three movies with known rates · see the caveat in section 5" },
+    { num: pct(DOC.regime_lomo.accuracy, 0), lab: "of conditions identified", sub: `${Math.round(DOC.regime_lomo.accuracy * DOC.regime_lomo.n)} of ${DOC.regime_lomo.n} movies, each held out in turn` },
+    { num: String(ds.movies.data + ds.movies.test), lab: "movies fitted and submitted", sub: `${(DOC.total_positions.value / 1e6).toFixed(1)} million positions, validated` },
+  ]);
+  tiles("dataTiles", [
+    { num: String(ds.movies.data + ds.movies.test), lab: "movies to solve", sub: `${ds.movies.data} with known condition, ${ds.movies.test} shuffled test movies` },
+    { num: ((ds.tracks.data + ds.tracks.test) / 1000).toFixed(0) + "k", lab: "particle tracks", sub: "up to an hour each, 0.2 to 5 s per frame" },
+    { num: String(ds.conditions), lab: "experimental conditions", sub: "two phages, 6 or 18 binding sites, varied concentrations and noise" },
+    { num: "3 + 3", lab: "labelled example movies", sub: "three with true bonds, three with true rates · used only for scoring" },
+  ]);
+  const runs = B.order.map(m => B.per_movie[m].median_run_frames);
+  const need = B.per_movie[DM.movieId].frames_needed;
+  const off = Math.max(...B.order.flatMap(m => B.per_movie[m].dk.map(p => Math.abs(p.measured / p.model - 1))));
+  $("lawTxt").textContent = (off * 100).toFixed(1) + "%"; $("need34").textContent = need[2]; $("need56").textContent = need[4];
+  tiles("limitTiles", [
+    { num: pct(B.pooled.exodia_within1, 0), lab: "of guesses within one bond", sub: `mean error ${B.pooled.exodia_mae.toFixed(2)} bonds` },
+    { num: pct(B.pooled.oracle_rate_hmm), lab: "for a plain model handed the true rates", sub: `ours, without any labels: ${pct(B.pooled.exodia)}` },
+    { num: pct(B.pooled.always_mode, 0), lab: "by always guessing the most common count", sub: `a rolling-window estimate reaches ${pct(B.pooled.rolling_baseline, 0)}` },
+    { num: `${Math.min(...runs)}–${Math.max(...runs)}`, lab: "frames a bond count typically lasts", sub: `median per movie · about ${need[2]} needed to tell 3 from 4` },
+  ]);
+  $("runTxt").textContent = B.order.map(m => B.per_movie[m].median_run_frames).join(", ");
+  $("ceilTxt").textContent = `${pct(DOC.synthetic_ceiling.of_movie_oracle)} of the accuracy of a decoder that is handed the true rates, and ${pct(DOC.synthetic_ceiling.of_particle_ceiling_exact, 0)} of one that also knows every particle's individual rates and mobility`;
+  $("lomoTxt").textContent = `${Math.round(DOC.regime_lomo.accuracy * DOC.regime_lomo.n)} of ${DOC.regime_lomo.n} known-condition movies (${pct(DOC.regime_lomo.accuracy)})`;
+  $("confTxt").textContent = `${u.confAbove95} of 75 calls carry at least 95% probability (median ${pct(u.confMedian)}, lowest ${pct(u.confMin, 0)})`;
+  $("fiveTxt").textContent = `${u.exactFive} of 15`;
+  $("demoId").textContent = DM.movieId;
+  $("demoRows").textContent = B.per_movie[DM.movieId].rows.toLocaleString();
+}
+
+// ---------- Fig: example segments ----------
+function figExamples() {
+  const W = 480, H = 170, svg = svgIn($("figExamples"), W, H, "Three real track segments at 1, 3 and 6 bonds");
+  const ex = DM.examples, cw = W / ex.length;
+  let span = 0; ex.forEach(e => { span = Math.max(span, Math.max(...e.x) - Math.min(...e.x), Math.max(...e.y) - Math.min(...e.y)); });
+  const sc = (cw - 30) / span, hh = H - 34;
+  ex.forEach((e, j) => {
+    const cx = (Math.max(...e.x) + Math.min(...e.x)) / 2, cy = (Math.max(...e.y) + Math.min(...e.y)) / 2;
+    const X = v => cw * j + cw / 2 + (v - cx) * sc, Y = v => hh / 2 + 4 - (v - cy) * sc;
+    el("rect", { x: cw * j + 4, y: 0, width: cw - 8, height: hh + 8, rx: 8, fill: C.field }, svg);
+    el("path", { d: e.x.map((v, i) => (i ? "L" : "M") + X(v).toFixed(1) + "," + Y(e.y[i]).toFixed(1)).join(""), fill: "none",
+      stroke: C.ramp[e.k], "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const n = e.x.length - 1;
+    el("circle", { cx: X(e.x[n]), cy: Y(e.y[n]), r: 4.5, fill: C.ramp[e.k], stroke: C.field, "stroke-width": 2 }, svg);
+    el("text", { x: cw * j + cw / 2, y: H - 8, "text-anchor": "middle", fill: C.text, ...T12 }, svg, `${e.k} bond${e.k > 1 ? "s" : ""}`);
+  });
+  const bar = 1 * sc; el("rect", { x: 12, y: hh - 4, width: bar, height: 2, fill: C.text2 }, svg);
+  el("text", { x: 12, y: hh - 9, fill: C.text2, ...T11 }, svg, "1 µm");
+}
+
+// ---------- Fig: D(k) ----------
+let dkMovie = 0;
+function figDk() {
+  const mid = B.order[dkMovie], m = B.per_movie[mid], W = 520, H = 300, P = { l: 48, r: 16, t: 12, b: 38 };
+  const svg = svgIn($("figDk"), W, H, "Diffusion coefficient by bond count"), iw = W - P.l - P.r, ih = H - P.t - P.b;
+  const yMax = Math.max(...m.dk.map(d => Math.max(d.measured, d.model))) * 1.1;
+  const X = k => P.l + (k - 0.5) / m.N * iw, Y = v => P.t + ih - v / yMax * ih;
+  niceTicks(0, yMax / 1.1, 4).forEach(v => {
+    el("line", { x1: P.l, x2: P.l + iw, y1: Y(v), y2: Y(v), stroke: C.grid }, svg);
+    el("text", { x: P.l - 6, y: Y(v) + 4, "text-anchor": "end", fill: C.text2, ...T11 }, svg, v.toFixed(1));
+  });
+  el("line", { x1: P.l, x2: P.l + iw, y1: P.t + ih, y2: P.t + ih, stroke: C.axis }, svg);
+  el("text", { x: P.l + iw / 2, y: H - 4, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "bonds held, k");
+  el("text", { x: 12, y: P.t + ih / 2, "text-anchor": "middle", fill: C.text2, ...T11, transform: `rotate(-90 12 ${P.t + ih / 2})` }, svg, "D (µm²/s)");
+  // model curve (continuous in k)
+  let d = ""; for (let k = 1; k <= m.N + 1e-9; k += 0.05) d += (d ? "L" : "M") + X(k).toFixed(1) + "," + Y(1 / (1 / m.D_body + k / m.D_anchor)).toFixed(1);
+  el("path", { d, fill: "none", stroke: C.s[1], "stroke-width": 2 }, svg);
+  m.dk.forEach((p, i) => {
+    el("text", { x: X(p.k), y: P.t + ih + 15, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, p.k);
+    el("circle", { cx: X(p.k), cy: Y(p.measured), r: 5, fill: C.s[0], stroke: C.surface, "stroke-width": 2 }, svg);
+    if (i > 0) {
+      const r = m.dk[i - 1].measured / p.measured;
+      el("text", { x: (X(p.k) + X(p.k - 1)) / 2, y: Y((p.measured + m.dk[i - 1].measured) / 2) - 12, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "÷" + r.toFixed(2));
+    }
+    const hit = el("rect", { x: X(p.k) - iw / m.N / 2, y: P.t, width: iw / m.N, height: ih, fill: "transparent" }, svg);
+    hover(hit, () => `<b>${p.k} bond${p.k > 1 ? "s" : ""}</b> · movie ${mid}<br><span class="sw" style="background:${C.s[0]}"></span>measured: <b>${p.measured.toFixed(3)} µm²/s</b> (${p.n.toLocaleString()} steps)` +
+      `<br><span class="sw" style="background:${C.s[1]}"></span>drag law: <b>${p.model.toFixed(3)}</b> (${sgn(p.measured / p.model - 1)} off)`);
+  });
+  $("tblDk").innerHTML = `<tr><th>Bonds</th><th>Measured D</th><th>Drag law</th><th>Difference</th><th>Steps</th></tr>` +
+    m.dk.map(p => `<tr><td>${p.k}</td><td>${p.measured.toFixed(3)}</td><td>${p.model.toFixed(3)}</td><td>${sgn(p.measured / p.model - 1)}</td><td>${p.n.toLocaleString()}</td></tr>`).join("");
+}
+
+// ---------- Fig: HMM diagram ----------
+function figHmm() {
+  const W = 1000, H = 190, svg = svgIn($("figHmm"), W, H, "Hidden Markov model of bond counts"), N = 6;
+  const defs = el("defs", {}, svg);
+  const mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0L10,5L0,10z", fill: C.text2 }, mk);
+  const x0 = 210, dx = 125, cy = 78, r = 26, X = k => x0 + (k - 1) * dx;
+  el("rect", { x: 28, y: cy - 22, width: 100, height: 44, rx: 8, fill: "none", stroke: C.axis, "stroke-dasharray": "4 4" }, svg);
+  el("text", { x: 78, y: cy - 2, "text-anchor": "middle", fill: C.text2, ...T12 }, svg, "left the");
+  el("text", { x: 78, y: cy + 13, "text-anchor": "middle", fill: C.text2, ...T12 }, svg, "surface");
+  el("line", { x1: X(1) - r - 4, y1: cy, x2: 132, y2: cy, stroke: C.text2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
+  for (let k = 1; k <= N; k++) {
+    el("circle", { cx: X(k), cy, r, fill: C.ramp[k] }, svg);
+    const [cr, cg, cb] = hexToRgb(C.ramp[k]), lum = (0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255;
+    el("text", { x: X(k), y: cy + 6, "text-anchor": "middle", fill: lum > 0.5 ? "#191919" : "#ffffff", "font-size": 18, "font-weight": 600 }, svg, k);
+    if (k < N) {
+      el("path", { d: `M${X(k) + 18},${cy - 22} Q${X(k) + dx / 2},${cy - 52} ${X(k + 1) - 18},${cy - 22}`, fill: "none", stroke: C.text2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
+      el("path", { d: `M${X(k + 1) - 18},${cy + 22} Q${X(k) + dx / 2},${cy + 52} ${X(k) + 18},${cy + 22}`, fill: "none", stroke: C.text2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
+    }
+    // step-length glyph: bar proportional to sqrt(D)
+    const dkv = 1 / (1 / 2.13 + k / 0.57), len = Math.sqrt(dkv) * 70;
+    el("rect", { x: X(k) - len / 2, y: 152, width: len, height: 5, rx: 2.5, fill: C.ramp[k] }, svg);
+  }
+  el("text", { x: X(1) + dx / 2, y: cy - 50, "text-anchor": "middle", fill: C.text2, ...T12 }, svg, "gain: kon·(N−k)");
+  el("text", { x: X(1) + dx / 2, y: cy + 62, "text-anchor": "middle", fill: C.text2, ...T12 }, svg, "loss: kloss·k");
+  el("text", { x: 78, y: 158, "text-anchor": "middle", fill: C.text2, ...T12 }, svg, "typical step length");
+  el("text", { x: X(N) + 60, y: cy + 5, fill: C.text2, ...T12 }, svg, "bonds held");
+}
+
+// ---------- Fig: ladder ----------
+function figLadder() {
+  const P = B.pooled, per = m => B.per_movie[m];
+  const rows = [
+    { name: "Always guess the most common count", v: P.always_mode, each: B.order.map(m => per(m).always_mode) },
+    { name: "Rolling-window speed estimate", v: P.rolling_baseline, each: DOC.rolling_baseline.values },
+    { name: "Plain model handed the true rates", v: P.oracle_rate_hmm, each: DOC.oracle_rate_hmm.values },
+    { name: "Ours, src engine (no labels)", v: P.src, each: B.order.map(m => per(m).src.exact), ours: true },
+    { name: "Ours, Exodia engine (no labels, submitted)", v: P.exodia, each: B.order.map(m => per(m).exodia.exact), ours: true },
+  ];
+  const W = 520, rh = 46, Pd = { l: 8, r: 54, t: 6, b: 26 }, H = Pd.t + Pd.b + rh * rows.length;
+  const svg = svgIn($("figLadder"), W, H, "Share of bond counts exactly right by method"), iw = W - Pd.l - Pd.r, xMax = 0.7;
+  const X = v => Pd.l + v / xMax * iw;
+  [0, 0.2, 0.4, 0.6].forEach(v => {
+    el("line", { x1: X(v), x2: X(v), y1: Pd.t, y2: H - Pd.b, stroke: C.grid }, svg);
+    el("text", { x: X(v), y: H - 8, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, Math.round(v * 100) + "%");
+  });
+  rows.forEach((r, i) => {
+    const y = Pd.t + i * rh;
+    el("text", { x: Pd.l, y: y + 14, fill: C.text, ...T12, "font-weight": r.ours ? 600 : 400 }, svg, r.name);
+    const w = X(r.v) - Pd.l, bh = 16, by = y + 20, rr = 4;
+    el("path", { d: `M${Pd.l},${by}H${Pd.l + w - rr}Q${Pd.l + w},${by} ${Pd.l + w},${by + rr}V${by + bh - rr}Q${Pd.l + w},${by + bh} ${Pd.l + w - rr},${by + bh}H${Pd.l}Z`,
+      fill: r.ours ? C.s[0] : C.neutral }, svg);
+    el("text", { x: X(r.v) + 6, y: by + 12, fill: C.text, ...T12, "font-weight": 600 }, svg, pct(r.v));
+    const hit = el("rect", { x: 0, y, width: W, height: rh, fill: "transparent" }, svg);
+    hover(hit, () => `<b>${r.name}</b><br>all three movies: <b>${pct(r.v)}</b><br>` + B.order.map((m, j) => `${m}: ${pct(r.each[j])}`).join("<br>"));
+  });
+  $("tblLadder").innerHTML = `<tr><th>Method</th>${B.order.map(m => `<th>${m}</th>`).join("")}<th>All</th></tr>` +
+    rows.map(r => `<tr><td>${r.name}</td>${r.each.map(v => `<td>${pct(v)}</td>`).join("")}<td>${pct(r.v)}</td></tr>`).join("");
+}
+
+// ---------- Fig: confusion ----------
+function figConf() {
+  const cm = B.pooled.confusion, N = cm.length, W = 520, H = 330, P = { l: 62, t: 8, b: 40 };
+  const svg = svgIn($("figConf"), W, H, "Confusion matrix of true versus guessed bonds");
+  const cell = Math.min((W - P.l - 20) / N, (H - P.t - P.b) / N), ox = P.l + ((W - P.l - 20) - cell * N) / 2;
+  for (let a = 0; a < N; a++) {
+    const tot = cm[a].reduce((x, y) => x + y, 0);
+    for (let b = 0; b < N; b++) {
+      const v = cm[a][b] / tot, col = v > 0.002 ? C.heat(Math.sqrt(v)) : C.surface2;
+      const r = el("rect", { x: ox + b * cell + 1, y: P.t + a * cell + 1, width: cell - 2, height: cell - 2, rx: 3, fill: col }, svg);
+      const [cr, cg, cb] = hexToRgb(col), lum = (0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255;
+      if (v >= 0.005) el("text", { x: ox + (b + .5) * cell, y: P.t + (a + .5) * cell + 4, "text-anchor": "middle", fill: lum > 0.5 ? "#191919" : "#ffffff", ...T12, "pointer-events": "none" }, svg, Math.round(v * 100));
+      hover(r, () => `True <b>${a + 1}</b>, guessed <b>${b + 1}</b><br>${(v * 100).toFixed(1)}% of true-${a + 1} positions (${cm[a][b].toLocaleString()})`);
+    }
+    el("text", { x: ox - 8, y: P.t + (a + .5) * cell + 4, "text-anchor": "end", fill: C.text2, ...T11 }, svg, a + 1);
+    el("text", { x: ox + (a + .5) * cell, y: P.t + N * cell + 15, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, a + 1);
+  }
+  el("text", { x: ox + N * cell / 2, y: H - 6, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "guessed bonds");
+  const my = P.t + N * cell / 2; el("text", { x: ox - 34, y: my, "text-anchor": "middle", fill: C.text2, ...T11, transform: `rotate(-90 ${ox - 34} ${my})` }, svg, "true bonds");
+}
+
+// ---------- Fig: kinetics ----------
+function figKin() {
+  const params = [["kon", "kon"], ["koff", "koff"], ["kdig", "kdig"], ["D_anchor", "D_anchor"]], K = D.kinetics;
+  const W = 1000, rh = 52, P = { l: 96, r: 30, t: 8, b: 34 }, H = P.t + P.b + rh * params.length, lim = 0.08;
+  const svg = svgIn($("figKin"), W, H, "Estimated rates relative to true rates"), iw = W - P.l - P.r;
+  const X = v => P.l + (v + lim) / (2 * lim) * iw;
+  [-0.08, -0.04, 0, 0.04, 0.08].forEach(v => {
+    el("line", { x1: X(v), x2: X(v), y1: P.t, y2: H - P.b, stroke: v === 0 ? C.axis : C.grid, "stroke-width": v === 0 ? 1.5 : 1 }, svg);
+    el("text", { x: X(v), y: H - 16, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, v === 0 ? "exact" : sgn(v, 0));
+  });
+  el("text", { x: P.l + iw / 2, y: H - 2, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "estimate relative to truth");
+  params.forEach(([key, lab], i) => {
+    const y = P.t + i * rh + rh / 2;
+    if (i) el("line", { x1: P.l, x2: W - P.r, y1: y - rh / 2, y2: y - rh / 2, stroke: C.grid }, svg);
+    el("text", { x: P.l - 12, y: y + 4, "text-anchor": "end", fill: C.text, ...T12, "font-weight": 600 }, svg, lab);
+    K.forEach((m, j) => {
+      const t = m.truth[key], e = m.estimate[key], zero = t === 0;
+      const rel = zero ? 0 : e / t - 1, cy = y + (j - 1) * 11;
+      const c = el("circle", { cx: X(Math.max(-lim, Math.min(lim, rel))), cy, r: 6, fill: C.s[j], stroke: C.surface, "stroke-width": 2 }, svg);
+      if (zero) el("text", { x: X(0) + 12, y: cy + 4, fill: C.text2, ...T11 }, svg, e === 0 ? "true 0, estimated 0" : "true 0");
+      const hit = el("circle", { cx: c.getAttribute("cx"), cy, r: 12, fill: "transparent" }, svg);
+      hover(hit, () => `<b>${lab}</b> · movie ${m.movieId} (${m.particle})<br>estimate <b>${sig(e)}</b>, truth <b>${sig(t)}</b>` + (zero ? "" : `<br>${sgn(rel)} off`));
+    });
+  });
+  $("kinLegend").innerHTML = K.map((m, j) => `<span class="key"><i style="background:${C.s[j]}"></i>${m.movieId} (${m.particle}, ${m.condition})</span>`).join("");
+  $("tblKin").innerHTML = `<tr><th>Movie</th>${params.map(p => `<th>${p[1]} est.</th><th>true</th>`).join("")}</tr>` +
+    K.map(m => `<tr><td>${m.movieId}</td>${params.map(p => `<td>${sig(m.estimate[p[0]])}</td><td>${sig(m.truth[p[0]])}</td>`).join("")}</tr>`).join("");
+}
+
+// ---------- Fig: unseen strip ----------
+const UN = [["kon", "kon (1/s)"], ["kloss", "kloss = koff + kdig (1/s)"], ["D", "D_anchor (µm²/s)"]];
+let unIdx = 0;
+function figUnseen() {
+  const key = UN[unIdx][0], U = D.unseen, conds = U.conditions, W = 1000, H = 352, P = { l: 56, r: 12, t: 12, b: 64 };
+  const svg = svgIn($("figUnseen"), W, H, "Fitted values per condition for data and test movies"), iw = W - P.l - P.r, ih = H - P.t - P.b;
+  const vals = U.points.map(p => p[key]), lo = Math.log10(Math.min(...vals)) - 0.06, hi = Math.log10(Math.max(...vals)) + 0.06;
+  const Y = v => P.t + ih - (Math.log10(v) - lo) / (hi - lo) * ih, band = iw / conds.length;
+  let ticks = []; for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) [1, 2, 5].forEach(m => { const v = m * Math.pow(10, e); if (Math.log10(v) >= lo && Math.log10(v) <= hi) ticks.push(v); });
+  if (hi - lo < 0.7) ticks = niceTicks(Math.pow(10, lo), Math.pow(10, hi), 5).filter(v => v > 0);
+  ticks.forEach(v => {
+    el("line", { x1: P.l, x2: P.l + iw, y1: Y(v), y2: Y(v), stroke: C.grid }, svg);
+    el("text", { x: P.l - 6, y: Y(v) + 4, "text-anchor": "end", fill: C.text2, ...T11 }, svg, +v.toPrecision(2));
+  });
+  el("text", { x: 12, y: P.t + ih / 2, "text-anchor": "middle", fill: C.text2, ...T11, transform: `rotate(-90 12 ${P.t + ih / 2})` }, svg, UN[unIdx][1] + ", log scale");
+  conds.forEach((c, i) => {
+    const x0 = P.l + i * band;
+    if (i % 2 === 0) el("rect", { x: x0, y: P.t, width: band, height: ih, fill: C.surface2, opacity: 0.6 }, svg);
+    el("text", { x: x0 + band / 2, y: P.t + ih + 15, "text-anchor": "middle", fill: C.text, ...T11, "font-weight": 600 }, svg, c.id);
+    el("text", { x: x0 + band / 2, y: P.t + ih + 28, "text-anchor": "middle", fill: C.text2, "font-size": 10 }, svg, `${c.particle} N${c.N}`);
+    const x6 = (v, name) => v > 1.5 ? [`${name} ×${Math.round(v)}`] : v < 0.7 ? [`${name} ÷${Math.round(1 / v)}`] : [];
+    [...(c.dt !== 1 ? [`${c.dt} s/frame`] : []), ...(c.noise === "high" ? ["noisy"] : []), ...x6(c.conc, "phage"), ...x6(c.lps, "LPS")]
+      .forEach((t, q) => el("text", { x: x0 + band / 2, y: P.t + ih + 40 + q * 11, "text-anchor": "middle", fill: C.text2, "font-size": 10 }, svg, t));
+    ["data", "test"].forEach((set, s) => {
+      const pts = U.points.filter(p => p.c === c.id && p.set === set);
+      pts.forEach((p, j) => {
+        const cx = x0 + band * (s ? 0.68 : 0.32) + ((j % 3) - 1) * 4.5, cy = Y(p[key]);
+        el("circle", { cx, cy, r: 4.5, fill: C.s[s], stroke: C.surface, "stroke-width": 1.5 }, svg);
+        const hit = el("circle", { cx, cy, r: 9, fill: "transparent" }, svg);
+        hover(hit, () => `<b>${p.id}</b> · ${set === "data" ? "condition " + p.c + " (known)" : "test, predicted " + p.c + " (" + pct(p.conf, 0) + " sure)"}` +
+          `<br>${UN[unIdx][1]}: <b>${sig(p[key])}</b>`);
+      });
+    });
+  });
+  el("line", { x1: P.l, x2: P.l + iw, y1: P.t + ih, y2: P.t + ih, stroke: C.axis }, svg);
+}
+
+// ---------- Fig: frame rate ----------
+function figFrame() {
+  const rows = D.robustness.frameRate, W = 1000, rh = 26, P = { l: 372, r: 24, t: 26, b: 34 }, H = P.t + P.b + rh * rows.length + 14;
+  const svg = svgIn($("figFrame"), W, H, "Change in fitted rates with frame time"), iw = W - P.l - P.r, lo = -0.06, hi = 0.16;
+  const X = v => P.l + (v - lo) / (hi - lo) * iw;
+  [-0.05, 0, 0.05, 0.10, 0.15].forEach(v => {
+    el("line", { x1: X(v), x2: X(v), y1: P.t - 6, y2: H - P.b, stroke: v === 0 ? C.axis : C.grid, "stroke-width": v === 0 ? 1.5 : 1 }, svg);
+    el("text", { x: X(v), y: H - 16, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, v === 0 ? "no change" : sgn(v, 0));
+  });
+  el("text", { x: P.l + iw / 2, y: H - 2, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "change in fitted rate");
+  let y = P.t, lastGroup = null;
+  rows.forEach(r => {
+    if (lastGroup && r.group !== lastGroup) { y += 14; el("line", { x1: 0, x2: W - P.r, y1: y - 7, y2: y - 7, stroke: C.grid }, svg); }
+    lastGroup = r.group;
+    const cy = y + rh / 2;
+    el("text", { x: P.l - 12, y: cy + 4, "text-anchor": "end", fill: C.text, ...T12 }, svg, r.label);
+    [["kon", 0, -4], ["kloss", 1, 4]].forEach(([k, s, off]) => {
+      const se = r[k + "Se"];
+      if (se) el("line", { x1: X(r[k] - se), x2: X(r[k] + se), y1: cy + off, y2: cy + off, stroke: C.s[s], "stroke-width": 2, opacity: 0.55 }, svg);
+      el("circle", { cx: X(r[k]), cy: cy + off, r: 5, fill: C.s[s], stroke: C.surface, "stroke-width": 1.5 }, svg);
+    });
+    const hit = el("rect", { x: 0, y, width: W, height: rh, fill: "transparent" }, svg);
+    hover(hit, () => `<b>${r.label}</b><br><span class="sw" style="background:${C.s[0]}"></span>kon: <b>${sgn(r.kon)}</b>${r.konSe ? " ± " + (r.konSe * 100).toFixed(1) + "%" : ""}` +
+      `<br><span class="sw" style="background:${C.s[1]}"></span>kloss: <b>${sgn(r.kloss)}</b>${r.klossSe ? " ± " + (r.klossSe * 100).toFixed(1) + "%" : ""}` + (r.n ? `<br>${r.n} simulated movies` : ""));
+    y += rh;
+  });
+  const bl = D.robustness.blend, nd = DOC.neural_decoders_real, bt = DOC.blur_test;
+  const dis = Object.values(D.robustness.blendDisagree);
+  const both = r => [r.kon, r.kloss], real = rows.filter(r => r.group === "real");
+  const r1 = Math.max(...real.filter(r => r.frame === "1 s").flatMap(both).map(Math.abs));
+  const r5 = real.filter(r => r.frame === "5 s").flatMap(both), sy = Math.max(...rows.filter(r => r.group === "synthetic").flatMap(both).map(Math.abs));
+  const n02 = D.unseen.points.filter(q => D.unseen.conditions.find(c => c.id === q.c).dt < 1).length;
+  $("checkList").innerHTML = [
+    `<b>The 0.2 s movies are handled correctly.</b> They are fitted on a 1 s thinned copy to save time. A true 1 s refit agrees to within ${(Math.ceil(r1 * 1000) / 10).toFixed(1)}%. This matters for the ${n02} movies recorded at 0.2 s, a frame time none of the labelled examples has.`,
+    `<b>An open question at 5 s per frame.</b> Thinned to 5 s, two real movies give ${Math.round(Math.min(...r5) * 100)}–${Math.round(Math.max(...r5) * 100)}% higher rates. The engine itself is not the cause: on simulated movies the 5 s and 1 s fits agree within ${(Math.ceil(sy * 100))}%, with or without anchor wobble. Something in the real movies that our model leaves out is. We have not identified it and applied no correction.`,
+    `<b>Blending our two engines gives nothing.</b> They disagree on ${pct(Math.min(...dis), 0)}–${pct(Math.max(...dis), 0)} of positions, but the blend scores ${pct(bl.blend.share_exact, 2)} against ${pct(bl.exodia.share_exact, 2)} for the submitted engine alone.`,
+    `<b>Neural decoders did not beat the physics.</b> Five network and tree decoders trained on simulated movies scored ${pct(nd.worst)}–${pct(nd.best)} on the real labelled movies, below the model's ${pct(DOC.exodia_score_py.share_exact)}.`,
+    `<b>No motion blur.</b> The blur coefficient measured on the 0.2 s movies is ${bt.R.toFixed(4).replace("-", "−")} ± ${bt.se.toFixed(4)}; a camera that integrates over the frame would give ${bt.blur_value.toFixed(3)}. So positions are instantaneous and the model treats them that way.`,
+    `<b>The cutting rate is the least certain output.</b> Whether a movie has any cutting at all is a yes/no call worth far more score than a rate error, and the k<sub>off</sub> / k<sub>dig</sub> split leans on a prior (section 5).`,
+  ].map(t => `<li>${t}</li>`).join("");
+}
+
+// ---------- demo ----------
+function dec(b64, Type) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Type(u.buffer); }
+const R = (() => {
+  const fs = dec(DM.frameStart, Int32Array), n = fs[fs.length - 1], xi = dec(DM.x, Int16Array), yi = dec(DM.y, Int16Array);
+  const o = { n, fs, x: new Float32Array(n), y: new Float32Array(n), track: dec(DM.track, Uint16Array), truth: dec(DM.truth, Uint8Array), guess: DM.guess.map(g => dec(g, Uint8Array)) };
+  for (let i = 0; i < n; i++) { o.x[i] = xi[i] / DM.posScale; o.y[i] = yi[i] / DM.posScale; }
+  o.frame = new Int32Array(n); for (let f = 0; f < DM.nFrames; f++) for (let i = fs[f]; i < fs[f + 1]; i++) o.frame[i] = f;
+  let nT = 0; for (let i = 0; i < n; i++) nT = Math.max(nT, o.track[i] + 1);
+  o.prev = new Int32Array(n); const last = new Int32Array(nT).fill(-1);
+  for (let i = 0; i < n; i++) { const t = o.track[i]; o.prev[i] = last[t]; last[t] = i; }
+  return o;
+})();
+const st = { frame: 0, playing: false, speed: 60, snap: 0, hover: -1, visible: false };
+const TRAIL = 30, nF = DM.nFrames;
+const bounds = (() => {
+  const xs = [], ys = []; for (let i = 0; i < R.n; i += 17) { xs.push(R.x[i]); ys.push(R.y[i]); }
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+  const q = (a, p) => a[Math.floor(p * (a.length - 1))];
+  const x0 = Math.min(0, q(xs, .01)), x1 = Math.max(100, q(xs, .99)), y0 = Math.min(0, q(ys, .01)), y1 = Math.max(100, q(ys, .99));
+  const span = Math.max(x1 - x0, y1 - y0) * 1.04; return { x0: (x0 + x1) / 2 - span / 2, y0: (y0 + y1) / 2 - span / 2, span };
+})();
+function Panel(canvas, kind, statEl) {
+  const ctx = canvas.getContext("2d"); let W = 0, sc = 1;
+  const resize = () => { const r = canvas.getBoundingClientRect(), dpr = devicePixelRatio || 1; W = r.width; canvas.width = canvas.height = Math.round(W * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W / bounds.span; };
+  const px = x => (x - bounds.x0) * sc, py = y => W - (y - bounds.y0) * sc;
+  const kAt = i => kind === "truth" ? R.truth[i] : R.guess[st.snap][i];
+  function draw() {
+    if (!W) return;
+    const f = st.frame, N = DM.N;
+    ctx.fillStyle = C.field; ctx.fillRect(0, 0, W, W);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = C.axis; ctx.lineWidth = 1; ctx.strokeRect(px(0), py(100), 100 * sc, 100 * sc); ctx.setLineDash([]);
+    ctx.fillStyle = C.text2; ctx.fillRect(12, W - 16, 20 * sc, 2); ctx.font = "11px system-ui, sans-serif"; ctx.fillText("20 µm", 12, W - 22);
+    const NB = 3, paths = []; for (let k = 0; k <= N; k++) { paths.push([]); for (let b = 0; b < NB; b++) paths[k].push(new Path2D()); }
+    const f0 = Math.max(0, f - TRAIL);
+    for (let g = f0 + 1; g <= f; g++) {
+      const b = Math.min(NB - 1, Math.floor((g - f0) / (TRAIL + 1) * NB));
+      for (let i = R.fs[g]; i < R.fs[g + 1]; i++) { const p = R.prev[i]; if (p < 0 || R.frame[p] < f0) continue; const path = paths[kAt(i)][b]; path.moveTo(px(R.x[p]), py(R.y[p])); path.lineTo(px(R.x[i]), py(R.y[i])); }
+    }
+    ctx.lineWidth = 1.5; ctx.lineCap = "round"; const al = [0.15, 0.35, 0.7];
+    for (let k = 1; k <= N; k++) for (let b = 0; b < NB; b++) { ctx.globalAlpha = al[b]; ctx.strokeStyle = C.ramp[k]; ctx.stroke(paths[k][b]); }
+    ctx.globalAlpha = 1;
+    let n = 0, right = 0, ks = 0;
+    for (let i = R.fs[f]; i < R.fs[f + 1]; i++) {
+      const k = kAt(i), X = px(R.x[i]), Y = py(R.y[i]); n++; ks += k;
+      ctx.beginPath(); ctx.arc(X, Y, 4, 0, 6.2832); ctx.fillStyle = C.ramp[k]; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = C.field; ctx.stroke();
+      if (kind === "guess") { const ok = R.truth[i] === k; right += ok; if (!ok) { ctx.beginPath(); ctx.arc(X, Y, 7, 0, 6.2832); ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.stroke(); } }
+      if (i === st.hover) { ctx.beginPath(); ctx.arc(X, Y, 10, 0, 6.2832); ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+    statEl.textContent = kind === "truth" ? `${n} particles · mean ${n ? (ks / n).toFixed(2) : "–"} bonds` : `${right} of ${n} right in this frame`;
+  }
+  canvas.addEventListener("mousemove", ev => {
+    const r = canvas.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top; let best = -1, bd = 120;
+    for (let i = R.fs[st.frame]; i < R.fs[st.frame + 1]; i++) { const dx = px(R.x[i]) - mx, dy = py(R.y[i]) - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+    st.hover = best; if (best < 0) { hideTip(); drawAll(); return; }
+    showTip(ev, `<b>Track ${R.track[best] + 1}</b><br>True bonds: <b>${R.truth[best]}</b><br>Guess at ${DM.labels[st.snap]}: <b>${R.guess[st.snap][best]}</b>`); drawAll();
+  });
+  canvas.addEventListener("mouseleave", () => { st.hover = -1; hideTip(); drawAll(); });
+  canvas.addEventListener("click", togglePlay);
+  return { resize, draw };
+}
+const PL = Panel($("cvL"), "truth", $("statL")), PR = Panel($("cvR"), "guess", $("statR"));
+function drawAll() { PL.draw(); PR.draw(); }
+let setStepBtn = () => {}, learnChart = null, replayTimer = null;
+function setSnap(j) {
+  st.snap = j; setStepBtn(j);
+  $("guessTitle").textContent = `Pipeline's guess at ${DM.labels[j]} · ${pct(DM.exact[j])} right overall`;
+  if (learnChart) learnChart(j); drawAll();
+}
+function stopReplay() { if (replayTimer) { clearInterval(replayTimer); replayTimer = null; $("replay").textContent = "Replay"; } }
+$("replay").onclick = () => {
+  if (replayTimer) { stopReplay(); return; }
+  setSnap(0); $("replay").textContent = "Stop"; if (!st.playing) togglePlay();
+  replayTimer = setInterval(() => { if (st.snap >= DM.labels.length - 1) { stopReplay(); return; } setSnap(st.snap + 1); }, 1400);
+};
+function setFrame(f) {
+  st.frame = ((Math.round(f) % nF) + nF) % nF; $("scrub").value = st.frame;
+  const s = (st.frame + DM.frame0) * DM.dt; $("clock").textContent = `t = ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")} min`;
+  st.hover = -1; drawAll();
+}
+let lastT = null, acc = 0;
+function tick(ts) {
+  if (!st.playing) return;
+  if (lastT != null && st.visible) { acc += (ts - lastT) / 1000 * st.speed; const n = Math.floor(acc); if (n > 0) { acc -= n; setFrame(st.frame + n); } }
+  lastT = ts; requestAnimationFrame(tick);
+}
+function togglePlay() { st.playing = !st.playing; $("play").textContent = st.playing ? "Pause" : "Play"; if (st.playing) { lastT = null; requestAnimationFrame(tick); } }
+$("play").onclick = togglePlay;
+$("speed").onchange = e => st.speed = +e.target.value;
+$("scrub").max = nF - 1; $("scrub").oninput = e => setFrame(+e.target.value);
+new IntersectionObserver(es => { st.visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe($("demo"));
+
+function figLearn() {
+  const v = DM.curve.exact, n = v.length, W = 1000, H = 230, P = { l: 48, r: 150, t: 12, b: 34 };
+  const svg = svgIn($("figLearn"), W, H, "Share of exact bond guesses by learning step"), iw = W - P.l - P.r, ih = H - P.t - P.b;
+  const xOf = s => s === n - 1 ? s + 1.5 : s, xMax = xOf(n - 1), ex = DM.exact[DM.exact.length - 1];
+  const lo = 0.2, hi = Math.ceil(Math.max(ex, ...v) * 20) / 20 + 0.05, X = s => P.l + xOf(s) / xMax * iw, Y = y => P.t + ih - (y - lo) / (hi - lo) * ih;
+  niceTicks(lo, hi, 4).forEach(t => { el("line", { x1: P.l, x2: P.l + iw, y1: Y(t), y2: Y(t), stroke: C.grid }, svg); el("text", { x: P.l - 6, y: Y(t) + 4, "text-anchor": "end", fill: C.text2, ...T11 }, svg, Math.round(t * 100) + "%"); });
+  el("line", { x1: P.l, x2: P.l + iw, y1: P.t + ih, y2: P.t + ih, stroke: C.axis }, svg);
+  [0, 10, 20, 30, 40].filter(t => t <= n - 2).forEach(t => el("text", { x: X(t), y: P.t + ih + 15, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, t));
+  el("text", { x: X(n - 1), y: P.t + ih + 15, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "polish");
+  el("text", { x: P.l + iw / 2, y: H - 2, "text-anchor": "middle", fill: C.text2, ...T11 }, svg, "EM iteration of the src engine");
+  el("line", { x1: P.l, x2: P.l + iw, y1: Y(ex), y2: Y(ex), stroke: C.s[1], "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+  el("text", { x: P.l + iw + 8, y: Y(ex) - 16, fill: C.text, ...T12 }, svg, `Exodia, submitted`);
+  el("text", { x: P.l + iw + 8, y: Y(ex) - 2, fill: C.text2, ...T11 }, svg, pct(ex));
+  let d = ""; for (let s = 0; s < n - 1; s++) d += (s ? "L" : "M") + X(s).toFixed(1) + "," + Y(v[s]).toFixed(1);
+  el("path", { d, fill: "none", stroke: C.s[0], "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+  el("line", { x1: X(n - 2), y1: Y(v[n - 2]), x2: X(n - 1), y2: Y(v[n - 1]), stroke: C.s[0], "stroke-width": 2, "stroke-dasharray": "2 3" }, svg);
+  const ys = Math.max(Y(v[n - 1]) + 4, Y(ex) + 16);
+  el("text", { x: P.l + iw + 8, y: ys, fill: C.text, ...T12 }, svg, "src engine");
+  el("text", { x: P.l + iw + 8, y: ys + 14, fill: C.text2, ...T11 }, svg, pct(v[n - 1]));
+  const steps = [0, 1, 2, 4, 12, n - 2, n - 1];   // saved snapshots (see build.py)
+  const cur = el("line", { y1: P.t, y2: P.t + ih, stroke: C.text2, "stroke-dasharray": "2 3" }, svg);
+  const dot = el("circle", { r: 5.5, fill: C.s[0], stroke: C.surface, "stroke-width": 2 }, svg);
+  const hit = el("rect", { x: P.l - 8, y: P.t, width: iw + 16, height: ih, fill: "transparent", style: "cursor:pointer" }, svg);
+  const idxAt = ev => { const r = svg.getBoundingClientRect(), xv = ((ev.clientX - r.left) / r.width * W - P.l) / iw * xMax; let b = 0, bd = 1e9; for (let s = 0; s < n; s++) { const dd = Math.abs(xOf(s) - xv); if (dd < bd) { bd = dd; b = s; } } return b; };
+  hit.addEventListener("mousemove", ev => { const s = idxAt(ev); showTip(ev, `<b>${s === 0 ? "start" : s === n - 1 ? "after polish" : "EM " + s}</b><br>exactly right: <b>${pct(v[s])}</b>`); });
+  hit.addEventListener("mouseleave", hideTip);
+  hit.addEventListener("click", ev => { const s = idxAt(ev); let b = 0, bd = 1e9; steps.forEach((x, j) => { const dd = Math.abs(xOf(x) - xOf(s)); if (dd < bd) { bd = dd; b = j; } }); stopReplay(); setSnap(b); });
+  learnChart = j => {
+    if (j >= steps.length) { cur.setAttribute("visibility", "hidden"); dot.setAttribute("cx", P.l + iw); dot.setAttribute("cy", Y(ex)); dot.setAttribute("fill", C.s[1]); return; }
+    const s = steps[j]; cur.setAttribute("visibility", "visible"); cur.setAttribute("x1", X(s)); cur.setAttribute("x2", X(s));
+    dot.setAttribute("cx", X(s)); dot.setAttribute("cy", Y(v[s])); dot.setAttribute("fill", C.s[0]);
+  };
+  learnChart(st.snap);
+}
+function buildRamp() {
+  const r = $("ramp"); r.innerHTML = "";
+  for (let k = 1; k <= DM.N; k++) { const d = document.createElement("div"); d.style.background = C.ramp[k]; const s = document.createElement("span"); s.textContent = k; d.appendChild(s); r.appendChild(d); }
+}
+
+// ---------- assemble ----------
+function renderAll() {
+  readColours(); buildTiles(); figExamples(); figDk(); figHmm(); figLadder(); figConf(); figKin(); figUnseen(); figFrame();
+  buildRamp(); PL.resize(); PR.resize(); figLearn(); drawAll();
+}
+segButtons($("dkSeg"), B.order.map(m => `${m} (${B.per_movie[m].particle})`), j => { dkMovie = j; figDk(); });
+segButtons($("unSeg"), UN.map(u => u[1]), j => { unIdx = j; figUnseen(); });
+setStepBtn = segButtons($("stepSeg"), DM.labels, j => { stopReplay(); setSnap(j); });
+$("theme").onclick = () => {
+  const dark = getComputedStyle(document.querySelector(".viz-root")).colorScheme.includes("dark");
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark"); renderAll();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+addEventListener("resize", () => { PL.resize(); PR.resize(); drawAll(); });
+renderAll();
+setSnap(0); setFrame(300); togglePlay();
+})();
+</script>
+</body>
+</html>
