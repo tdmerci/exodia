@@ -19,3 +19,6 @@ submission/
 *.json.tmp
 results/*/raw/
 results_summaries.tgz
+
+# generated learning pages and fit traces
+viz/out/

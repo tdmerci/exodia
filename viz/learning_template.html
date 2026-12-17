@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the pipeline reads a movie</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --surface-2: #f4f4f4;
+  --field-bg: #fbfbfb;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e6e6e6;
+  --axis: #bdbdbd;
+  --neutral-mark: #9a9a9a;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --ramp: #84b9f3,#6aabf1,#519ced,#338ced,#257de0,#2370cd,#1b64be,#1757ac,#0f4a96,#0e3d7e;
+  --heat: #eef5fe,#cce3fd,#9dc8f7,#6aabf1,#338ced,#2370cd,#1757ac,#0e3d7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #232323; --field-bg: #111111;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #303030; --axis: #555555;
+    --neutral-mark: #8a8a8a; --series-1: #338ced; --series-2: #e76624;
+    --ramp: #1757ac,#1b64be,#2370cd,#257de0,#338ced,#519ced,#6aabf1,#84b9f3,#9dc8f7,#cce3fd;
+    --heat: #1d2633,#0f4a96,#1757ac,#2370cd,#338ced,#6aabf1,#9dc8f7,#cce3fd;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919; --surface-2: #232323; --field-bg: #111111;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #303030; --axis: #555555;
+  --neutral-mark: #8a8a8a; --series-1: #338ced; --series-2: #e76624;
+  --ramp: #1757ac,#1b64be,#2370cd,#257de0,#338ced,#519ced,#6aabf1,#84b9f3,#9dc8f7,#cce3fd;
+  --heat: #1d2633,#0f4a96,#1757ac,#2370cd,#338ced,#6aabf1,#9dc8f7,#cce3fd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  background: var(--surface-1); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh; padding: 20px 24px 40px;
+}
+.wrap { max-width: 1280px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; font-weight: 600; }
+h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+.sub, .muted { color: var(--text-secondary); }
+.sub { margin: 4px 0 6px; }
+.known { margin: 0 0 14px; font-size: 13px; }
+.known b { font-weight: 600; }
+a { color: var(--series-1); }
+code { font-size: 12px; }
+.controls {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 12px; background: var(--surface-2); border-radius: 8px; margin-bottom: 10px;
+}
+.controls label { color: var(--text-secondary); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.controls .lead { font-weight: 600; color: var(--text-primary); font-size: 13px; min-width: 92px; }
+button, select {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+}
+button.primary { min-width: 76px; font-weight: 600; }
+input[type=range] { accent-color: var(--series-1); }
+#scrub { flex: 1 1 260px; }
+#clock { font-variant-numeric: tabular-nums; min-width: 170px; text-align: right; }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; flex: 1 1 400px; }
+.steps button { padding: 3px 9px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.steps button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.panel canvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 8px; background: var(--field-bg); cursor: crosshair; }
+.panel .cap { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+.panel .stat { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: 13px; text-align: right; }
+.legend { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.ramp { display: flex; gap: 2px; }
+.ramp div { width: 22px; height: 12px; border-radius: 3px; position: relative; }
+.ramp span { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--text-secondary); }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; margin-top: 26px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 6px; }
+.minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.minis h3 { font-size: 12px; font-weight: 600; margin: 0; }
+.tip {
+  position: fixed; pointer-events: none; z-index: 10; display: none;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tip b { font-weight: 600; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.notes { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; font-size: 13px; }
+.notes p { margin: 0 0 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 500; }
+details { margin-top: 24px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+details .scroll { max-height: 360px; overflow: auto; margin-top: 8px; }
+@media (max-width: 900px) { .panels, .charts, .notes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <h1 id="title">Movie</h1>
+    <div><a href="index.html">All movies</a> &nbsp; <button id="theme" type="button" title="Toggle light / dark">Theme</button></div>
+  </header>
+  <p class="sub" id="subtitle"></p>
+  <p class="known" id="known"></p>
+
+  <div class="controls">
+    <span class="lead">Movie</span>
+    <button id="play" class="primary" type="button">Play</button>
+    <label>Speed <select id="speed">
+      <option value="10">10 frames/s</option><option value="30">30 frames/s</option>
+      <option value="60" selected>60 frames/s</option><option value="150">150 frames/s</option>
+      <option value="400">400 frames/s</option></select></label>
+    <label>Trail <select id="trail">
+      <option value="0">none</option><option value="10">10 frames</option>
+      <option value="30" selected>30 frames</option><option value="100">100 frames</option></select></label>
+    <input id="scrub" type="range" min="0" value="0" step="1" aria-label="Frame">
+    <span id="clock"></span>
+  </div>
+  <div class="controls">
+    <span class="lead">Learning step</span>
+    <button id="replay" class="primary" type="button">Replay learning</button>
+    <div class="steps" id="steps" role="group" aria-label="Learning step"></div>
+    <label id="lblWrong"><input type="checkbox" id="wrong" checked> Ring wrong guesses</label>
+    <label><input type="checkbox" id="fade"> Fade uncertain guesses</label>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="cap"><div><h2>Recorded data</h2><span class="muted" id="capReal"></span></div><div class="stat" id="statReal"></div></div>
+      <canvas id="cvReal"></canvas>
+    </div>
+    <div class="panel">
+      <div class="cap"><div><h2 id="guessTitle">Pipeline's guess</h2><span class="muted" id="capGuess"></span></div><div class="stat" id="statGuess"></div></div>
+      <canvas id="cvGuess"></canvas>
+    </div>
+  </div>
+  <div class="legend">
+    <span>Bonds held</span><div class="ramp" id="ramp"></div>
+    <span style="margin-left:22px" id="legendNote"></span>
+  </div>
+
+  <div class="charts">
+    <div class="chart"><h2>How well the model explains the movie</h2><p class="desc">Log-likelihood gained per position since the start. Each EM step can only raise it; the polish finishes the climb. Click a point to show that step.</p><div id="chLL"></div></div>
+    <div class="chart"><h2 id="qTitle"></h2><p class="desc" id="qDesc"></p><div id="chQ"></div></div>
+    <div class="chart"><h2>Learned rates</h2><p class="desc" id="rDesc"></p><div class="minis" id="chRates"></div></div>
+    <div class="chart"><h2 id="mTitle"></h2><p class="desc" id="mDesc"></p><div id="chM"></div></div>
+  </div>
+
+  <div class="notes">
+    <div><h2>The pipeline's answer for this movie</h2><table id="tblAnswer"></table><p class="muted" id="answerNote" style="margin-top:8px"></p></div>
+    <div><h2>What the pipeline does</h2><div class="muted" id="howto"></div></div>
+  </div>
+  <details><summary>Data table (every learning step)</summary><div class="scroll"><table id="tblSteps"></table></div></details>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+(function () {
+"use strict";
+const M = D.meta, N = M.N, ST = D.steps, SN = D.snaps, nSteps = ST.length;
+const DT = M.dt * M.stride, nF = M.nDisplay;
+const hasTruth = D.rows.truth != null, hasKin = M.truthKinetics != null;
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+
+// ---------- decode ----------
+function dec(b64, Type) {
+  const s = atob(b64), u = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return new Type(u.buffer);
+}
+const R = (() => {
+  const P = D.rows, fs = dec(P.frameStart, Int32Array), n = fs[fs.length - 1];
+  const xi = dec(P.x, Int16Array), yi = dec(P.y, Int16Array);
+  const o = { n, fs, x: new Float32Array(n), y: new Float32Array(n), track: dec(P.track, Uint16Array),
+              truth: hasTruth ? dec(P.truth, Uint8Array) : null,
+              guess: P.guess.map(g => dec(g, Uint8Array)), conf: P.conf.map(c => dec(c, Uint8Array)) };
+  for (let i = 0; i < n; i++) { o.x[i] = xi[i] / M.posScale; o.y[i] = yi[i] / M.posScale; }
+  o.frame = new Int32Array(n);
+  for (let f = 0; f < nF; f++) for (let i = fs[f]; i < fs[f + 1]; i++) o.frame[i] = f;
+  let nT = 0; for (let i = 0; i < n; i++) if (o.track[i] + 1 > nT) nT = o.track[i] + 1;
+  o.prev = new Int32Array(n); const last = new Int32Array(nT).fill(-1);
+  o.tLen = new Int32Array(nT); o.tFirst = new Int32Array(nT).fill(-1);
+  for (let i = 0; i < n; i++) {
+    const t = o.track[i]; o.prev[i] = last[t]; last[t] = i; o.tLen[t]++;
+    if (o.tFirst[t] < 0) o.tFirst[t] = o.frame[i];
+  }
+  o.tLast = last;
+  return o;
+})();
+
+// ---------- colours ----------
+let C = {};
+const hexToRgb = h => { h = h.trim().replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const rgbToHex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+function interp(stops, t) {
+  const p = t * (stops.length - 1), a = Math.floor(p), b = Math.min(a + 1, stops.length - 1), u = p - a;
+  return rgbToHex(stops[a].map((v, j) => v + (stops[b][j] - v) * u));
+}
+function readColours() {
+  const cs = getComputedStyle(document.querySelector(".viz-root"));
+  const g = k => cs.getPropertyValue(k).trim();
+  const stops = g("--ramp").split(",").map(hexToRgb), heat = g("--heat").split(",").map(hexToRgb);
+  const ramp = [null];
+  for (let k = 1; k <= N; k++) ramp.push(interp(stops, N === 1 ? 1 : (k - 1) / (N - 1)));
+  C = { ramp, heat: t => interp(heat, Math.max(0, Math.min(1, t))), heatStops: heat,
+        surface: g("--surface-1"), surface2: g("--surface-2"), field: g("--field-bg"), text: g("--text-primary"),
+        text2: g("--text-secondary"), grid: g("--grid"), axis: g("--axis"), neutral: g("--neutral-mark"),
+        s1: g("--series-1"), s2: g("--series-2") };
+}
+
+// ---------- state ----------
+const state = { frame: 0, playing: false, speed: 60, trail: 30, snap: 0, wrong: true, fade: false, hover: null };
+const fmtT = f => { const s = f * DT; const m = Math.floor(s / 60); return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`; };
+const fmt = (v, d = 2) => v == null ? "–" : (+v).toFixed(d);
+const sig = v => v == null ? "–" : (v === 0 ? "0" : (+v).toPrecision(3));
+const pct = (v, d = 1) => v == null ? "–" : (v * 100).toFixed(d) + "%";
+const stepName = s => s === 0 ? "start" : (s === nSteps - 1 ? "polished" : `EM ${s}`);
+
+// ---------- world bounds ----------
+const bounds = (() => {
+  const xs = [], ys = [];
+  for (let i = 0; i < R.n; i += 23) { xs.push(R.x[i]); ys.push(R.y[i]); }
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+  const q = (a, p) => a[Math.min(a.length - 1, Math.max(0, Math.floor(p * a.length)))];
+  const x0 = Math.min(0, q(xs, .01)), x1 = Math.max(100, q(xs, .99));
+  const y0 = Math.min(0, q(ys, .01)), y1 = Math.max(100, q(ys, .99));
+  const span = Math.max(x1 - x0, y1 - y0) * 1.04;
+  return { x0: (x0 + x1) / 2 - span / 2, y0: (y0 + y1) / 2 - span / 2, span };
+})();
+
+// ---------- canvas panels ----------
+// kind: "truth" (left) or "guess" (right)
+function Panel(canvas, kind, statEl) {
+  const ctx = canvas.getContext("2d");
+  let W = 0, scale = 1;
+  function resize() {
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    W = r.width; canvas.width = Math.round(W * dpr); canvas.height = Math.round(W * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); scale = W / bounds.span;
+  }
+  const px = x => (x - bounds.x0) * scale, py = y => W - (y - bounds.y0) * scale;
+  const kAt = i => kind === "truth" ? (hasTruth ? R.truth[i] : 0) : R.guess[state.snap][i];
+  const colour = k => k === 0 ? C.neutral : C.ramp[k];
+  const alphaAt = i => {
+    if (kind !== "guess" || !state.fade) return 1;
+    const c = R.conf[state.snap][i] / 255;
+    return 0.15 + 0.85 * Math.max(0, (c - 1 / N) / (1 - 1 / N));
+  };
+  function draw() {
+    const f = state.frame, T = state.trail;
+    ctx.fillStyle = C.field; ctx.fillRect(0, 0, W, W);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
+    ctx.strokeRect(px(0), py(100), 100 * scale, 100 * scale); ctx.setLineDash([]);
+    ctx.fillStyle = C.text2; ctx.fillRect(12, W - 16, 20 * scale, 2);
+    ctx.font = "11px system-ui, sans-serif"; ctx.fillText("20 µm", 12, W - 22);
+    if (T > 0) {
+      const NB = 4, paths = [];
+      for (let k = 0; k <= N; k++) { paths.push([]); for (let b = 0; b < NB; b++) paths[k].push(new Path2D()); }
+      const f0 = Math.max(0, f - T);
+      for (let g = f0 + 1; g <= f; g++) {
+        const b = Math.min(NB - 1, Math.floor((g - f0) / (T + 1) * NB));
+        for (let i = R.fs[g]; i < R.fs[g + 1]; i++) {
+          const p = R.prev[i];
+          if (p < 0 || R.frame[p] < f0) continue;
+          const path = paths[kAt(i)][b];
+          path.moveTo(px(R.x[p]), py(R.y[p])); path.lineTo(px(R.x[i]), py(R.y[i]));
+        }
+      }
+      ctx.lineWidth = 1.5; ctx.lineCap = "round";
+      const alphas = [0.12, 0.25, 0.45, 0.75];
+      for (let k = 0; k <= N; k++) for (let b = 0; b < NB; b++) {
+        ctx.globalAlpha = alphas[b]; ctx.strokeStyle = colour(k); ctx.stroke(paths[k][b]);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (state.hover) {
+      const pts = []; for (let i = R.tLast[state.hover.track]; i >= 0; i = R.prev[i]) pts.push(i);
+      ctx.beginPath();
+      pts.reverse().forEach((i, j) => j ? ctx.lineTo(px(R.x[i]), py(R.y[i])) : ctx.moveTo(px(R.x[i]), py(R.y[i])));
+      ctx.strokeStyle = C.text; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    let n = 0, ksum = 0, nRight = 0;
+    for (let i = R.fs[f]; i < R.fs[f + 1]; i++) {
+      const k = kAt(i); n++; ksum += k;
+      const X = px(R.x[i]), Y = py(R.y[i]);
+      ctx.globalAlpha = alphaAt(i);
+      ctx.beginPath(); ctx.arc(X, Y, 4, 0, 2 * Math.PI);
+      ctx.fillStyle = colour(k); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = C.field; ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (kind === "guess" && hasTruth) {
+        const ok = R.truth[i] === k; nRight += ok;
+        if (!ok && state.wrong) { ctx.beginPath(); ctx.arc(X, Y, 7, 0, 2 * Math.PI); ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.stroke(); }
+      }
+    }
+    if (state.hover && state.hover.row >= 0) {
+      const i = state.hover.row;
+      ctx.beginPath(); ctx.arc(px(R.x[i]), py(R.y[i]), 9, 0, 2 * Math.PI); ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.stroke();
+    }
+    if (kind === "truth") statEl.textContent = hasTruth ? `${n} particles · mean ${n ? (ksum / n).toFixed(2) : "–"} bonds` : `${n} particles`;
+    else statEl.textContent = `mean ${n ? (ksum / n).toFixed(2) : "–"} bonds` + (hasTruth && n ? ` · ${nRight} of ${n} right` : "");
+  }
+  function hit(ev) {
+    const r = canvas.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = -1, bd = 100;
+    for (let i = R.fs[state.frame]; i < R.fs[state.frame + 1]; i++) {
+      const dx = px(R.x[i]) - mx, dy = py(R.y[i]) - my, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  canvas.addEventListener("mousemove", ev => {
+    const i = hit(ev);
+    if (i < 0) { if (state.hover) { state.hover = null; drawAll(); } tip.style.display = "none"; return; }
+    const t = R.track[i]; state.hover = { track: t, row: i };
+    const g = R.guess[state.snap][i], c = R.conf[state.snap][i] / 255;
+    const lines = [`<b>Track ${t + 1}</b>`];
+    if (hasTruth) lines.push(`True bonds: <b>${R.truth[i]}</b>`);
+    lines.push(`Guess at ${D.snapLabels[state.snap]}: <b>${g}</b> (${Math.round(c * 100)}% sure of the most likely count)`);
+    lines.push(`On surface ${((state.frame - R.tFirst[t]) * DT).toFixed(0)} s so far`);
+    showTip(ev, lines.join("<br>")); drawAll();
+  });
+  canvas.addEventListener("mouseleave", () => { state.hover = null; tip.style.display = "none"; drawAll(); });
+  canvas.addEventListener("click", () => togglePlay());
+  return { resize, draw };
+}
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const PL = Panel($("cvReal"), "truth", $("statReal")), PG = Panel($("cvGuess"), "guess", $("statGuess"));
+
+// ---------- SVG helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceTicks(lo, hi, n = 4) {
+  if (!(hi > lo)) return [lo];
+  const step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(12));
+  return out;
+}
+// x positions: EM steps at their index, polished one slot to the right of the last EM step
+const xOf = s => s === nSteps - 1 ? s + 1.5 : s;
+const xMax = xOf(nSteps - 1);
+
+// Step chart. series: [{name, color, values (per step), dash}], o: {W,H,pad,yFmt,vFmt,refs:[{v,label}],yMin,yMax,aria,legend}
+function stepChart(host, series, o) {
+  host.innerHTML = "";
+  const W = o.W || 600, H = o.H || 240, P = o.pad || { l: 52, r: 18, t: 10, b: 30 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria }, host);
+  const iw = W - P.l - P.r, ih = H - P.t - P.b;
+  const vals = series.flatMap(s => s.values.filter(v => v != null)).concat((o.refs || []).map(r => r.v));
+  let lo = o.yMin != null ? o.yMin : Math.min(...vals), hi = o.yMax != null ? o.yMax : Math.max(...vals);
+  if (o.yMin == null) { const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad; }
+  else if (o.yMax == null) hi += (hi - lo) * 0.08 || 1;
+  const X = x => P.l + x / xMax * iw, Y = v => P.t + ih - (v - lo) / (hi - lo) * ih;
+  niceTicks(lo, hi, o.nTicks || 4).forEach(v => {
+    if (v < lo - 1e-12 || v > hi + 1e-12) return;
+    el("line", { x1: P.l, x2: P.l + iw, y1: Y(v), y2: Y(v), stroke: C.grid }, svg);
+    el("text", { x: P.l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: C.text2 }, svg).textContent = o.yFmt ? o.yFmt(v) : v;
+  });
+  el("line", { x1: P.l, x2: P.l + iw, y1: P.t + ih, y2: P.t + ih, stroke: C.axis }, svg);
+  const ticks = niceTicks(0, nSteps - 2, o.W && o.W < 300 ? 2 : 5).filter(v => Number.isInteger(v) && v <= nSteps - 2);
+  ticks.forEach(v => el("text", { x: X(v), y: P.t + ih + 15, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = v);
+  el("text", { x: X(xMax), y: P.t + ih + 15, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = "P";
+  if (!o.small) el("text", { x: P.l + iw / 2, y: H - 1, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = "EM iteration (P = after polish)";
+  (o.refs || []).forEach(r => {
+    el("line", { x1: P.l, x2: P.l + iw, y1: Y(r.v), y2: Y(r.v), stroke: C.text2, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    el("text", { x: P.l + iw - 2, y: Y(r.v) - 5, "text-anchor": "end", "font-size": 11, fill: C.text2 }, svg).textContent = r.label;
+  });
+  const snapMarks = [];
+  series.forEach(s => {
+    let d = "";
+    s.values.forEach((v, i) => { if (v == null) return; d += (d ? (i === nSteps - 1 ? "M" : "L") : "M") + X(xOf(i)).toFixed(1) + "," + Y(v).toFixed(1); });
+    // connect last EM -> polished with a dotted segment (the polish is a different optimiser)
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": s.dash ? "5 4" : "none" }, svg);
+    const a = s.values[nSteps - 2], b = s.values[nSteps - 1];
+    if (a != null && b != null)
+      el("line", { x1: X(xOf(nSteps - 2)), y1: Y(a), x2: X(xOf(nSteps - 1)), y2: Y(b), stroke: s.color, "stroke-width": 2, "stroke-dasharray": "2 3" }, svg);
+    if (b != null) el("circle", { cx: X(xOf(nSteps - 1)), cy: Y(b), r: 4, fill: s.color, stroke: C.surface, "stroke-width": 2 }, svg);
+  });
+  if (o.legend && series.length > 1) series.forEach((s, j) => {
+    const y = P.t + 8 + j * 15, x = P.l + 10;
+    el("line", { x1: x, x2: x + 16, y1: y, y2: y, stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash ? "4 3" : "none" }, svg);
+    el("text", { x: x + 22, y: y + 4, "font-size": 11, fill: C.text }, svg).textContent = s.name;
+  });
+  const cur = el("line", { y1: P.t, y2: P.t + ih, stroke: C.text2, "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
+  const curDots = series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: C.surface, "stroke-width": 2, visibility: "hidden" }, svg));
+  const hov = el("line", { y1: P.t, y2: P.t + ih, stroke: C.axis, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: P.l - 6, y: P.t, width: iw + 12, height: ih, fill: "transparent", style: "cursor:pointer" }, svg);
+  const idxAt = ev => {
+    const r = svg.getBoundingClientRect(), xv = ((ev.clientX - r.left) / r.width * W - P.l) / iw * xMax;
+    let best = 0, bd = Infinity; for (let i = 0; i < nSteps; i++) { const d = Math.abs(xOf(i) - xv); if (d < bd) { bd = d; best = i; } }
+    return best;
+  };
+  hit.addEventListener("mousemove", ev => {
+    const i = idxAt(ev), x = X(xOf(i));
+    hov.setAttribute("x1", x); hov.setAttribute("x2", x); hov.setAttribute("visibility", "visible");
+    const rows = series.map(s => s.values[i] == null ? "" : `<span class="sw" style="background:${s.color}"></span>${s.name}: <b>${o.vFmt ? o.vFmt(s.values[i]) : s.values[i]}</b>`).filter(Boolean);
+    (o.refs || []).forEach(r => rows.push(`${r.label}: <b>${o.vFmt ? o.vFmt(r.v) : r.v}</b>`));
+    const shown = SN.includes(i) ? "" : `<br><span style="opacity:.7">click shows the nearest saved step</span>`;
+    showTip(ev, `<b>${stepName(i)}</b><br>` + rows.join("<br>") + shown);
+  });
+  hit.addEventListener("mouseleave", () => { hov.setAttribute("visibility", "hidden"); tip.style.display = "none"; });
+  hit.addEventListener("click", ev => {
+    const i = idxAt(ev); let best = 0, bd = Infinity;
+    SN.forEach((s, j) => { const d = Math.abs(xOf(s) - xOf(i)); if (d < bd) { bd = d; best = j; } });
+    setSnap(best);
+  });
+  return {
+    setStep(s) {
+      const x = X(xOf(s)); cur.setAttribute("x1", x); cur.setAttribute("x2", x);
+      series.forEach((ser, j) => { const v = ser.values[s]; if (v == null) return; curDots[j].setAttribute("cx", x); curDots[j].setAttribute("cy", Y(v)); curDots[j].setAttribute("visibility", "visible"); });
+    }
+  };
+}
+
+// ---------- charts ----------
+let charts = [];
+function buildCharts() {
+  charts = [];
+  const ll0 = ST[0].loglik;
+  charts.push(stepChart($("chLL"), [{ name: "gain", color: C.s1, values: ST.map(s => (s.loglik - ll0) / M.nRows) }],
+    { aria: "Log-likelihood gain per position", yMin: 0, yFmt: v => v.toFixed(3), vFmt: v => v.toFixed(4) + " per position" }));
+
+  if (hasTruth) {
+    $("qTitle").textContent = "How many bond guesses are right";
+    $("qDesc").textContent = "Share of all positions whose guessed bond count equals the true one. The truth is never shown to the pipeline.";
+    charts.push(stepChart($("chQ"), [{ name: "exactly right", color: C.s1, values: ST.map(s => s.share_exact) }],
+      { aria: "Share of exact bond guesses", yFmt: v => Math.round(v * 100) + "%", vFmt: v => pct(v), nTicks: 4 }));
+  } else {
+    $("qTitle").textContent = "How much the guess still moves";
+    $("qDesc").textContent = "Share of positions whose guessed bond count changed since the previous step. No true bonds exist for this movie, so this shows the guess settling, not its accuracy.";
+    charts.push(stepChart($("chQ"), [{ name: "changed", color: C.s1, values: ST.map(s => s.changed) }],
+      { aria: "Share of guesses changed per step", yMin: 0, yFmt: v => Math.round(v * 100) + "%", vFmt: v => pct(v) }));
+  }
+
+  // learned rates: small multiples, one axis each
+  const host = $("chRates"); host.innerHTML = "";
+  const tk = M.truthKinetics;
+  const defs = [
+    { key: "kon", title: "kon (1/s)", truth: tk ? tk.kon : null },
+    { key: "kloss", title: "kloss = koff + kdig (1/s)", truth: tk ? tk.koff + tk.kdig : null },
+    { key: "D_anchor", title: "D_anchor (µm²/s)", truth: tk ? tk.D_anchor : null },
+  ];
+  defs.forEach(d => {
+    const box = document.createElement("div"); const h = document.createElement("h3"); h.textContent = d.title;
+    const c = document.createElement("div"); box.appendChild(h); box.appendChild(c); host.appendChild(box);
+    charts.push(stepChart(c, [{ name: "learned", color: C.s1, values: ST.map(s => s[d.key]) }],
+      { aria: d.title, W: 240, H: 190, pad: { l: 50, r: 8, t: 8, b: 22 }, small: true,
+        refs: d.truth != null ? [{ v: d.truth, label: "truth" }] : [], yFmt: v => sig(v), vFmt: v => sig(v), nTicks: 3 }));
+  });
+  $("rDesc").textContent = hasKin
+    ? "The pipeline's rates at each step; the dashed line is the true value, hidden from the pipeline."
+    : "The pipeline's rates at each step. No true rates exist for this movie.";
+  buildMatrix();
+  syncStep();
+}
+function buildMatrix() {
+  const host = $("chM"); host.innerHTML = "";
+  const W = 600, H = 300;
+  if (hasTruth) {
+    $("mTitle").textContent = `True vs guessed bonds at ${D.snapLabels[state.snap]}`;
+    $("mDesc").textContent = "Each row is a true bond count; cells show where its positions were guessed (row %). A perfect guess fills the diagonal.";
+    const cm = D.confusion[state.snap];
+    const P = { l: 70, r: 20, t: 8, b: 40 }, cell = Math.min((W - P.l - P.r) / N, (H - P.t - P.b) / N);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Confusion matrix" }, host);
+    const ox = P.l + ((W - P.l - P.r) - cell * N) / 2;
+    for (let a = 0; a < N; a++) {
+      const tot = cm[a].reduce((x, y) => x + y, 0);
+      for (let b = 0; b < N; b++) {
+        const v = tot ? cm[a][b] / tot : 0;
+        const r = el("rect", { x: ox + b * cell + 1, y: P.t + a * cell + 1, width: cell - 2, height: cell - 2, rx: 3,
+          fill: v > 0 ? C.heat(Math.sqrt(v)) : C.surface2 }, svg);
+        if (N <= 8) {
+          const [cr, cg, cb] = hexToRgb(v > 0 ? C.heat(Math.sqrt(v)) : C.surface2);
+          const lum = (0.2126 * cr + 0.7152 * cg + 0.0722 * cb) / 255;  // pick the ink by the cell's own lightness
+          el("text", { x: ox + (b + .5) * cell, y: P.t + (a + .5) * cell + 4, "text-anchor": "middle", "font-size": 11,
+            fill: lum > 0.5 ? "#191919" : "#ffffff" }, svg).textContent = v >= 0.005 ? Math.round(v * 100) : "";
+        }
+        r.addEventListener("mousemove", ev => showTip(ev, `True <b>${a + 1}</b>, guessed <b>${b + 1}</b><br>${(v * 100).toFixed(1)}% of true-${a + 1} positions (${cm[a][b].toLocaleString()})`));
+        r.addEventListener("mouseleave", () => tip.style.display = "none");
+      }
+      el("text", { x: ox - 8, y: P.t + (a + .5) * cell + 4, "text-anchor": "end", "font-size": 11, fill: C.text2 }, svg).textContent = a + 1;
+    }
+    for (let b = 0; b < N; b++) el("text", { x: ox + (b + .5) * cell, y: P.t + N * cell + 15, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = b + 1;
+    el("text", { x: ox + N * cell / 2, y: H - 4, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = "guessed bonds";
+    el("text", { x: 14, y: P.t + N * cell / 2, "font-size": 11, fill: C.text2, transform: `rotate(-90 14 ${P.t + N * cell / 2})`, "text-anchor": "middle" }, svg).textContent = "true bonds";
+  } else {
+    $("mTitle").textContent = `Guessed bond mix at ${D.snapLabels[state.snap]}`;
+    $("mDesc").textContent = "Share of all positions at each guessed bond count. The outline shows the polished final guess.";
+    const occ = ST[SN[state.snap]].occupancy, fin = ST[nSteps - 1].occupancy;
+    const tot = occ.reduce((a, b) => a + b, 0), totF = fin.reduce((a, b) => a + b, 0);
+    const v = occ.map(x => x / tot), vf = fin.map(x => x / totF);
+    const P = { l: 46, r: 12, t: 10, b: 34 }, iw = W - P.l - P.r, ih = H - P.t - P.b;
+    const yMax = Math.max(...v, ...vf) * 1.1, Y = t => P.t + ih - t / yMax * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Guessed bond mix" }, host);
+    niceTicks(0, yMax / 1.1, 4).forEach(t => {
+      el("line", { x1: P.l, x2: P.l + iw, y1: Y(t), y2: Y(t), stroke: C.grid }, svg);
+      el("text", { x: P.l - 6, y: Y(t) + 4, "text-anchor": "end", "font-size": 11, fill: C.text2 }, svg).textContent = Math.round(t * 100) + "%";
+    });
+    const band = iw / N, bw = Math.min(34, band - 4);
+    for (let k = 0; k < N; k++) {
+      const x = P.l + band * k + (band - bw) / 2, y = Y(v[k]), h = P.t + ih - y, r = Math.min(4, bw / 2, h);
+      const p = el("path", { d: `M${x},${P.t + ih}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${P.t + ih}Z`, fill: C.ramp[k + 1] }, svg);
+      el("line", { x1: x - 2, x2: x + bw + 2, y1: Y(vf[k]), y2: Y(vf[k]), stroke: C.text, "stroke-width": 2 }, svg);
+      const hb = el("rect", { x: P.l + band * k, y: P.t, width: band, height: ih, fill: "transparent" }, svg);
+      hb.addEventListener("mousemove", ev => { p.setAttribute("opacity", .8); showTip(ev, `<b>${k + 1} bond${k ? "s" : ""}</b><br>${D.snapLabels[state.snap]}: <b>${pct(v[k])}</b><br>polished: <b>${pct(vf[k])}</b>`); });
+      hb.addEventListener("mouseleave", () => { p.removeAttribute("opacity"); tip.style.display = "none"; });
+      if (N <= 8 || k % 3 === 0 || k === N - 1)
+        el("text", { x: x + bw / 2, y: P.t + ih + 15, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = k + 1;
+    }
+    el("line", { x1: P.l, x2: P.l + iw, y1: P.t + ih, y2: P.t + ih, stroke: C.axis }, svg);
+    el("text", { x: P.l + iw / 2, y: H - 2, "text-anchor": "middle", "font-size": 11, fill: C.text2 }, svg).textContent = "guessed bonds";
+  }
+}
+function syncStep() { charts.forEach(c => c.setStep(SN[state.snap])); }
+
+// ---------- text ----------
+function buildText() {
+  $("title").textContent = `Movie ${M.movieId}`;
+  $("subtitle").textContent = [
+    M.split, `${M.nTracks} tracks`, `${M.nRows.toLocaleString()} positions`, `dt = ${M.dt} s`,
+    `${M.nFrames} frames` + (M.stride > 1 ? ` (player shows every ${M.stride}th)` : ""), `label fraction ${fmt(M.labelFraction, 3)}`,
+  ].join(" · ");
+  let known;
+  if (M.split === "examples_bonds") known = `<b>True bond counts known.</b> They are hidden from the pipeline and used here only to score its guesses. Condition ${M.condition} (${M.particle}, N = ${N}) is given.`;
+  else if (M.split === "examples_kinetics") known = `<b>True kinetic rates known</b>, no true bond counts. The rates are hidden from the pipeline and used here only to score it. Condition ${M.condition} (${M.particle}, N = ${N}) is given.`;
+  else {
+    const probs = M.probs ? Object.entries(M.probs).sort((a, b) => b[1] - a[1]).map(([c, p]) => `${c} ${Math.round(p * 100)}%`).join(", ") : "";
+    known = `<b>Unseen movie: nothing is known.</b> The pipeline first guessed its condition from movie-level statistics: <b>${M.condition}</b> (${probs}), so ${M.particle}, N = ${N}` + (M.kdigZero ? ", no LPS digestion." : ", LPS digestion active.");
+  }
+  $("known").innerHTML = known;
+  $("capReal").textContent = hasTruth ? "colour: true bonds (hidden from the pipeline)" : "no true bond counts for this movie";
+  $("lblWrong").style.display = hasTruth ? "" : "none";
+
+  const a = M.answer, t = M.truthKinetics;
+  const err = (x, y) => (x > 0 && y > 0) ? Math.abs(Math.log10(x / y)).toFixed(3) : (x === 0 && y === 0 ? "0" : "–");
+  const rows = [["kon (1/s)", "kon"], ["koff (1/s)", "koff"], ["kdig (1/s)", "kdig"], ["D_anchor (µm²/s)", "D_anchor"]];
+  $("tblAnswer").innerHTML = `<tr><th>Rate</th><th>Pipeline</th>${t ? "<th>Truth</th><th>|log10 error|</th>" : ""}</tr>` +
+    rows.map(([lab, k]) => `<tr><td>${lab}</td><td>${sig(a[k])}</td>${t ? `<td>${sig(t[k])}</td><td>${err(a[k], t[k])}</td>` : ""}</tr>`).join("") +
+    (hasTruth ? `<tr><td>Bond guesses exactly right</td><td>${pct(ST[nSteps - 1].share_exact)}</td></tr><tr><td>Mean bond error</td><td>${fmt(ST[nSteps - 1].mae, 3)}</td></tr>` : "");
+  $("answerNote").textContent = "kon and D_anchor come straight from the fit. The fit learns only the total loss rate kloss; the pipeline splits it as " +
+    (M.kdigZero ? "kdig = 0 because this condition shows no digestion." : "kdig = 0.64 × kloss, koff = 0.36 × kloss, the production rule in src.kdig.") +
+    ` Fit time ${Math.round(M.seconds)} s: ${M.nEm} EM steps` + (M.polishEvals ? `, then ${M.polishEvals} likelihood evaluations in the polish.` : ".");
+  $("howto").innerHTML =
+    `<p>This is the production <code>src</code> engine, rerun with a recorder attached. It never sees true bonds or rates. It fits one movie at a time from positions alone.</p>` +
+    `<p><b>Model.</b> A hidden Markov model: each particle holds k bonds (1 to N), gains one at kon·(N−k), loses one at kloss·k, and leaves at k = 0. ` +
+    `With k bonds it diffuses with 1/D(k) = 1/D_body + k/D_anchor, so each step's length is evidence about k. Each track also gets its own random mobility factor.</p>` +
+    `<p><b>Learning (EM).</b> Start from rough rates read off the step sizes. <i>E-step:</i> with the current rates, compute for every position the probability of each bond count, from the whole track before and after it; the guess shown is the rounded posterior mean. ` +
+    `<i>M-step:</i> re-estimate kon, kloss, D_anchor and the localisation noise from those probabilities. Repeat (up to 40 times). ` +
+    `<b>Polish:</b> EM creeps along a ridge where higher D_anchor and more bonds explain the same motion, so a direct L-BFGS climb of the same likelihood finishes the job.</p>`;
+  $("legendNote").textContent = "Fewer bonds diffuse faster. Dashed square: the 100 µm field where particles land. Hover a particle to trace its track.";
+
+  const h = ["Step", "Log-lik gain / position", hasTruth ? "Exactly right" : "Changed", hasTruth ? "Mean error" : null, "kon", "kloss", "D_anchor", "σ (µm)"].filter(Boolean);
+  $("tblSteps").innerHTML = `<tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>` + ST.map((s, i) =>
+    `<tr><td>${stepName(i)}</td><td>${((s.loglik - ST[0].loglik) / M.nRows).toFixed(4)}</td><td>${pct(hasTruth ? s.share_exact : s.changed)}</td>` +
+    (hasTruth ? `<td>${fmt(s.mae, 3)}</td>` : "") + `<td>${sig(s.kon)}</td><td>${sig(s.kloss)}</td><td>${sig(s.D_anchor)}</td><td>${sig(s.sigma)}</td></tr>`).join("");
+}
+function buildLegend() {
+  const r = $("ramp"); r.innerHTML = "";
+  const labelled = N <= 8 ? null : new Set([1, 6, 12, N]);
+  for (let k = 1; k <= N; k++) {
+    const d = document.createElement("div"); d.style.background = C.ramp[k]; d.title = `${k} bond${k > 1 ? "s" : ""}`;
+    if (N > 8) d.style.width = "12px";
+    if (!labelled || labelled.has(k)) { const s = document.createElement("span"); s.textContent = k; d.appendChild(s); }
+    r.appendChild(d);
+  }
+}
+
+// ---------- learning-step controls ----------
+const stepsHost = $("steps");
+D.snapLabels.forEach((lab, j) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
+  b.onclick = () => { stopReplay(); setSnap(j); };
+  stepsHost.appendChild(b);
+});
+function setSnap(j) {
+  state.snap = j;
+  [...stepsHost.children].forEach((b, i) => b.setAttribute("aria-pressed", i === j ? "true" : "false"));
+  const s = ST[SN[j]];
+  $("guessTitle").textContent = `Pipeline's guess at ${D.snapLabels[j]}`;
+  $("capGuess").textContent = hasTruth ? `${pct(s.share_exact)} of all positions right at this step` : `colour: guessed bonds`;
+  buildMatrix(); syncStep(); drawAll();
+}
+let replayTimer = null;
+function stopReplay() { if (replayTimer) { clearInterval(replayTimer); replayTimer = null; $("replay").textContent = "Replay learning"; } }
+$("replay").onclick = () => {
+  if (replayTimer) { stopReplay(); return; }
+  setSnap(0); $("replay").textContent = "Stop";
+  replayTimer = setInterval(() => { if (state.snap >= SN.length - 1) { stopReplay(); return; } setSnap(state.snap + 1); }, 1100);
+};
+$("wrong").onchange = e => { state.wrong = e.target.checked; drawAll(); };
+$("fade").onchange = e => { state.fade = e.target.checked; drawAll(); };
+
+// ---------- movie controls ----------
+$("speed").onchange = e => state.speed = +e.target.value;
+$("trail").onchange = e => { state.trail = +e.target.value; drawAll(); };
+const scrub = $("scrub"); scrub.max = nF - 1;
+scrub.oninput = () => setFrame(+scrub.value);
+$("play").onclick = togglePlay;
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" && e.target.type === "checkbox") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") setFrame(state.frame + (e.shiftKey ? 60 : 1));
+  if (e.code === "ArrowLeft") setFrame(state.frame - (e.shiftKey ? 60 : 1));
+  if (e.code === "ArrowUp") { e.preventDefault(); stopReplay(); setSnap(Math.min(SN.length - 1, state.snap + 1)); }
+  if (e.code === "ArrowDown") { e.preventDefault(); stopReplay(); setSnap(Math.max(0, state.snap - 1)); }
+});
+function togglePlay() {
+  state.playing = !state.playing; $("play").textContent = state.playing ? "Pause" : "Play";
+  if (state.playing) { if (state.frame >= nF - 1) setFrame(0); lastT = null; requestAnimationFrame(tick); }
+}
+function setFrame(f) {
+  state.frame = Math.max(0, Math.min(nF - 1, Math.round(f)));
+  scrub.value = state.frame;
+  $("clock").textContent = `frame ${state.frame * M.stride} · t = ${fmtT(state.frame)} / ${fmtT(nF - 1)}`;
+  if (state.hover) { state.hover = null; tip.style.display = "none"; }
+  drawAll();
+}
+let lastT = null, acc = 0;
+function tick(ts) {
+  if (!state.playing) return;
+  if (lastT != null) {
+    acc += (ts - lastT) / 1000 * state.speed;
+    const step = Math.floor(acc);
+    if (step > 0) { acc -= step; setFrame(state.frame + step); }
+    if (state.frame >= nF - 1) { togglePlay(); return; }
+  }
+  lastT = ts; requestAnimationFrame(tick);
+}
+function drawAll() { PL.draw(); PG.draw(); }
+function renderAll() { readColours(); PL.resize(); PG.resize(); buildLegend(); buildCharts(); drawAll(); }
+$("theme").onclick = () => {
+  const dark = getComputedStyle(document.querySelector(".viz-root")).colorScheme.includes("dark");
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark"); renderAll();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+addEventListener("resize", () => { PL.resize(); PG.resize(); drawAll(); });
+
+buildText();
+renderAll();
+setSnap(0);
+setFrame(Math.min(nF - 1, Math.round(900 / DT)));
+})();
+</script>
+</body>
+</html>
