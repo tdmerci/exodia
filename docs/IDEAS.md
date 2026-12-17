@@ -3,7 +3,7 @@
 Written after merging `main-v2` and scoring the Exodia engine on the six example movies (see
 [HANDOVER.md](HANDOVER.md) for the numbers). Each item says what it would improve and what is
 already known about it. Items marked *Done* or *Tested* were carried out on 16–17 Dec, either in the
-checks below or in the Exodia-Max sweep on the ILSB server ([experiments/ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md));
+checks below or in the Exodia-Max sweep on the ILSB server ([experiments/ilsb_max_opt/README.md](../experiments/ilsb_max_opt/README.md));
 everything else is still open.
 
 ## Tested on 17 Dec

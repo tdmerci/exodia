@@ -30,20 +30,20 @@ Bayes decoding.
 |---|---|
 | `params_data.csv`, `params_test.csv` | submission parameter files (`kon`, `koff`, `kdig`, `D_anchor`) |
 | `test_regimes_diagnostic.csv` | predicted condition, N, phage, confidence and activity call per test movie |
-| `cache/exodia/` | the 150 cached fits and decode markers written by the runner |
 | `logs/` | full-run log and example-movie log with the `score.py` numbers |
 
-The 150 bond files (580 MB, one per movie: `track_id, frame, bonds`) are kept off `main` so a
-clone stays small. They are archived on GitHub under the ref `refs/archive/exodia-full-run`
-(commit `84e3594`), which a normal clone does not download. To get them:
+The 150 bond files (580 MB, one per movie: `track_id, frame, bonds`) and per-movie pickle fit
+caches (`cache/exodia/`) are kept off `main` so a clone stays small. The bond files are archived
+on GitHub under the ref `refs/archive/exodia-full-run` (commit `84e3594`), which a normal clone
+does not download. To get them:
 
 ```bash
 git fetch origin refs/archive/exodia-full-run:refs/archive/exodia-full-run
 git checkout refs/archive/exodia-full-run -- results/exodia_full_run/bonds
 ```
 
-They can also be regenerated from the cached fits by rerunning the command above with
-`--out-dir` pointing at a copy of this folder.
+They can also be regenerated locally by running `exodia --mode full --engine exodia --out-dir <out>`
+(or `--engine exodia-max` for the submitted Exodia-Max build).
 
 ## Open points on the cut-or-not calls
 

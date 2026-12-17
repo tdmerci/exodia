@@ -1,12 +1,12 @@
 # Handover — 17 Dec 2026, final state
 
-This file is the status snapshot of the repository after the submission. See [README.md](README.md) for the overview, [experiments/ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md) for how the submission was built, [experiments/EXPERIMENTS.md](experiments/EXPERIMENTS.md) for the experiment rounds behind the Exodia engine, and [IDEAS.md](IDEAS.md) for what is left to try.
+This file is the status snapshot of the repository after the submission. See [README.md](../README.md) for the overview, [experiments/ilsb_max_opt/README.md](../experiments/ilsb_max_opt/README.md) for how the submission was built, [experiments/EXPERIMENTS.md](../experiments/EXPERIMENTS.md) for the experiment rounds behind the Exodia engine, and [IDEAS.md](IDEAS.md) for what is left to try.
 
 ## Current State
 
-- **`main` is the only branch.** All work branches were merged or archived on 17 Dec; unmerged ones are kept as tags `archive/claude/*`, and the first full Exodia run's bond files under the ref `refs/archive/exodia-full-run` (see [results/exodia_full_run/README.md](results/exodia_full_run/README.md)). **24/24 tests pass** (`py -3.13 -E -m pytest -q`).
+- **`main` is the only branch.** All work branches were merged or archived on 17 Dec; unmerged ones are kept as tags `archive/claude/*`, and the first full Exodia run's bond files under the ref `refs/archive/exodia-full-run` (see [results/exodia_full_run/README.md](../results/exodia_full_run/README.md)). **24/24 tests pass** (`py -3.13 -E -m pytest -q`).
 - **Final submission: Exodia-Max.** 150 movies, 56,212,606 bond positions, `pipeline/validate.py`: `valid: true`, 0 errors, 0 warnings. Built on the ILSB server by `experiments/ilsb_max_opt/build_exodia_max.py` on top of the full Exodia run; the full folder is on the server (path in the ILSB README), and its `params_data.csv`, `params_test.csv` and `test_regimes_diagnostic.csv` are mirrored in `experiments/ilsb_max_opt/submission_summary/`.
-- **Presentation:** [presentation/index.html](presentation/index.html), one self-contained interactive page, rebuilt by `py -3.13 -E -m presentation.build`. The static figures in `figures/` and the per-movie learning pages from `viz/learning_player.py` (written to `viz/out/`, gitignored) are supporting material.
+- **Presentation:** [presentation/index.html](../presentation/index.html), one self-contained interactive page, rebuilt by `py -3.13 -E -m presentation.build`. The static figures in `figures/` and the per-movie learning pages from `viz/learning_player.py` (written to `viz/out/`, gitignored) are supporting material.
 - **Engines:**
 
   | | `src/` engine (Timur) | Exodia engine (`pipeline/`, Gregor's solver) |
@@ -71,7 +71,7 @@ Exodia calls both `kdig = 0` movies (`BWPU3Z`, `FZKVZK`) inactive from their own
 
 ## What Exodia-Max changed relative to the full Exodia run
 
-Details and numbers in [experiments/ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md).
+Details and numbers in [experiments/ilsb_max_opt/README.md](../experiments/ilsb_max_opt/README.md).
 
 1. **Bonds:** finer 9×3×3 second-pass quadrature and calibrated Bayes decoding (`lam = 1.5`, `T = 1.0`). Better on both held-out synthetic movies and the real examples (`0.56681 / 0.46154 → 0.56693 / 0.46148`); 629,482 positions (1.12%) changed.
 2. **Regime identification:** hybrid HMM / physics tie-break with soft optimal-transport assignment, 97.3% (73/75) LOMO. Test movies per condition: 5 in 13 of 15 conditions (C06 6, C09 4), up from 10 of 15. `276F6K` moved from C04 to C12, `D3AN1V` and `JBIFLD` from C09 to C05.

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "EXODIA: Explicit O-antigen Diffusion Inference of Anchors"
+message: "If you use this software or dataset analysis in your research, please cite it as below."
+type: software
+authors:
+  - family-names: Demerci
+    given-names: Timur
+    affiliation: TU Wien
+  - family-names: Samonig
+    given-names: Gregor
+    affiliation: TU Wien
+repository-code: "https://github.com/tdmerci/hackathon13"
+url: "https://github.com/tdmerci/hackathon13"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-17"
+keywords:
+  - single-particle tracking
+  - multivalent binding kinetics
+  - bacteriophage P22
+  - bacteriophage 9NA
+  - continuous-time hidden Markov model
+  - adaptive Gauss-Hermite quadrature
+  - empirical Bayes
+abstract: >-
+  EXODIA (Explicit O-antigen Diffusion Inference of Anchors) is an unsupervised
+  statistical-physics inference library for recovering simultaneous multivalent
+  phage-LPS bond counts k(t) and single-molecule binding, dissociation, enzymatic
+  cleavage, and anchor-diffusion kinetics (kon, koff, kdig, D_anchor) from 2D
+  single-particle tracking trajectories on supported lipid bilayers.

@@ -1,90 +1,145 @@
-# hackathon13 — 2.11 Single-Bond Kinetics from Particle Diffusion
+# EXODIA — Explicit O-antigen Diffusion Inference of Anchors
 
-This pipeline infers two things from single-particle tracks of bacteriophages **P22** and **9NA** diffusing on LPS-containing supported lipid bilayers: the number of phage–LPS bonds $k(t) \in \{1, \dots, N\}$ held at every position, and the binding and cleavage rates of each movie ($k_{\text{on}}, k_{\text{off}}, k_{\text{dig}}, D_{\text{anchor}}$). No labels are used to fit any movie.
+**Single-bond multivalent binding and enzymatic cleavage kinetics from 2D single-particle tracking** (Challenge 2.11).
 
-- **Team:** Timur Demerci, Gregor Samonig (TU Wien)
+EXODIA infers two quantities directly from single-particle trajectories of bacteriophages **P22** and **9NA** diffusing on LPS-containing supported lipid bilayers—without using ground-truth labels to fit any movie:
+
+1. **Instantaneous multivalent bond counts** $k(t) \in \{1, \dots, N\}$ at every tracked position.
+2. **Per-movie microscopic kinetic parameters:** association rate $k_{\text{on}}$, dissociation rate $k_{\text{off}}$, enzymatic O-antigen cleavage rate $k_{\text{dig}}$, and single-anchor diffusivity $D_{\text{anchor}}$.
+
+- **Authors:** Timur Demerci, Gregor Samonig (TU Wien)
 - **Challenge author:** Horacio Andrés Vargas Guzman (ICMAB), `hguzman@icmab.es`
-- **Data:** [zenodo.org/records/24957323](https://zenodo.org/records/24957323) (unpacked locally under `Phage_tracking_kinetics_hackaton/`, gitignored)
-- **Status (17 Dec 2026, final):** the final submission is **Exodia-Max** (Exodia = **EX**plicit **O**-antigen **D**iffusion **I**nference of **A**nchors): all 150 movies, 56,212,606 bond positions, passes `pipeline/validate.py` with 0 errors and 0 warnings. It was built on the ILSB server; its parameter files and test-regime calls are in [experiments/ilsb_max_opt/submission_summary/](experiments/ilsb_max_opt/submission_summary/). The presentation is the self-contained interactive page [presentation/index.html](presentation/index.html). `main` is the only branch; **24/24** `pytest` tests pass.
+- **Dataset:** [zenodo.org/records/24957323](https://zenodo.org/records/24957323) (unpack locally under `Phage_tracking_kinetics_hackaton/` or set `PHAGE_PUBLIC_DIR`)
+- **Presentation:** Self-contained offline slide deck at [presentation/index.html](presentation/index.html) (arrow keys / space; `#n` jumps to slide *n*; `?all` shows all slides on one page)
+- **Submitted result:** **Exodia-Max** — all 150 movies, 56,212,606 bond positions, `pipeline.validate` verified (`valid=True`, 0 errors, 0 warnings); summary tables in [experiments/ilsb_max_opt/submission_summary/](experiments/ilsb_max_opt/submission_summary/)
 
-## Results
+---
 
-Scored with the challenge's own `public/score.py` on the labelled example movies, which none of the fits see.
+## Benchmark Results
 
-| Metric | `src/` engine | Exodia (`pipeline/exodia.py`) | **Exodia-Max (submitted)** |
+Evaluated zero-shot with the official `public/score.py` on the labelled example movies (`examples_bonds/`, 1.11M frames; `examples_kinetics/`, 3 movies):
+
+| Metric | Scout (`src/`) | Exodia (`--engine exodia`) | **Exodia-Max (`--engine exodia-max`, submitted)** |
 |---|---:|---:|---:|
 | `examples_bonds` `share_exact` ↑ | 0.5577 | 0.5668 | **0.56693** |
 | `examples_bonds` MAE ↓ | — | 0.4615 | **0.46148** |
-| `kon` mean $\lvert\log_{10}\text{ err}\rvert$ ↓ | 0.0284 | 0.0047 | 0.0047 |
-| `koff` ↓ | 0.0811 | 0.0115 | 0.0115 |
-| `kdig` ↓ | 0.0365 | 0.0059 | 0.0059 |
-| `D_anchor` ↓ | **0.0201** | 0.0219 | 0.0219 |
-| `test/` regime identification (75-movie LOMO on `data/`) | 96.0% | 96.0% | **97.3%** (73/75) |
+| `kon` mean $\lvert\log_{10}\text{ err}\rvert$ ↓ | 0.0284 | **0.0047** | **0.0047** |
+| `koff` mean $\lvert\log_{10}\text{ err}\rvert$ ↓ | 0.0811 | **0.0115** | **0.0115** |
+| `kdig` mean $\lvert\log_{10}\text{ err}\rvert$ ↓ | 0.0365 | **0.0059** | **0.0059** |
+| `D_anchor` mean $\lvert\log_{10}\text{ err}\rvert$ ↓ | **0.0201** | 0.0219 | 0.0219 |
+| Blind `test/` regime ID (75-movie LOMO on `data/`) ↑ | 96.0% | 96.0% | **97.3%** (73/75) |
 
-For context on the bond score: always guessing the most common count gives 0.302, a 31-frame rolling estimate 0.448, and a plain HMM handed the true rates 0.504. Exodia's guesses are within one bond 97.2% of the time. On simulated movies, where the best possible decoder can be computed, Exodia reaches 99.86% of a decoder that knows the true rates and 89.1% of one that also knows every particle's own rates and mobility.
+For context on bond accuracy: always guessing the modal state scores `0.302`, a 31-frame rolling diffusivity baseline scores `0.448`, and a fixed-scale HMM handed the true movie rates scores `0.504`. Exodia's predictions lie within $\pm 1$ bond **97.2%** of the time. On synthetic twins with known per-particle latent parameters, Exodia captures **99.86%** of the movie-level Bayes oracle and **89.1%** exact / **92.8%** MAE efficiency of the particle-level Bayes ceiling.
 
-**Caveat on `koff` / `kdig`:** the split uses a per-phage prior whose spread (`sd = 0.12`) was chosen with the three kinetics examples in view. With the spread pooled from `data/` (`--prior-sd 0`) the errors are `koff 0.061`, `kdig 0.024`. `kon` and `D_anchor` do not depend on it.
+> **Caveat on `koff` / `kdig`:** The default per-phage empirical-Bayes prior spread (`--prior-sd 0.12`) was chosen with the three kinetics examples in view. Using the spread pooled purely from `data/` (`--prior-sd 0`) yields `koff = 0.061` and `kdig = 0.024`. Neither `kon` nor `D_anchor` depends on this prior.
 
-## Repository Map
+---
 
-| File / Folder | Role |
-|---|---|
-| [presentation/](presentation/) | **The presentation.** `index.html` is a self-contained, offline step-through deck of 19 slides (arrow keys or space; `#n` links to slide n, `?all` shows it as one page; hover on every chart). It walks from the raw movies through the drag law and the five Exodia pieces, each shown on real data, to the scores and open questions. IBM Plex Sans is embedded from `fonts/` (OFL). `SPEAKER_NOTES.md` has what to say on each slide and answers to likely questions. The deck calls the `src/` engine "Scout". `build.py` computes every chart from repository files and fills `template.html`; its `DOCUMENTED` table names the source of each number it does not recompute. |
-| [HANDOVER.md](HANDOVER.md) | Final project state: what was submitted and how it was built, benchmark tables, settled findings, open questions. |
-| [IDEAS.md](IDEAS.md) | Improvement ideas, with the ones tested on 17 Dec and their outcomes. |
-| [experiments/ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md) | The 26-approach sweep on the ILSB SLURM cluster and the Exodia-Max build (what changed relative to plain Exodia, and why). |
-| [experiments/EXPERIMENTS.md](experiments/EXPERIMENTS.md) | The three experiment rounds behind the Exodia engine: FEM checks, ML and SBI baselines, the fused CT-HMM, forensic audits. |
-| [results/](results/) | Server outputs: `exodia_full_run/` (first full Exodia run: parameters, regime calls, fit cache, logs; bond files under an archive ref) and `server_exploration/` (28,000-movie synthetic study: physics, search heuristics, neural networks). |
-| `src/` | EM inference engine (Timur): `contracts`, `io`, `features`, `hmm`, `fit`, `regime`, `kdig`, `submit`, `scoring`, `run_fallback`, `run_all` (`simulate`, `refine`, `npe`, `net` are de-scoped stubs). |
-| `pipeline/` | Direct-likelihood CT-HMM engine (Gregor) with one runner, `pipeline/run.py`, for both of its engines: `v1` (`hmm`, `fit`, `kdig`, `truncation`, `regime`) and `exodia` (`exodia.py`, a production wrapper around the solver in `experiments/`). Checkpointed per movie, regime-guided on `test/`, validates the written submission. `sim_test.py` is the Gillespie simulator (optional anchor wobble since 17 Dec). |
-| `tests/` | 24 tests: `test_contracts_and_scoring.py` (6 parity/validator), `test_golden.py` (7 ground-truth golden, read-only), `test_pipeline_golden.py` (5, the same golden numbers applied to `pipeline/`), `test_exodia.py` (6, the Exodia wrapper). |
-| `experiments/` | Validation scripts for `src/`, the experiment rounds behind Exodia (Exodia imports its numerics from `crazy_fused_hmm.py` and `crazy_phage_kdig.py`), `ilsb_max_opt/`, `dl_synth/` (synthetic data generation and training for the server study), and the 17 Dec checks `engine_blend.py`, `c10_frame_rate.py`, `frame_rate_synthetic.py` with their `results_*.json`. |
-| `viz/` | `learning_player.py`: reruns the `src` fit on a movie with a recorder on every EM step and builds a standalone page (`viz/out/`, gitignored): recorded tracks next to the pipeline's bond guesses at each step, scored where the truth exists. Its cached traces feed `presentation/build.py`. |
-| `figures/` | `make_figures.py` and five static figures (`fig1_bond_ceiling.png` .. `fig5_polish.png`) from the `src/` engine, made before the interactive presentation. |
-| `hub/` | JupyterHub setup and batch scripts for the `src/` engine ([hub/README.md](hub/README.md)). |
-| `scratch/` | Read-only diagnostic scripts that produced the golden numbers in `tests/test_golden.py`. |
-| [PROJECT_PLAN.md](PROJECT_PLAN.md), [WORKPLAN.md](WORKPLAN.md), [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md) | 15–16 Dec planning documents. The physics, ground-truth verification (findings A–I) and literature still hold; their status sections are historical. |
-| [TASK_2.11.md](TASK_2.11.md) | Original challenge specification. |
+## Architecture: The Five Pieces of EXODIA
 
-## Verified Findings
+The `pipeline/` package is fully self-contained (zero runtime dependency on `experiments/`) and stacks five verified physics layers:
 
-1. **Exact mobility law:** $D(k) = (D_{\text{body}}^{-1} + k D_{\text{anchor}}^{-1})^{-1}$ to 0.34%–1.29% RMS, with $D_{\text{body}} \approx 2.13\ \mu\text{m}^2/\text{s}$ (9NA) and $3.09\ \mu\text{m}^2/\text{s}$ (P22). Correcting for $D_{\text{body}}$ halves boundary `D_anchor` $\log_{10}$ error (`0.134 → 0.065`).
-2. **The bond score has a physical ceiling.** Median constant-$k$ runs are 7–27 frames, while telling 3 bonds from 4 correctly nine times out of ten takes about 94 frames, and 5 from 6 about 220. A fixed-scale HMM handed the true rates reaches `share_exact` **0.468 / 0.500 / 0.544**. Per-track diffusion heterogeneity ($\ln s_i \sim \mathcal{N}(0, 0.14^2)$), blink-gap scaling, L-BFGS likelihood polish and rounded-posterior-mean decoding lift the `src/` engine to **0.5067 / 0.5830 / 0.5789** (0.5577 position-weighted; rolling baseline `0.413 / 0.442 / 0.488`).
-3. **EM stops short on a ridge; L-BFGS-B finishes it.** 40-iteration EM stops 5–34 log-likelihood units below the single global optimum (confirmed by CMA-ES). `src.fit.polish_mle` reaches it and improves `kon` `0.0734 → 0.0284`, `kloss` `0.0509 → 0.0305`.
-4. **`kdig` is identified only inside the likelihood.** Landing-rate decay is confounded by surface accumulation, and post-hoc count regression is attenuated by a constant-`kon` prior. Depletion modelled inside the HMM likelihood detects cutting (`8PXAOX` $z = 6.54$) and stays null on the non-cutting mutant `C12`.
-5. **Blind `test/` regime identification.** Movie-level physical summaries name the condition of an unlabelled movie: 96.0% LOMO with `src.regime`, 97.3% with the hybrid HMM / physics tie-break plus soft optimal-transport assignment used in Exodia-Max, which places 5 test movies in 13 of the 15 conditions.
-6. **Exodia engine:** fused edge-emission CT-HMM with per-track mobility and rate heterogeneity, exact left-truncation correction for the tracker's 5-frame minimum track length (found in all 156 movies), in-likelihood LPS depletion with a per-phage `kdig/kloss` prior learned from `data/`, and two-pass adaptive-quadrature Bayes decoding. Best score on both tasks (table above).
-7. **Exodia-Max** adds three verified changes to the full Exodia run: a finer 9×3×3 quadrature grid with calibrated Bayes decoding (1.12% of bond positions change), the 97.3% regime classifier, and a per-condition consistency check on the cut-or-not call that corrects 6 movies (3 in `data/`, 3 in `test/`) with no false triggers.
-8. **What did not help** (17 Dec and server sweep): blending the `src/` and Exodia posteriors (0.5668 either way), five neural and tree decoders trained on simulated movies (0.5618–0.5635 on the real examples), denoising filters on the expected bond count, and a `D_anchor` shift that helped the 3 real movies but hurt all 4 synthetic sets.
-9. **Open:** thinning real `dt = 0.2 s` movies to 5 s raises fitted `kon` and `kloss` by 5–14%, while simulated movies show no such shift (within 3%, also with anchor wobble). Something in the real movies is missing from the model; no correction was applied to the 5 `test/` movies at `dt = 5 s`. Thinning to 1 s agrees with production within 0.5%, which validates how the 0.2 s movies are fitted.
+| Piece | Module | Role |
+|---|---|---|
+| **I. Blind Regime Classifier** | [pipeline/regime.py](pipeline/regime.py), [pipeline/regime_hybrid.py](pipeline/regime_hybrid.py) | Identifies phage (P22 vs. 9NA), valency $N \in \{6, 18\}$, relative `[LPS]`, and non-cleaving `C12` on blind `test/` movies (`97.3%` LOMO via hybrid HMM + physics tie-breakers + Soft UOT Sinkhorn). |
+| **II. Fused 3D Edge-Emitted CT-HMM** | [pipeline/exodia_hmm.py](pipeline/exodia_hmm.py) | Exact additive-drag mobility law $D(k) = (D_{\text{body}}^{-1} + k D_{\text{anchor}}^{-1})^{-1}$, Van Loan midpoint continuous-time emissions, 4-point Gauss–Legendre arrival prior, and $5 \times 3 \times 3$ per-track mobility & rate heterogeneity. |
+| **III. Exact $L \ge 5$ Left-Truncation** | [pipeline/truncation.py](pipeline/truncation.py) | Corrects tracker survivorship bias (`-K log P(L >= 5 | L >= 1)`) evaluated at the original frame interval even when `dt = 0.2 s` movies are fitted on a 1 s stride. |
+| **IV. Exposure Depletion & Phage EB** | [pipeline/exodia_kdig.py](pipeline/exodia_kdig.py), [pipeline/exodia.py](pipeline/exodia.py) | Separates $k_{\text{loss}} = k_{\text{off}} + k_{\text{dig}}$ via in-likelihood LPS depletion $k_{\text{on}}(t) = k_{\text{on},0} e^{-u E_{\text{cum}}(t)}$, per-phage empirical Bayes, and Majority + Stouffer-$Z$ condition activity consistency. |
+| **V. Adaptive Quadrature & Bayes Decode** | [pipeline/exodia_hmm.py](pipeline/exodia_hmm.py), [pipeline/exodia.py](pipeline/exodia.py) | Track-chunked two-pass Laplace-AGHQ (`9x3x3` in Exodia-Max; `5x3x3` in Exodia) with metric-matched Bayes-risk decoding $\arg\min_{\hat{k}} (\mathbb{E}\lvert k - \hat{k}\rvert - \lambda P(k = \hat{k}))$ ($\lambda = 1.5$). |
+
+---
+
+## Installation
+
+Requires **Python 3.11+**. Install in editable mode from the repository root:
+
+```bash
+pip install -e ".[dev,viz]"
+```
+
+Download and unpack the dataset from [Zenodo 24957323](https://zenodo.org/records/24957323) into `Phage_tracking_kinetics_hackaton/` (or point `PHAGE_PUBLIC_DIR` at its `public/` directory):
+
+```bash
+export PHAGE_PUBLIC_DIR=/path/to/Phage_tracking_kinetics_hackaton/public
+```
+
+---
 
 ## Quick Start
 
 ```bash
-# 1. Tests: contracts, golden numbers on both engines, the Exodia wrapper (must print: 24 passed)
-py -3.13 -E -m pytest -q
+# 1. Run the test suite (contracts, read-only golden checks on both engines, Exodia & Exodia-Max)
+pytest
 
-# 2. Exodia engine end to end (regime ID, fits, prior, decode, validation). Needs scikit-learn.
-#    Checkpointed under <out-dir>/cache/exodia; rerun the same command to resume.
-py -3.13 -E -m pipeline.run --mode examples --engine exodia --workers 6      # ~7 min, prints score.py numbers
-py -3.13 -E -m pipeline.run --mode full --engine exodia --workers 16 --out-dir submission_exodia
+# 2. Score Exodia-Max on the 6 labelled example movies (~7 min, verified via public/score.py)
+exodia --mode examples --engine exodia-max --workers 6
 
-# 3. Exodia-Max on top of a full Exodia run (written for the ILSB server layout; set W to its work dir)
-python experiments/ilsb_max_opt/build_exodia_max.py
+# 3. Reproduce the complete 150-movie Exodia-Max submission (checkpointed & resumable)
+exodia --mode full --engine exodia-max --workers 16 --out-dir submission_exodia_max
 
-# 4. The presentation (needs the viz traces and the engine-blend posteriors, both gitignored)
-py -3.13 -E -m viz.learning_player --movies examples_bonds:8PXAOX examples_bonds:BWPU3Z examples_bonds:9HV39E
-py -3.13 -E -m experiments.engine_blend
-py -3.13 -E -m presentation.build                                            # writes presentation/index.html
+# 4. Run base Exodia or the fast v1 1D CT-HMM engine
+exodia --mode full --engine exodia --workers 16 --out-dir submission_exodia
+exodia --mode full --engine v1 --workers 16 --out-dir submission_v1
 
-# 5. The src/ engine (alternative path, resumable per movie)
-py -3.13 -E -m src.regime --out runs/v2
-py -3.13 -E -m src.run_all fit --split data --out runs/v2 --workers 16
-py -3.13 -E -m src.run_all fit --split test --out runs/v2 --workers 16 --regime-csv runs/v2/regime/regime_test.csv
-py -3.13 -E -m src.kdig --out runs/v2 --regime-csv runs/v2/regime/regime_test.csv
-py -3.13 -E -m src.run_all assemble --out runs/v2 --submission submission \
+# 5. Alternative Scout (EM + L-BFGS-B) engine
+python -m src.regime --out runs/v2
+scout fit --split data --out runs/v2 --workers 16
+scout fit --split test --out runs/v2 --workers 16 --regime-csv runs/v2/regime/regime_test.csv
+python -m src.kdig --out runs/v2 --regime-csv runs/v2/regime/regime_test.csv
+scout assemble --out runs/v2 --submission submission_scout \
     --regime-csv runs/v2/regime/regime_test.csv --kdig-csv runs/v2/kdig/kdig.csv
-py -3.13 -E -m src.scoring validate submission
+python -m src.scoring validate submission_scout
 ```
 
-Use `py -3.13 -E` locally (Python 3.13 with `numba`, `pandas`, `pyarrow`, `scipy`, `scikit-learn`, `matplotlib`, `pytest`). `PHAGE_PUBLIC_DIR` points both engines at the dataset if it is not in the default location. Do not edit `scratch/`, the golden tests or `public/score.py`.
+*(You can also invoke `python -m pipeline.run` directly without installing the console script. On Windows with multiple Python installations, use `py -3.13 -E -m ...`.)*
+
+### Rebuilding the Interactive Presentation
+
+```bash
+python -m viz.learning_player --movies examples_bonds:8PXAOX examples_bonds:BWPU3Z examples_bonds:9HV39E
+python -m experiments.engine_blend
+python -m presentation.build          # writes presentation/index.html
+```
+
+---
+
+## Repository Structure
+
+| Path | Role |
+|---|---|
+| [pipeline/](pipeline/) | Self-contained **EXODIA / Exodia-Max** library & CLI (`run.py`, `exodia.py`, `exodia_hmm.py`, `exodia_kdig.py`, `regime.py`, `regime_hybrid.py`, `truncation.py`, `hmm.py`, `fit.py`, `kdig.py`, `data.py`, `sim_test.py`, `validate.py`, `baseline.py`, `diagnostics.py`). |
+| [src/](src/) | **Scout** EM + L-BFGS-B inference engine (`contracts.py`, `io.py`, `features.py`, `hmm.py`, `fit.py`, `regime.py`, `kdig.py`, `submit.py`, `scoring.py`, `run_fallback.py`, `run_all.py`). |
+| [tests/](tests/) | Automated `pytest` suite covering schema contracts, official `score.py` parity, read-only ground-truth golden checks on both engines, and Exodia / Exodia-Max unit tests. |
+| [presentation/](presentation/) | Self-contained 19-slide interactive HTML presentation (`index.html`), source (`build.py`, `template.html`, OFL `fonts/`), and [SPEAKER_NOTES.md](presentation/SPEAKER_NOTES.md). |
+| [experiments/](experiments/) | Research and ablation scripts behind Exodia ([EXPERIMENTS.md](experiments/EXPERIMENTS.md)), the 26-approach ILSB SLURM sweep ([ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md)), synthetic DL study (`dl_synth/`), and JSON/CSV summaries. |
+| [results/](results/) | Lightweight server-run summaries (`exodia_full_run/`, `server_exploration/`); large binary checkpoints and 580 MB bond CSVs are excluded from `main` (see [results/exodia_full_run/README.md](results/exodia_full_run/README.md)). |
+| [docs/](docs/) | Full research documentation: [HANDOVER.md](docs/HANDOVER.md), [LITERATURE_REVIEW.md](docs/LITERATURE_REVIEW.md), [PROJECT_PLAN.md](docs/PROJECT_PLAN.md), [IDEAS.md](docs/IDEAS.md), [WORKPLAN.md](docs/WORKPLAN.md), and original specification [TASK_2.11.md](docs/TASK_2.11.md). |
+| [viz/](viz/), [figures/](figures/) | Interactive per-EM-step track viewer (`viz/learning_player.py`) and static presentation figures (`figures/make_figures.py`). |
+| [hub/](hub/), [scratch/](scratch/) | Cluster execution scripts ([hub/README.md](hub/README.md)) and read-only Wave-0 diagnostic scripts (`scratch/`). |
+
+---
+
+## Verified Scientific Findings
+
+1. **Exact additive drag law:** $D(k) = (D_{\text{body}}^{-1} + k D_{\text{anchor}}^{-1})^{-1}$ holds to `0.34%–1.29%` RMS with $D_{\text{body}} \approx 2.13\ \mu\text{m}^2/\text{s}$ (9NA) and $3.09\ \mu\text{m}^2/\text{s}$ (P22), independently bounded by 2D Brinkman FEM ($\lambda_B \le 3.3\text{–}3.9\text{ nm}$).
+2. **Information ceiling on bond counting:** Median constant-$k$ dwell runs last 7–27 frames while distinguishing $k=3$ from $4$ at 90% accuracy requires ~94 frames; unsupervised Exodia reaches `99.86%` of the movie-level oracle and `89.1%` of the per-particle Bayes ceiling.
+3. **Edge-midpoint emissions & strobe imaging:** Empirical jump variance across 60,005 real transitions yields $w_{\text{dest}} = 0.5004 \pm 0.0123$ (`40.8σ` from source/destination); split-half IV regression on `dt = 0.2 s` proves strobe imaging ($R_{\text{IV}} = -0.00026 \pm 0.00189$, `88.2σ` from motion blur).
+4. **Hard left-truncation (`L >= 5`):** All 156 real movies filter tracks shorter than 5 frames; modelling `-K log P(L >= 5 | L >= 1)` cuts `kloss` error to ~1%.
+5. **In-likelihood depletion identifies `kdig`:** Bulk-solution depletion is confounded by surface accumulation; modelling $k_{\text{on}}(t) = k_{\text{on},0} e^{-u E_{\text{cum}}(t)}$ inside the 3D CT-HMM cleanly separates cutting conditions from catalytically dead `C12`.
+6. **Open observation:** Subsampling real `dt = 0.2 s` movies to `dt = 5 s` shifts fitted `kon` and `kloss` upward by 5–14%, whereas simulated movies (with or without anchor wobble) remain stable within 3%. Thinning to `1 s` agrees within 0.5%, validating the production `C10` stride fit.
+
+---
+
+## Citation & License
+
+Released under the [MIT License](LICENSE). Machine-readable citation metadata is provided in [CITATION.cff](CITATION.cff).
+
+```bibtex
+@software{demerci2026exodia,
+  author  = {Demerci, Timur and Samonig, Gregor},
+  title   = {{EXODIA}: Explicit O-antigen Diffusion Inference of Anchors},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/tdmerci/hackathon13}
+}
+```

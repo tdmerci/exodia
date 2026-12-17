@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Historical document (17 Dec).** The project is finished: the submission is Exodia-Max and the
-> current state is in [README.md](README.md) and [HANDOVER.md](HANDOVER.md). This plan and its status log record how the work went on 16–17 Dec; the test counts and open items in it are as of then.
+> current state is in [README.md](../README.md) and [HANDOVER.md](HANDOVER.md). This plan and its status log record how the work went on 16–17 Dec; the test counts and open items in it are as of then.
 
 Supersedes the wave schedule in PROJECT_PLAN.md §5 (the findings in §1 still stand).
 **Assumed hard freeze: 17 Dec 10:00** (final submission + slides). Shift every time below if it differs.

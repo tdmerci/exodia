@@ -1,16 +1,20 @@
-"""Unified CLI entrypoint for our independent single-bond kinetics pipeline.
+"""Unified CLI entrypoint for the EXODIA single-bond kinetics pipeline.
+
+EXODIA = EXplicit O-antigen Diffusion Inference of Anchors.
 
 Modes:
-  --mode examples : Run full pipeline on examples_bonds/ + examples_kinetics/ and score via score.py
-  --mode sim      : Run full pipeline on 6-movie synthetic Gillespie benchmark (bonds + all 4 params)
+  --mode examples : Run on examples_bonds/ + examples_kinetics/ and score via public/score.py
+  --mode sim      : Run on 6-movie synthetic Gillespie benchmark (bonds + all 4 params)
   --mode baseline : Run fast sliding-window baseline on data/ + test/ and validate submission
-  --mode full     : Run complete HMM + MLE + joint depletion + regime ID pipeline on all 150 movies,
-                    write submission/, and strictly validate every output file.
+  --mode full     : Run complete 150-movie pipeline (regime ID -> fit -> prior -> decode ->
+                    validate) and write submission/
 
 Engines (`--engine`):
-  v1     : 1D mobility CT-HMM + joint depletion + condition pooling (`pipeline.fit`, `pipeline.kdig`)
-  exodia : fused heterogeneous CT-HMM + per-phage prior + adaptive-quadrature decode
-           (`pipeline.exodia`); best measured score on both tasks, several times the CPU cost.
+  exodia-max : (default) Submitted Exodia-Max solver — hybrid HMM + Soft Sinkhorn regime ID
+               (97.3% LOMO), fused 3D edge-emitted CT-HMM + L >= 5 truncation + per-phage EB +
+               Majority/Stouffer-Z condition consistency + 9x3x3 AGHQ Bayes(lam=1.5) decode
+  exodia     : Base Exodia solver (RDA regime ID, 5x3x3 AGHQ Bayes(lam=1.0) decode)
+  v1         : 1D mobility CT-HMM + joint depletion + condition pooling (`pipeline.fit`, `pipeline.kdig`)
 """
 
 from __future__ import annotations
@@ -62,6 +66,7 @@ from pipeline.kdig import (
     pool_condition_kdig,
 )
 from pipeline.regime import RegimePrediction, fit_regime_model, predict_regime
+from pipeline.regime_hybrid import predict_regimes_hybrid
 from pipeline.sim_test import build_test_suite
 from pipeline.validate import evaluate_examples, validate_submission
 
@@ -304,16 +309,19 @@ def _worker_exodia_fit(task: dict[str, Any]) -> dict[str, Any]:
 
 
 def _worker_exodia_decode(task: dict[str, Any]) -> dict[str, Any]:
-    """Process worker, phase B: apply the phage prior, decode bonds at full frame rate.
+    """Process worker, phase B: apply the phage prior (or precomputed KdigResult) and decode bonds.
 
     A movie is skipped when its bonds file exists and was decoded with the same parameters
-    (recorded next to the fit pickle), so changing the prior re-decodes only what it affects.
+    (recorded next to the fit pickle), so changing the prior or decode grid re-decodes only
+    what changed.
     """
     t0 = time.perf_counter()
     split, movie_id = task["split"], task["movie_id"]
     N, D_body, _, _, tier = _exodia_task_args(task)
     raw = task["raw"]
-    kr = exodia.apply_prior(raw, task["priors"], task["M_ref"])
+    kr = task.get("kdig_res")
+    if kr is None:
+        kr = exodia.apply_prior(raw, task["priors"], task["M_ref"])
     out: dict[str, Any] = {"split": split, "movie_id": movie_id, "kdig_res": kr, "cached": False}
     bonds_dir = Path(task["bonds_out_dir"]) if task.get("bonds_out_dir") else None
     if bonds_dir is None and not task.get("return_bonds"):
@@ -321,7 +329,10 @@ def _worker_exodia_decode(task: dict[str, Any]) -> dict[str, Any]:
         return out
 
     tier = "2d" if "_2d_" in str(raw.model_name) else "3d"
-    key = repr((tier, task["decode_mode"], round(float(kr.kon), 12), round(float(kr.kloss), 12),
+    n_D_p2 = int(task.get("n_D_p2", 5))
+    bayes_lam = float(task.get("bayes_lam", 1.0))
+    key = repr((tier, task["decode_mode"], n_D_p2, round(bayes_lam, 6),
+                round(float(kr.kon), 12), round(float(kr.kloss), 12),
                 round(float(kr.D_anchor), 12), bool(kr.is_active),
                 [round(float(v), 12) for v in np.asarray(kr.kon_bins)]))
     marker = (Path(task["cache_dir"]) / f"{split}__{movie_id}.decoded.txt") if task.get("cache_dir") else None
@@ -332,7 +343,10 @@ def _worker_exodia_decode(task: dict[str, Any]) -> dict[str, Any]:
         return out
 
     movie = load_movie(split, movie_id, public_dir=Path(task["public_dir"]))
-    bonds = exodia.decode_exodia(movie, N, D_body, kr, tier=tier, rule=task["decode_mode"])
+    bonds = exodia.decode_exodia(
+        movie, N, D_body, kr, tier=tier, rule=task["decode_mode"],
+        n_D_p2=n_D_p2, bayes_lam=bayes_lam,
+    )
     if bonds_dir is not None:
         write_bonds_prediction(bonds_dir, movie, bonds)
         if marker is not None:
@@ -370,8 +384,12 @@ def run_examples_exodia(
     workers: int = 6,
     tier: str = "3d",
     prior_sd: float | None = exodia.TIGHT_F_PRIOR_SD,
+    exodia_max: bool = False,
 ) -> dict[str, Any]:
-    print(f"=== Running EXODIA ({tier}) on examples_bonds/ & examples_kinetics/ ===", flush=True)
+    n_D_p2 = exodia.EXODIA_MAX_N_D_P2 if exodia_max else 5
+    bayes_lam = exodia.EXODIA_MAX_BAYES_LAM if exodia_max else 1.0
+    label = "EXODIA-MAX" if exodia_max else "EXODIA"
+    print(f"=== Running {label} ({tier}, p2_D={n_D_p2}, lam={bayes_lam}) on examples_bonds/ & examples_kinetics/ ===", flush=True)
     t0 = time.perf_counter()
     tasks: list[dict[str, Any]] = []
     for split in ("examples_bonds", "examples_kinetics"):
@@ -388,7 +406,8 @@ def run_examples_exodia(
     priors = _exodia_priors(prior_sd)
     for t in tasks:
         t.update(raw=raw_by_id[t["movie_id"]], priors=priors, M_ref=exodia.M_HET_REF,
-                 decode_mode=decode_mode, return_bonds=t["split"] == "examples_bonds")
+                 decode_mode=decode_mode, n_D_p2=n_D_p2, bayes_lam=bayes_lam,
+                 return_bonds=t["split"] == "examples_bonds")
     decs = _run_pool(_worker_exodia_decode, tasks, workers, "decode")
 
     bonds_preds = {d["movie_id"]: d["bonds"] for d in decs if "bonds" in d}
@@ -404,7 +423,7 @@ def run_examples_exodia(
           f"in {time.perf_counter() - t0:.1f}s:")
     if ev.get("bonds"):
         b = ev["bonds"]["overall"]
-        print(f"  Bonds overall : share_exact={b['share_exact']:.4f}, MAE={b['mean_abs_err']:.4f}")
+        print(f"  Bonds overall : share_exact={b['share_exact']:.5f}, MAE={b['mean_abs_err']:.5f}")
     if ev.get("params"):
         p = ev["params"]["metrics"]
         print(f"  Params log10  : kon={p['kon_log10_err']:.4f}, koff={p['koff_log10_err']:.4f}, "
@@ -421,26 +440,43 @@ def run_full_submission_exodia(
     tier: str = "auto",
     prior_sd: float | None = exodia.TIGHT_F_PRIOR_SD,
     relearn_prior: bool = False,
+    exodia_max: bool = False,
 ) -> dict[str, Any]:
-    """150-movie run with the Exodia engine: regime ID -> fit -> phage prior -> decode -> validate."""
+    """150-movie run with Exodia or Exodia-Max: regime ID -> fit -> prior -> decode -> validate."""
     t_start = time.perf_counter()
     bonds_dir = out_dir / "bonds"
     bonds_dir.mkdir(parents=True, exist_ok=True)
     cache_dir = out_dir / "cache" / "exodia"
+    n_D_p2 = exodia.EXODIA_MAX_N_D_P2 if exodia_max else 5
+    bayes_lam = exodia.EXODIA_MAX_BAYES_LAM if exodia_max else 1.0
+    label = "Exodia-Max" if exodia_max else "Exodia"
 
-    print("=== [1/4] Fitting regime classifier on data/ & predicting hidden test/ regimes ===", flush=True)
+    print(f"=== [1/4] Fitting {'hybrid HMM + Sinkhorn' if exodia_max else 'RDA'} regime classifier "
+          f"on data/ & predicting hidden test/ regimes ===", flush=True)
     data_meta = load_movies_meta("data", public_dir)
     test_meta = load_movies_meta("test", public_dir)
-    regime_model = fit_regime_model(load_split("data", public_dir), include_hmm=False)
     data_mids = data_meta["movie_id"].tolist()
     test_mids = test_meta["movie_id"].tolist()
     if limit is not None:
         data_mids, test_mids = data_mids[:limit], test_mids[:limit]
-    test_regimes: dict[str, RegimePrediction] = {
-        mid: predict_regime(load_movie("test", mid, public_dir=public_dir, meta_df=test_meta), regime_model)
-        for mid in test_mids
-    }
-    del regime_model
+
+    all_data_movies = load_split("data", public_dir)
+    if exodia_max:
+        test_movies = [load_movie("test", mid, public_dir=public_dir, meta_df=test_meta) for mid in test_mids]
+        test_regimes = predict_regimes_hybrid(
+            all_data_movies, test_movies,
+            sinkhorn_eta=exodia.EXODIA_MAX_SINKHORN_ETA,
+            workers=workers, public_dir=public_dir,
+        )
+        del test_movies
+    else:
+        regime_model = fit_regime_model(all_data_movies, include_hmm=False)
+        test_regimes = {
+            mid: predict_regime(load_movie("test", mid, public_dir=public_dir, meta_df=test_meta), regime_model)
+            for mid in test_mids
+        }
+        del regime_model
+    del all_data_movies
 
     data_idx = data_meta.set_index("movie_id")
     test_idx = test_meta.set_index("movie_id")
@@ -462,14 +498,16 @@ def run_full_submission_exodia(
     tasks.sort(key=lambda t: -size.get(t["movie_id"], 0.0) * (3.0 if int(t["N"]) > 6 else 1.0))
 
     n_cached = sum(1 for t in tasks if (cache_dir / f"{t['split']}__{t['movie_id']}.pkl").exists())
-    print(f"=== [2/4] Exodia fits ({tier}) for {len(tasks)} movies ({workers} workers, "
+    print(f"=== [2/4] {label} fits ({tier}) for {len(tasks)} movies ({workers} workers, "
           f"{n_cached} already cached in {cache_dir}) ===", flush=True)
     fits = _run_pool(_worker_exodia_fit, tasks, workers, "fit")
     raws = {(f["split"], f["movie_id"]): f["raw"] for f in fits}
 
-    print("=== [3/4] Per-phage kdig prior ===", flush=True)
+    print("=== [3/4] Per-phage kdig prior" + (" + Majority/Stouffer-Z consistency" if exodia_max else "") + " ===",
+          flush=True)
     priors = _exodia_priors(prior_sd)
     data_raws = {mid: raw for (split, mid), raw in raws.items() if split == "data"}
+    test_raws = {mid: raw for (split, mid), raw in raws.items() if split == "test"}
     try:
         relearned = exodia.learn_priors_from_data(data_raws, sd=prior_sd)
     except Exception as exc:  # too few movies in a --limit run, or no active condition
@@ -484,10 +522,28 @@ def run_full_submission_exodia(
             raise RuntimeError("--relearn-prior was requested but the prior could not be estimated")
         priors = relearned
 
-    print(f"=== [4/4] Decoding bonds ({decode_mode}) and writing params ===", flush=True)
+    kres_data = {mid: exodia.apply_prior(data_raws[mid], priors, exodia.M_HET_REF) for mid in data_mids}
+    kres_test = {mid: exodia.apply_prior(test_raws[mid], priors, exodia.M_HET_REF) for mid in test_mids}
+    if exodia_max:
+        data_cond_map = {mid: str(data_idx.loc[mid, "condition_id"]) for mid in data_mids}
+        test_cond_map = {mid: test_regimes[mid].condition_id for mid in test_mids}
+        kres_data, ch_data = exodia.apply_condition_consistency(
+            data_mids, data_cond_map, data_raws, kres_data, priors=priors, M_ref=exodia.M_HET_REF, split_name="data"
+        )
+        kres_test, ch_test = exodia.apply_condition_consistency(
+            test_mids, test_cond_map, test_raws, kres_test, priors=priors, M_ref=exodia.M_HET_REF, split_name="test"
+        )
+        print(f"  condition consistency updates: {len(ch_data)} data, {len(ch_test)} test", flush=True)
+        for ch in ch_data + ch_test:
+            print("   ", ch, flush=True)
+    kres_all = {("data", m): kr for m, kr in kres_data.items()}
+    kres_all.update({("test", m): kr for m, kr in kres_test.items()})
+
+    print(f"=== [4/4] Decoding bonds ({decode_mode}, p2_D={n_D_p2}, lam={bayes_lam}) and writing params ===", flush=True)
     for t in tasks:
-        t.update(raw=raws[(t["split"], t["movie_id"])], priors=priors, M_ref=exodia.M_HET_REF,
-                 decode_mode=decode_mode, bonds_out_dir=str(bonds_dir))
+        key_pair = (t["split"], t["movie_id"])
+        t.update(raw=raws[key_pair], kdig_res=kres_all[key_pair], priors=priors, M_ref=exodia.M_HET_REF,
+                 decode_mode=decode_mode, n_D_p2=n_D_p2, bayes_lam=bayes_lam, bonds_out_dir=str(bonds_dir))
     decs = _run_pool(_worker_exodia_decode, tasks, workers, "decode")
     final = {(d["split"], d["movie_id"]): d["kdig_res"] for d in decs}
 
@@ -781,7 +837,9 @@ def run_full_submission(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Independent single-bond kinetics pipeline runner")
+    parser = argparse.ArgumentParser(
+        description="EXODIA (Explicit O-antigen Diffusion Inference of Anchors) pipeline runner"
+    )
     parser.add_argument(
         "--mode",
         choices=["examples", "sim", "baseline", "full"],
@@ -815,13 +873,13 @@ def main(argv: list[str] | None = None) -> int:
         "--decode-mode",
         choices=["mean", "median", "map", "bayes"],
         default=None,
-        help="Per-frame bond decoding rule (default: mean for v1, bayes for exodia)",
+        help="Per-frame bond decoding rule (default: mean for v1, bayes for exodia/exodia-max)",
     )
     parser.add_argument(
         "--engine",
-        choices=["v1", "exodia"],
-        default="v1",
-        help="Inference engine for the examples / full modes",
+        choices=["exodia-max", "exodia", "v1"],
+        default="exodia-max",
+        help="Inference engine for the examples / full modes (default: exodia-max)",
     )
     parser.add_argument(
         "--tier",
@@ -841,18 +899,24 @@ def main(argv: list[str] | None = None) -> int:
         help="Exodia full mode: re-estimate the per-phage prior from this run's data/ fits",
     )
     args = parser.parse_args(argv)
-    if args.engine == "v1" and args.decode_mode == "bayes":
-        parser.error("--decode-mode bayes needs --engine exodia")
-    decode_mode = args.decode_mode or ("bayes" if args.engine == "exodia" else "mean")
+    is_exodia = args.engine in ("exodia", "exodia-max")
+    is_exodia_max = args.engine == "exodia-max"
+    if not is_exodia and args.decode_mode == "bayes":
+        parser.error("--decode-mode bayes needs --engine exodia or --engine exodia-max")
+    decode_mode = args.decode_mode or ("bayes" if is_exodia else "mean")
     prior_sd = args.prior_sd if args.prior_sd > 0 else None
 
-    if args.engine == "exodia" and args.mode == "examples":
-        run_examples_exodia(decode_mode=decode_mode, workers=args.workers,
-                            tier="3d" if args.tier == "auto" else args.tier, prior_sd=prior_sd)
-    elif args.engine == "exodia" and args.mode == "full":
+    if is_exodia and args.mode == "examples":
+        run_examples_exodia(
+            decode_mode=decode_mode, workers=args.workers,
+            tier="3d" if args.tier == "auto" else args.tier,
+            prior_sd=prior_sd, exodia_max=is_exodia_max,
+        )
+    elif is_exodia and args.mode == "full":
         res = run_full_submission_exodia(
             args.out_dir, workers=args.workers, limit=args.limit, decode_mode=decode_mode,
             tier=args.tier, prior_sd=prior_sd, relearn_prior=args.relearn_prior,
+            exodia_max=is_exodia_max,
         )
         return 0 if res.get("valid", False) else 1
     elif args.mode == "examples":

@@ -6,7 +6,7 @@ This document consolidates the biophysical, hydrodynamic, statistical, cross-fie
 
 > [!NOTE]
 > **Historical document (17 Dec).** The project is finished: the submission is Exodia-Max and the
-> current state is in [README.md](README.md) and [HANDOVER.md](HANDOVER.md). The literature and physical analysis below still hold; the implementation notes are as of 16 Dec.
+> current state is in [README.md](../README.md) and [HANDOVER.md](HANDOVER.md). The literature and physical analysis below still hold; the implementation notes are as of 16 Dec.
 
 > [!NOTE]
 > **16 Dec implementation follow-up:** The physical model and statistical architecture below are now implemented and tested in `src/` (13/13 `pytest` passing; see [HANDOVER.md](HANDOVER.md)). Two empirical refinements from implementation complement §1 below: (i) marginalizing per-track diffusion heterogeneity ($\sigma_{\ln D} = 0.14$) + L-BFGS likelihood polish lifts `examples_bonds` `share_exact` from the fixed-scale oracle (`0.468–0.544`) to **`0.5067–0.5830`** (`0.5577` weighted), and (ii) post-hoc count regression on HMM posteriors is attenuated by a constant-$k_{\text{on}}$ prior, so `src/kdig.py` tests $k_{\text{on}}(t)$ depletion directly inside the HMM likelihood (`8PXAOX` $z = 6.54$, `C12` null) alongside condition/regime `C12` zero-calling and an empirical `0.64 * kloss` active split.
