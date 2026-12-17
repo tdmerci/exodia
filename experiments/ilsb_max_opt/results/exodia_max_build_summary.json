@@ -1,0 +1,186 @@
+{
+  "elapsed_s": 244.9,
+  "out_dir": "/studwork/work/e11916453/runs/submission_exodia_max",
+  "total_frames": 56212606,
+  "changed_bond_frames_vs_exodia": 629482,
+  "changed_bond_pct": 1.12,
+  "param_changes_data": [
+    {
+      "split": "data",
+      "movie_id": "H96AER",
+      "condition_id": "C04",
+      "action": "rescue_false_zero",
+      "stouffer_z": 2.981,
+      "old_kdig": 0.0,
+      "new_kdig": 0.00146,
+      "old_koff": 0.00259,
+      "new_koff": 0.00113
+    },
+    {
+      "split": "data",
+      "movie_id": "ZXGGYM",
+      "condition_id": "C04",
+      "action": "rescue_false_zero",
+      "stouffer_z": 2.981,
+      "old_kdig": 0.0,
+      "new_kdig": 0.00164,
+      "old_koff": 0.00291,
+      "new_koff": 0.00127
+    },
+    {
+      "split": "data",
+      "movie_id": "88MJZE",
+      "condition_id": "C12",
+      "action": "suppress_false_positive",
+      "stouffer_z": 1.961,
+      "old_kdig": 0.00141,
+      "new_kdig": 0.0,
+      "old_koff": 0.0011,
+      "new_koff": 0.00251
+    }
+  ],
+  "param_changes_test": [
+    {
+      "split": "test",
+      "movie_id": "PK0NP6",
+      "condition_id": "C04",
+      "action": "rescue_false_zero",
+      "stouffer_z": 2.703,
+      "old_kdig": 0.0,
+      "new_kdig": 0.00141,
+      "old_koff": 0.00268,
+      "new_koff": 0.00127
+    },
+    {
+      "split": "test",
+      "movie_id": "D3AN1V",
+      "condition_id": "C05",
+      "action": "rescue_false_zero",
+      "stouffer_z": 11.908,
+      "old_kdig": 0.0,
+      "new_kdig": 0.00623,
+      "old_koff": 0.01849,
+      "new_koff": 0.01226
+    },
+    {
+      "split": "test",
+      "movie_id": "IK2GWQ",
+      "condition_id": "C12",
+      "action": "suppress_false_positive",
+      "stouffer_z": -1.286,
+      "old_kdig": 0.00159,
+      "new_kdig": 0.0,
+      "old_koff": 0.00122,
+      "new_koff": 0.00281
+    }
+  ],
+  "regime_flips_test": [
+    {
+      "movie_id": "276F6K",
+      "pred_condition": "C12",
+      "confidence": 0.981,
+      "hmm_condition": "C12",
+      "hmm_confidence": 0.892,
+      "old_condition": "C04",
+      "particle": "9NA",
+      "max_multivalency": 6,
+      "rel_lps_conc": 1.0,
+      "top2": "C12:0.89,C04:0.11"
+    },
+    {
+      "movie_id": "D3AN1V",
+      "pred_condition": "C05",
+      "confidence": 0.874,
+      "hmm_condition": "C05",
+      "hmm_confidence": 0.845,
+      "old_condition": "C09",
+      "particle": "9NA",
+      "max_multivalency": 6,
+      "rel_lps_conc": 1.0,
+      "top2": "C05:0.85,C09:0.15"
+    },
+    {
+      "movie_id": "JBIFLD",
+      "pred_condition": "C05",
+      "confidence": 0.709,
+      "hmm_condition": "C05",
+      "hmm_confidence": 0.656,
+      "old_condition": "C09",
+      "particle": "9NA",
+      "max_multivalency": 6,
+      "rel_lps_conc": 1.0,
+      "top2": "C05:0.66,C09:0.34"
+    }
+  ],
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "params_data": {
+      "path": "/studwork/work/e11916453/runs/submission_exodia_max/params_data.csv",
+      "exists": true,
+      "valid": true,
+      "n_expected": 75,
+      "n_rows": 75,
+      "stats": {
+        "kon": {
+          "min": 0.0023327659022422294,
+          "median": 0.011783190966428964,
+          "max": 0.203217193068875
+        },
+        "koff": {
+          "min": 0.0008764674302902567,
+          "median": 0.0057663372027091896,
+          "max": 0.013343994085253448
+        },
+        "kdig": {
+          "min": 0.0,
+          "median": 0.00909715892510461,
+          "max": 0.014075863545172743
+        },
+        "D_anchor": {
+          "min": 0.3673562771237105,
+          "median": 0.543288152322539,
+          "max": 0.8464353981957521
+        }
+      }
+    },
+    "params_test": {
+      "path": "/studwork/work/e11916453/runs/submission_exodia_max/params_test.csv",
+      "exists": true,
+      "valid": true,
+      "n_expected": 75,
+      "n_rows": 75,
+      "stats": {
+        "kon": {
+          "min": 0.0017239831003189197,
+          "median": 0.011140590551299404,
+          "max": 0.21085474251611294
+        },
+        "koff": {
+          "min": 0.0012562877526002604,
+          "median": 0.005044552571799945,
+          "max": 0.01225703770467806
+        },
+        "kdig": {
+          "min": 0.0,
+          "median": 0.00927156317512912,
+          "max": 0.017279460906827176
+        },
+        "D_anchor": {
+          "min": 0.35891442885796404,
+          "median": 0.5675085116720685,
+          "max": 0.8483386473349805
+        }
+      }
+    },
+    "bonds": {
+      "checked": true,
+      "n_expected": 150,
+      "n_checked": 150,
+      "n_missing": 0,
+      "n_failed": 0,
+      "total_rows": 56212606
+    }
+  }
+}

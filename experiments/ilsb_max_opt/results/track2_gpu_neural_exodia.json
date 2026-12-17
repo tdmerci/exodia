@@ -1,0 +1,148 @@
+{
+  "elapsed_s": 1153.6,
+  "device": "cuda",
+  "d1_test_80movies": {
+    "Physics_Base": {
+      "exact": 0.5758466861490177,
+      "mae": 0.474411674746902
+    },
+    "M13_GPU_Dilated_WaveNet": {
+      "exact": 0.5791562812016291,
+      "mae": 0.4676008891353115
+    },
+    "M14_GPU_BiGRU_Conformer": {
+      "exact": 0.5803257572014894,
+      "mae": 0.46572694269425996
+    },
+    "M15_GPU_NeuralDiffHMM": {
+      "exact": 0.5793883119739679,
+      "mae": 0.46812753094084525
+    },
+    "Ensemble_3GPU": {
+      "exact": 0.5804298740779736,
+      "mae": 0.46590996340687096
+    }
+  },
+  "real_examples_bonds": {
+    "Exodia_3D_AGHQ": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5668122223533535,
+        "mean_abs_err": 0.46153825363806633
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5666608708656494,
+        "mean_abs_err": 0.4613832985435122
+      },
+      "score_py_verified": true
+    },
+    "M13_GPU_Dilated_WaveNet": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5627563628435701,
+        "mean_abs_err": 0.46618330286784043
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5623689751071848,
+        "mean_abs_err": 0.46625177139799223
+      },
+      "score_py_verified": true
+    },
+    "M14_GPU_BiGRU_Conformer": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5618311367848079,
+        "mean_abs_err": 0.46710492531975256
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5613761814199832,
+        "mean_abs_err": 0.46729861918794524
+      },
+      "score_py_verified": true
+    },
+    "M15_GPU_NeuralDiffHMM": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5619428485971609,
+        "mean_abs_err": 0.46752834912463886
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5620122180290252,
+        "mean_abs_err": 0.46681753767345735
+      },
+      "score_py_verified": true
+    },
+    "Ensemble_3GPU": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5632698768197089,
+        "mean_abs_err": 0.4655769960153117
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5628887953953111,
+        "mean_abs_err": 0.4655580770793487
+      },
+      "score_py_verified": true
+    },
+    "Blend_Exodia90_3GPU10": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5667104204598382,
+        "mean_abs_err": 0.46155717257402934
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.566514023886508,
+        "mean_abs_err": 0.4614391544496887
+      },
+      "score_py_verified": true
+    },
+    "Blend_Exodia80_3GPU20": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5664752851128695,
+        "mean_abs_err": 0.46175987545934727
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.566286996654952,
+        "mean_abs_err": 0.461563478886017
+      },
+      "score_py_verified": true
+    },
+    "Blend_Exodia70_3GPU30": {
+      "bayes": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5662734831292641,
+        "mean_abs_err": 0.4619220377676016
+      },
+      "median": {
+        "positions": 1109999,
+        "answered": 1109999,
+        "share_exact": 0.5660896991799091,
+        "mean_abs_err": 0.4617274429976964
+      },
+      "score_py_verified": true
+    }
+  }
+}
