@@ -121,7 +121,8 @@ body.all footer nav { display: none; }
   <div class="txt">
     <h2>The task</h2>
     <p>156 movies, an hour each. For every position of every track, say how many bonds the phage holds:
-    56 million answers. For every movie, give the binding, release and cutting rates and how fast a single anchor diffuses.</p>
+    56 million answers. For every movie, give the binding, release and cutting rates and how fast a single anchor diffuses.
+    Both answers are graded: the counts by the share exactly right, the rates by how far each is from its true value.</p>
   </div>
   <div class="fig" id="figTask"></div>
   <div class="under">Each square is one movie; only the six on the left come with answers. Hover for details.</div>
@@ -223,7 +224,7 @@ body.all footer nav { display: none; }
 
 <section class="slide" id="s-payoff">
   <div class="txt">
-    <h2>Where the five pieces pay off</h2>
+    <h2>A small gain on the counts, a four-fold gain on the rates</h2>
     <p id="payoffText"></p>
   </div>
   <div class="fig" id="figPayoff"></div>
@@ -644,7 +645,9 @@ function figLimit() {
 
 // ---------------- where the pieces pay off ----------------
 const EN = DOC.engines;
-$("payoffText").textContent = `On bond counts, ${FIRST} and Exodia are less than a point apart: both sit close to what the data allows, and only three of the five pieces touch the counts at all. The pieces pay off in the rates, which are what the biology is about.`;
+const RATE_KEYS = ["kon", "koff", "kdig", "D_anchor"], meanRateErr = o => pc(RATE_KEYS.reduce((s, k) => s + o[k], 0) / RATE_KEYS.length);  // mean |log10 error| of the four, as a percentage
+const EN_NEUTRAL = { ...EN.exodia, ...EN.exodia_neutral_prior };
+$("payoffText").textContent = `The challenge grades both answers. On bond counts, ${FIRST} and Exodia are less than a point apart (${pct(EN.first.bonds)} and ${pct(EN.exodia.bonds)}): both sit close to what the data allows. The five pieces pay off in the rates, which are what the biology is about: the mean error falls from ${meanRateErr(EN.first).toFixed(1)}% to ${meanRateErr(EN.exodia).toFixed(1)}%.`;
 function figPayoff() {
   const host = $("figPayoff"); host.innerHTML = "";
   // left: bond accuracy gain by piece
@@ -660,17 +663,21 @@ function figPayoff() {
   T(a, P1.l, H1 - 8, `together +0.88 points, from ${pct(DOC.exodia_pieces.v1_bonds)} to ${pct(DOC.exodia_score_py.share_exact)}`, { size: 14 });
   // right: rate errors, first engine vs Exodia
   const params = [["kon", "binding"], ["koff", "release"], ["kdig", "cutting"], ["D_anchor", "anchor diffusion"]];
-  const W2 = 560, rh2 = 58, P2 = { l: 130, r: 40, t: 40, b: 50 }, H2 = P2.t + P2.b + rh2 * params.length, mx = 22;
+  const rows = [...params.map(([k, lab]) => [lab, pc(EN.first[k]), pc(EN.exodia[k]), EN.exodia_neutral_prior[k] != null ? pc(EN.exodia_neutral_prior[k]) : null, false]),
+    ["mean of the four", meanRateErr(EN.first), meanRateErr(EN.exodia), meanRateErr(EN_NEUTRAL), true]];
+  const W2 = 560, rh2 = 50, P2 = { l: 140, r: 40, t: 40, b: 50 }, H2 = P2.t + P2.b + rh2 * rows.length, mx = 22;
   const b = svgIn(host.appendChild(document.createElement("div")), W2, H2, "Rate errors of both engines"), iw2 = W2 - P2.l - P2.r, Xe = v => P2.l + v / mx * iw2;
   T(b, P2.l, 18, "Rates: typical error, three movies with known rates", { fill: INK, weight: 600 });
   [0, 5, 10, 15, 20].forEach(v => { el("line", { x1: Xe(v), x2: Xe(v), y1: P2.t - 4, y2: H2 - P2.b, stroke: RULE }, b); T(b, Xe(v), H2 - P2.b + 20, v + "%", { anchor: "middle", size: 13 }); });
-  params.forEach(([k, lab], i) => { const y = P2.t + (i + 0.5) * rh2, f = pc(EN.first[k]), e = pc(EN.exodia[k]), nq = EN.exodia_neutral_prior[k];
-    T(b, P2.l - 14, y + 5, lab, { anchor: "end", fill: INK });
+  rows.forEach(([lab, f, e, n, total], i) => { const y = P2.t + (i + 0.5) * rh2 + (total ? 4 : 0);
+    if (total) el("line", { x1: 0, x2: W2 - P2.r, y1: y - rh2 / 2 - 2, y2: y - rh2 / 2 - 2, stroke: AXIS }, b);
+    T(b, P2.l - 14, y + 5, lab, { anchor: "end", fill: INK, weight: total ? 600 : 400 });
     el("line", { x1: Xe(f), x2: Xe(e), y1: y, y2: y, stroke: AXIS, "stroke-width": 2 }, b);
-    if (nq != null) { const n = pc(nq); el("circle", { cx: Xe(n), cy: y, r: 6, fill: "#fff", stroke: BLUE, "stroke-width": 2 }, b); }
+    if (n != null) el("circle", { cx: Xe(n), cy: y, r: 6, fill: "#fff", stroke: BLUE, "stroke-width": 2 }, b);
     const cf = el("circle", { cx: Xe(f), cy: y, r: 7, fill: "#9a9a9a", stroke: "#fff", "stroke-width": 1.5 }, b);
     const ce = el("circle", { cx: Xe(e), cy: y, r: 7, fill: BLUE, stroke: "#fff", "stroke-width": 1.5 }, b);
-    const tipf = () => `<b>${lab}</b><br>${FIRST}: ${f.toFixed(1)}%<br>Exodia: ${e.toFixed(1)}%` + (nq != null ? `<br>Exodia, neutral prior: ${pc(nq).toFixed(1)}%` : "");
+    T(b, Xe(Math.min(f, e)) - 7, y - 12, `${f.toFixed(1)}% → ${e.toFixed(1)}%`, { fill: INK, size: 13, weight: total ? 600 : 400 });
+    const tipf = () => `<b>${lab}</b><br>${FIRST}: ${f.toFixed(1)}%<br>Exodia: ${e.toFixed(1)}%` + (n != null ? `<br>Exodia, neutral prior: ${n.toFixed(1)}%` : "");
     hover(cf, tipf); hover(ce, tipf); });
   T(b, P2.l + iw2 / 2, H2 - 8, "mean error, as a percentage of the true value", { anchor: "middle", size: 13 });
   $("payoffNote").innerHTML = `<span class="key"><i style="background:#9a9a9a"></i>${FIRST}</span><span class="key"><i style="background:var(--blue)"></i>Exodia</span><span class="key"><i class="ring" style="border-color:var(--blue)"></i>Exodia with a neutral prior (see next slide)</span><span>Anchor diffusion comes out about 5% off in both engines.</span>`;
@@ -744,7 +751,7 @@ function figOpen() {
 }
 
 // ---------------- end ----------------
-$("endText").textContent = `${pct(DOC.exodia_max_score_py.share_exact)} of bond counts exactly right and ${pct(B.pooled.exodia_within1, 0)} within one, from motion alone. Rates within a few percent of the truth. ${(DOC.total_positions.value / 1e6).toFixed(1)} million positions fitted and submitted.`;
+$("endText").textContent = `${pct(DOC.exodia_max_score_py.share_exact)} of bond counts exactly right and ${pct(B.pooled.exodia_within1, 0)} within one, from motion alone. Rates within a few percent of the truth: a mean error of ${meanRateErr(EN.exodia).toFixed(1)}%, down from ${meanRateErr(EN.first).toFixed(1)}% in our first engine. ${(DOC.total_positions.value / 1e6).toFixed(1)} million positions fitted and submitted.`;
 
 // ---------------- deck engine ----------------
 const slides = [...document.querySelectorAll(".slide")];

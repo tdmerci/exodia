@@ -102,7 +102,7 @@ Together on bonds: +0.88 points (55.8% → 56.7%). On rates: mean error ~10% →
 
 ### 5. The task
 
-**Say:** "156 movies, an hour each. For every position of every track, say how many bonds the phage holds; that's 56 million answers. For every movie, give the binding, release and cutting rates and how fast a single anchor diffuses (D_anchor). Only six movies come with answers. 75 come with their experimental condition, and 75 test movies come with nothing."
+**Say:** "156 movies, an hour each. For every position of every track, say how many bonds the phage holds; that's 56 million answers. For every movie, give the binding, release and cutting rates and how fast a single anchor diffuses (D_anchor). Both answers are graded: the counts by the share exactly right, the rates by how far each is from its true value. Only six movies come with answers. 75 come with their experimental condition, and 75 test movies come with nothing."
 
 **Have ready:** 15 conditions (phage 9NA or P22; 6 or 18 binding sites; LPS amount; concentration; frame time 1 s, except 0.2 s in C10 and 5 s in C11), 5 `data/` movies each. 80,681 tracks. Scoring: bonds by share exactly right and mean absolute error; rates by mean |log10 error|.
 
@@ -191,11 +191,11 @@ Together on bonds: +0.88 points (55.8% → 56.7%). On rates: mean error ~10% →
 
 **Q: So the ceiling is ~57%?** For any method using only the motion, roughly yes: our synthetic test says even knowing each particle's own rates and mobility would add only about 3–4 points (Exodia is at 89.1% of that per-particle bound), and that information isn't recoverable.
 
-### 14. Where the five pieces pay off
+### 14. A small gain on the counts, a four-fold gain on the rates
 
-**Say:** "This answers the obvious question: why build Exodia if the bond score moves by under a point? On the left, the bond gains per piece: only three pieces touch the counts at all, and the counts are already near the limit. On the right, the rates. Grey is Scout, blue is Exodia: the binding-rate error drops from 7% to 1%, release from 20% to 3%, cutting from 9% to 1.4%. The rates are the biology: how fast phages bind, let go and cut."
+**Say:** "This answers the obvious question: why build Exodia if the bond score moves by under a point, from 55.8% to 56.7%? Because the challenge grades the rates too, and that is where the five pieces pay off. On the left, the bond gains per piece: only three pieces touch the counts at all, and the counts are already near the limit. On the right, the rates. Grey is Scout, blue is Exodia: the binding-rate error drops from 7% to 1%, release from 20% to 3%, cutting from 9% to 1.4%. The bottom row is the mean of the four: from 10% to 2.6%, a four-fold drop. The rates are the biology: how fast phages bind, let go and cut."
 
-**Have ready:** see the table in "Why Exodia barely improves". Mean error ~10% → 2.6%. The hollow circles are Exodia with a neutral prior (release 15%, cutting 5.7%). Anchor diffusion is about 5% off in both engines, because it comes straight from step sizes and both engines measure it the same way.
+**Have ready:** see the table in "Why Exodia barely improves". Each row is labelled with its before → after error; the bottom row is the mean of the four (10.0% → 2.6%; 6.6% with a neutral prior). The rates are scored by mean |log10 error| per parameter, so these percentages are the challenge's own measure converted to percent. The hollow circles are Exodia with a neutral prior (release 15%, cutting 5.7%). Anchor diffusion is about 5% off in both engines, because it comes straight from step sizes and both engines measure it the same way.
 
 **Q: Isn't the release/cutting improvement just the tuned prior?** Partly; say so. With a neutral prior Exodia still beats Scout (15% vs 20%, 5.7% vs 8.8%), and the binding-rate improvement (7% → 1%) doesn't involve the prior at all: it comes from the truncation correction and per-particle rates.
 
@@ -235,7 +235,7 @@ Together on bonds: +0.88 points (55.8% → 56.7%). On rates: mean error ~10% →
 
 ### 18. End
 
-**Say:** "To sum up: 56.7% of bond counts exactly right and 97% within one, from motion alone, close to what the data allows. Rates within a few percent of the truth. 56.2 million positions fitted and submitted. Everything is reproducible from the repository with one command each."
+**Say:** "To sum up: 56.7% of bond counts exactly right and 97% within one, from motion alone, close to what the data allows. Rates within a few percent of the truth: a mean error of 2.6%, down from 10% in our first engine. 56.2 million positions fitted and submitted. Everything is reproducible from the repository with one command each."
 
 **Have ready:** team Timur Demerci, Gregor Samonig (TU Wien); challenge 2.11 by Horacio Andrés Vargas Guzman (ICMAB). Scores: `py -3.13 -E -m pipeline.run --mode examples --engine exodia`. Slides: `py -3.13 -E -m presentation.build`.
 
