@@ -1,8 +1,34 @@
 # Improvement ideas — 16 Dec 2026, evening
 
-Ideas only; none of this is built. Written after merging `main-v2` and scoring the Exodia engine on
+Ideas only; none of this is built, except the three listed under *Tested on 17 Dec*. Written after merging `main-v2` and scoring the Exodia engine on
 the six example movies (see [HANDOVER.md](HANDOVER.md) for the numbers). Each item says what it
 would improve and what is already known about it.
+
+## Tested on 17 Dec
+
+Three of the ideas below have since been run; scripts and results are in `experiments/`.
+
+- **Engine blend: no gain** (`engine_blend.py`, `results_engine_blend.json`). Exodia and `src`
+  posteriors on `examples_bonds`, mixed linearly and geometrically for w = 0..1, Bayes decode
+  (lam = 1). With w chosen leave-one-movie-out: 0.5668 exact / 0.4616 MAE vs Exodia alone
+  0.5668 / 0.4615; every w > 0.05 is worse. The engines disagree on 9-14% of positions, but
+  Exodia is the one that is right more often (4.2-6.4% vs 3.6-5.3% of positions), so the blend
+  only reproduces Exodia.
+- **C10 frame-rate consistency** (`c10_frame_rate.py`, `results_c10_frame_rate.json`). Two C10
+  movies refitted after thinning to 1 s and 5 s (tracks with < 5 positions dropped):
+  - 1 s agrees with production to within 0.5% on kon, kloss, D_anchor and kdig, so fitting a 1 s
+    strided copy with the truncation term at 0.2 s is fine.
+  - 5 s raises kon by 6% / 14% and kloss by 5% / 9% (D_anchor unchanged), with the 2D tier, the
+    3D tier (+12% / +15% kon) and with all tracks kept and no truncation term (+10% / +12%).
+- **Synthetic 1 s vs 5 s** (`frame_rate_synthetic.py`, `results_frame_rate_synthetic.json`).
+  Simulated movies with known rates (C10-like and C11-like, 4 seeds each), fitted at 1 s and
+  thinned to 5 s with the production 3D settings. 5 s vs 1 s: kon -2.3% ± 1.2% / +0.9% ± 2.3%,
+  kloss -1.3% / +0.3%, D_anchor -1.2%; both frame rates sit within about +3-6% of the truth.
+  **Exodia has no frame-time bias on data that follow its model**, so the real-data shift at 5 s
+  comes from something real movies contain and the model does not, for example the wobble around
+  the anchors that the challenge README mentions. Which frame rate gives the right rates on real
+  data is open, and there is no basis yet for correcting the C11 (dt = 5 s) fits. Next step: add
+  anchor wobble to `pipeline/sim_test.py` and see whether it reproduces the shift.
 
 ## If only three get done
 
@@ -19,7 +45,8 @@ would improve and what is already known about it.
   have three times as many states and probably want a different trade-off than N = 6.
 - **Blend engines.** `main-v2`'s LOMO-selected `0.95 * Exodia + 0.05 * (1D source/destination)` blend
   has the best MAE so far (0.4609, 0.5670 exact). A blend with the `src/` posteriors is untested;
-  the two make different errors (destination-indexed vs edge-indexed emission).
+  the two make different errors (destination-indexed vs edge-indexed emission). *Tested 17 Dec: no
+  gain, see above.*
 - **Spend quadrature where it pays.** Exodia reaches about 89% (exact) / 93% (MAE) of the
   per-particle Bayes ceiling on synthetic movies, and the remaining gap is attributed to per-track
   heterogeneity. A finer per-track grid on long tracks only, where the per-track estimate is well
@@ -50,13 +77,15 @@ would improve and what is already known about it.
   5-frame filter, and score the engine on them. `experiments/v2_stress_n18_c10.py` already builds
   four such movies and benchmarks the 2D/3D tiers; it only needs running and its results committing.
 - **Frame-rate consistency on C10.** Subsample a C10 movie to 1 s and 5 s and check that `kon` and
-  `kloss` stay put. Round 3 did this for `D_anchor` only (stable to under 1%).
+  `kloss` stay put. Round 3 did this for `D_anchor` only (stable to under 1%). *Tested 17 Dec:
+  stable at 1 s, +5-16% at 5 s; see above.*
 - **2D vs 3D agreement.** `--tier auto` uses the 2D rate model for N = 18 and C10. Where both run,
   large disagreement in decoded bonds or rates flags a movie to inspect. One data point so far:
   `JJR17E` (C10) gives `kon 0.0230 / kloss 0.0186` in 2D and `0.0248 / 0.0195` in 3D.
 - **Check the truncation term on strided fits.** The correction is applied at the original frame
   interval on a strided likelihood, which is an approximation; a synthetic `dt = 0.2 s` movie with
-  known `kloss` would show its size.
+  known `kloss` would show its size. *Tested 17 Dec on real C10: a true 1 s refit agrees with the
+  production fit to within 0.5%.*
 
 ## 4. Regime identification on `test/`
 
