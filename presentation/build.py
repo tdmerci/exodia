@@ -243,7 +243,7 @@ def deck_extras() -> dict:
 
     rng = np.random.default_rng(0)
     pairs, spread_obs, spread_null = {}, [], []
-    post = None
+    post = chain = None
     for mid in BOND_MOVIES:
         m = load_movie("examples_bonds", mid)
         k = m.bonds.astype(int)
@@ -301,6 +301,21 @@ def deck_extras() -> dict:
                     "dt": float(m.dt_s), "N": N,
                     "gamma": [[round(float(p), 3) for p in r] for r in gamma[rows]], "truth": k[rows].tolist(), "decoded": k_ex[rows].tolist(),
                     "exact": float(np.mean(k_ex[rows] == k[rows]))}
+            # the same track's step lengths (None where a frame is missing), for the core-model slide
+            post["steps"] = [None] + [float(np.hypot(m.x_um[j] - m.x_um[i], m.y_um[j] - m.y_um[i]))
+                                      if m.frame[j] - m.frame[i] == 1 else None for i, j in zip(rows[:-1], rows[1:])]
+            # core-model slide: how often each change happens, measured from the true counts
+            occ = np.array([int((same & (ks == a)).sum()) for a in range(1, N + 1)])
+            up = np.array([int((same & (ks == a) & (kd == a + 1)).sum()) for a in range(1, N + 1)])
+            dn = np.array([int((same & (ks == a) & (kd == a - 1)).sum()) for a in range(1, N + 1)])
+            kk = np.arange(1, N + 1)
+            ends = np.flatnonzero(np.diff(m.track_id) != 0)
+            chain = {"movieId": mid, "N": N, "dt": float(m.dt_s), "seconds": (occ * m.dt_s).tolist(),
+                     "up": (up / (occ * m.dt_s)).tolist(), "down": (dn / (occ * m.dt_s)).tolist(),
+                     "perSite": [float(u / (o * m.dt_s * (N - a))) if a < N else None for a, u, o in zip(kk, up, occ)],
+                     "perBond": [float(d / (o * m.dt_s * a)) if a > 1 else None for a, d, o in zip(kk, dn, occ)],
+                     "rms": [float(np.sqrt(r2[stay[a]].mean())) for a in kk],
+                     "lastK": np.bincount(np.append(k[ends], k[-1]), minlength=N + 1)[1:].tolist()}
     pair_rows = []
     for (a, b), v in sorted(pairs.items()):
         v = np.array(v)
@@ -343,7 +358,8 @@ def deck_extras() -> dict:
             movies.append({"id": r.movie_id, "split": split, "c": c, "dt": float(r.dt_s), "tracks": int(r.n_tracks),
                            "particle": str(cond.loc[c, "particle"]) if c else None,
                            "N": int(cond.loc[c, "max_multivalency"]) if c else None})
-    return {"edge": edge, "spread": spread, "lengths": lengths, "kdig": kdig, "posterior": post, "movies": movies}
+    return {"edge": edge, "spread": spread, "lengths": lengths, "kdig": kdig, "posterior": post, "movies": movies,
+            "chain": chain}
 
 
 def kinetics(log: dict) -> list[dict]:

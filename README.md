@@ -5,7 +5,7 @@ This pipeline infers two things from single-particle tracks of bacteriophages **
 - **Team:** Timur Demerci, Gregor Samonig (TU Wien)
 - **Challenge author:** Horacio Andrés Vargas Guzman (ICMAB), `hguzman@icmab.es`
 - **Data:** [zenodo.org/records/24957323](https://zenodo.org/records/24957323) (unpacked locally under `Phage_tracking_kinetics_hackaton/`, gitignored)
-- **Status (17 Dec 2026, final):** the final submission is **Exodia-Max**: all 150 movies, 56,212,606 bond positions, passes `pipeline/validate.py` with 0 errors and 0 warnings. It was built on the ILSB server; its parameter files and test-regime calls are in [experiments/ilsb_max_opt/submission_summary/](experiments/ilsb_max_opt/submission_summary/). The presentation is the self-contained interactive page [presentation/index.html](presentation/index.html). `main` is the only branch; **24/24** `pytest` tests pass.
+- **Status (17 Dec 2026, final):** the final submission is **Exodia-Max** (Exodia = **EX**plicit **O**-antigen **D**iffusion **I**nference of **A**nchors): all 150 movies, 56,212,606 bond positions, passes `pipeline/validate.py` with 0 errors and 0 warnings. It was built on the ILSB server; its parameter files and test-regime calls are in [experiments/ilsb_max_opt/submission_summary/](experiments/ilsb_max_opt/submission_summary/). The presentation is the self-contained interactive page [presentation/index.html](presentation/index.html). `main` is the only branch; **24/24** `pytest` tests pass.
 
 ## Results
 
@@ -29,7 +29,7 @@ For context on the bond score: always guessing the most common count gives 0.302
 
 | File / Folder | Role |
 |---|---|
-| [presentation/](presentation/) | **The presentation.** `index.html` is a self-contained, offline step-through deck of 18 slides (arrow keys or space; `#n` links to slide n, `?all` shows it as one page; hover on every chart). It walks from the raw movies through the drag law and the five Exodia pieces, each shown on real data, to the scores and open questions. IBM Plex Sans is embedded from `fonts/` (OFL). `SPEAKER_NOTES.md` has what to say on each slide and answers to likely questions. The deck calls the `src/` engine "Scout". `build.py` computes every chart from repository files and fills `template.html`; its `DOCUMENTED` table names the source of each number it does not recompute. |
+| [presentation/](presentation/) | **The presentation.** `index.html` is a self-contained, offline step-through deck of 19 slides (arrow keys or space; `#n` links to slide n, `?all` shows it as one page; hover on every chart). It walks from the raw movies through the drag law and the five Exodia pieces, each shown on real data, to the scores and open questions. IBM Plex Sans is embedded from `fonts/` (OFL). `SPEAKER_NOTES.md` has what to say on each slide and answers to likely questions. The deck calls the `src/` engine "Scout". `build.py` computes every chart from repository files and fills `template.html`; its `DOCUMENTED` table names the source of each number it does not recompute. |
 | [HANDOVER.md](HANDOVER.md) | Final project state: what was submitted and how it was built, benchmark tables, settled findings, open questions. |
 | [IDEAS.md](IDEAS.md) | Improvement ideas, with the ones tested on 17 Dec and their outcomes. |
 | [experiments/ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md) | The 26-approach sweep on the ILSB SLURM cluster and the Exodia-Max build (what changed relative to plain Exodia, and why). |

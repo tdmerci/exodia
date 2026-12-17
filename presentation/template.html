@@ -33,6 +33,14 @@ p { margin: 0 0 10px; }
 .side { width: 300px; flex: none; height: auto !important; align-self: center; font-size: 15px; color: var(--ink-2); }
 .side b { color: var(--ink); font-weight: 600; }
 .side svg { width: 100%; height: auto; display: block; margin-bottom: 10px; }
+.spec { width: 100%; max-width: 1120px; height: auto !important; align-self: center; }
+.spec .row { display: grid; grid-template-columns: 200px 1fr 120px; gap: 28px; padding: 12px 0; border-top: 1px solid var(--rule); align-items: baseline; }
+.spec .row:last-child { border-bottom: 1px solid var(--rule); }
+.spec .lab { font-weight: 600; font-size: 17px; }
+.spec .def { font-size: 17px; line-height: 1.45; }
+.spec .def .q { color: var(--ink-2); }
+.spec .tag { font-size: 15px; color: var(--ink-2); text-align: right; }
+.spec i { font-style: italic; }
 .panel { display: flex; flex-direction: column; align-items: flex-start; height: auto !important; }
 .panel .cap { align-self: stretch; font-size: 15px; color: var(--ink-2); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 20px; }
 .panel .cap b { color: var(--ink); font-weight: 600; }
@@ -128,15 +136,72 @@ body.all footer nav { display: none; }
   <div class="under">Each square is one movie; only the six on the left come with answers. Hover for details.</div>
 </section>
 
-<section class="slide" id="s-core">
+<section class="slide" id="s-core" data-steps="3">
   <div class="txt">
     <h2>A hidden chain of bond counts</h2>
-    <p>The count jumps up and down at rates we don't know, and every step the camera records is evidence
-    for the current count. Fit the rates, then read off the counts. Our engine, Exodia, adds five pieces to this
-    model, after the card that wins only once all five of its parts are in play.</p>
+    <p>We never see the bond count, only how far the phage moves each second. The count follows a chain with two
+    rules: every free site binds at the same rate, and every bond breaks at the same rate. The true counts confirm both.</p>
   </div>
   <div class="fig" id="figCore"></div>
   <div class="under" id="coreNote"></div>
+</section>
+
+<section class="slide" id="s-model" data-steps="2">
+  <div class="txt">
+    <div class="over">Exodia: Explicit O-antigen Diffusion Inference of Anchors</div>
+    <h2>The model Exodia fits</h2>
+    <p>Four numbers per movie are fitted; everything else is measured beforehand or averaged over. The right column names
+    the piece, on the next slides, that adds each part.</p>
+  </div>
+  <div class="fig">
+    <div class="spec" id="specModel">
+      <div class="row"><div class="lab">Bond count</div>
+        <div class="def"><i>k</i>(<i>t</i>) from 1 to <i>N</i>, a continuous-time Markov chain. A bond forms at
+        <i>k</i><sub>on</sub>·<i>c</i>(<i>t</i>)·(<i>N</i> − <i>k</i>) and breaks at <i>k</i><sub>loss</sub>·<i>k</i>; losing the last one ends the track.</div>
+        <div class="tag">core</div></div>
+      <div class="row"><div class="lab">Free sites</div>
+        <div class="def"><i>c</i>(<i>t</i>) = e<sup>−<i>u</i>·<i>E</i>(<i>t</i>)</sup> <span class="q">starts at 1 and falls with
+        the bond-time <i>E</i>(<i>t</i>) used so far, because every cut removes a site.</span></div>
+        <div class="tag">piece 4</div></div>
+      <div class="row"><div class="lab">Each phage</div>
+        <div class="def">Its own mobility and its own binding and breaking speed, log-normal around the movie's values
+        <span class="q">(spread 13% and 20%), averaged over on a grid centred on each track's evidence.</span></div>
+        <div class="tag">pieces 2, 5</div></div>
+      <div class="row"><div class="lab">Observed step</div>
+        <div class="def">Gaussian, with <i>D</i>(<i>k</i>) = (1/<i>D</i><sub>body</sub> + <i>k</i>/<i>D</i><sub>anchor</sub>)<sup>−1</sup>
+        averaged over the frame, plus localisation noise <i>σ</i>. <span class="q">Gaps from blinking are bridged exactly.</span></div>
+        <div class="tag">piece 1</div></div>
+      <div class="row"><div class="lab">Tracker</div>
+        <div class="def">Each track's likelihood is conditioned on the tracker keeping it: at least 5 positions.</div>
+        <div class="tag">piece 3</div></div>
+      <div class="row"><div class="lab">Decision</div>
+        <div class="def">Per position, the count with the smallest expected loss under the challenge's score.</div>
+        <div class="tag">piece 5</div></div>
+    </div>
+    <div class="spec" id="specFit" style="display:none">
+      <div class="row"><div class="lab">Fitted per movie</div>
+        <div class="def"><i>k</i><sub>on</sub>, <i>k</i><sub>loss</sub>, <i>D</i><sub>anchor</sub> and the depletion strength <i>u</i>.
+        <span class="q">Afterwards <i>k</i><sub>loss</sub> is split into release <i>k</i><sub>off</sub> and cutting <i>k</i><sub>dig</sub> with a per-phage prior.</span></div>
+        <div class="tag"></div></div>
+      <div class="row"><div class="lab">Fixed per phage</div>
+        <div class="def"><i>D</i><sub>body</sub> = 2.13 µm²/s (9NA) or 3.09 µm²/s (P22); spread between particles 13% in mobility, 20% in rates.</div>
+        <div class="tag"></div></div>
+      <div class="row"><div class="lab">Measured per movie</div>
+        <div class="def"><i>N</i> from the condition <span class="q">(test movies: our classifier)</span>; <i>σ</i> from the correlation of consecutive steps.</div>
+        <div class="tag"></div></div>
+      <div class="row"><div class="lab">1. Start</div>
+        <div class="def">Rates and <i>D</i><sub>anchor</sub> read off the first steps of every track, which mostly hold one bond.</div>
+        <div class="tag"></div></div>
+      <div class="row"><div class="lab">2. Optimise</div>
+        <div class="def">Maximum likelihood by L-BFGS-B: first on 350 tracks with identical phages, then on all tracks with
+        the per-phage factors and the tracker correction.</div>
+        <div class="tag"></div></div>
+      <div class="row"><div class="lab">3. Depletion</div>
+        <div class="def"><i>u</i> from five starting values, refined; if depletion is strong, all four numbers are polished together.</div>
+        <div class="tag"></div></div>
+    </div>
+  </div>
+  <div class="under" id="modelNote"></div>
 </section>
 
 <section class="slide" id="s-p1">
@@ -210,7 +275,7 @@ body.all footer nav { display: none; }
     <div class="panel"><div class="cap"><b id="learnTitle"></b><span id="learnR"></span></div><canvas id="cvLearnR"></canvas></div>
     <div class="side" id="learnSide"><div id="learnChart"></div><div id="learnStat"></div></div>
   </div>
-  <div class="under"><span>Step</span><span class="seg" id="learnSeg"></span><span style="margin-left:14px">Rings</span><span class="seg" id="ringSeg"></span></div>
+  <div class="under"><span>Step</span><span class="seg" id="learnSeg"></span><span style="margin-left:14px">Rings</span><span class="seg" id="ringSeg"></span><span id="ringKey"></span></div>
 </section>
 
 <section class="slide" id="s-limit" data-steps="2">
@@ -352,8 +417,10 @@ function Movie(cv, colourOf, isRight) {
       const Xp = px(R.x[i]), Yp = py(R.y[i]); n++;
       ctx.beginPath(); ctx.arc(Xp, Yp, 4, 0, 6.2832); ctx.fillStyle = colourOf(i); ctx.fill();
       if (isRight) { const g = R.guess[learnSnap][i], right = g === R.truth[i]; ok += right;
-        const ring = ringMode === 0 ? !right : learnSnap > 0 && g !== R.guess[learnSnap - 1][i];
-        if (ring) { ctx.beginPath(); ctx.arc(Xp, Yp, 6.8, 0, 6.2832); ctx.strokeStyle = ringMode === 0 ? INK : ORANGE; ctx.lineWidth = ringMode === 0 ? 1.1 : 2; ctx.stroke(); } }
+        if (ringMode === 0 && !right) { const far = Math.abs(g - R.truth[i]) >= 2;
+          ctx.beginPath(); ctx.arc(Xp, Yp, far ? 7.2 : 6.6, 0, 6.2832); ctx.strokeStyle = far ? INK : "#9a9a9a"; ctx.lineWidth = far ? 2.4 : 1; ctx.stroke(); }
+        else if (ringMode === 1 && learnSnap > 0 && g !== R.guess[learnSnap - 1][i]) {
+          ctx.beginPath(); ctx.arc(Xp, Yp, 6.8, 0, 6.2832); ctx.strokeStyle = ORANGE; ctx.lineWidth = 2; ctx.stroke(); } }
     }
     ctx.fillStyle = INK2; ctx.fillRect(px(0), W - 8, 20 * sc, 1.5); ctx.font = "13px Plex, sans-serif"; ctx.fillText("20 µm", px(0), W - 13);
     return { n, ok };
@@ -367,7 +434,6 @@ const mLearnR = Movie($("cvLearnR"), i => RAMP[R.guess[learnSnap][i]], true);
 $("titleNote").textContent = `Movie ${DM.movieId}, a 100 µm square, ${Math.round(DM.nFrames * DM.dt / 60)} of its 60 minutes. Trails show the last 30 seconds.`;
 $("truthLegend").innerHTML = "Bonds held: " + [1, 2, 3, 4, 5, 6].map(k => `<span class="key"><i style="background:${RAMP[k]}"></i>${k}</span>`).join("");
 
-$("coreNote").textContent = `Our first engine, ${FIRST}, is this model with a mobility of its own for every track: ${pct(B.pooled.src)} of bond counts exactly right on the three labelled movies.`;
 $("p2Gain").textContent = `${FIRST} already gave each track its own mobility; Exodia also gives each particle its own binding and release rate: +0.55 points, the largest single gain.`;
 
 // ---------------- 3: step stretches ----------------
@@ -431,26 +497,85 @@ function figTask() {
 }
 
 // ---------------- 6: the core model ----------------
+let coreStep = 0;
 function figCore() {
-  const W = 1100, H = 310, svg = svgIn($("figCore"), W, H, "Hidden chain of bond counts"), N = 6;
-  const defs = el("defs", {}, svg), mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
-  el("path", { d: "M0,0L10,5L0,10z", fill: INK2 }, mk);
-  const x0 = 250, dx = 150, cy = 130, r = 30, Xk = k => x0 + (k - 1) * dx;
-  T(svg, 75, cy - 4, "leaves the", { anchor: "middle" }); T(svg, 75, cy + 16, "membrane", { anchor: "middle" });
-  el("line", { x1: Xk(1) - r - 4, y1: cy, x2: 132, y2: cy, stroke: INK2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
-  for (let k = 1; k <= N; k++) {
-    el("circle", { cx: Xk(k), cy, r, fill: RAMP[k] }, svg);
-    T(svg, Xk(k), cy + 7, k, { anchor: "middle", fill: k < 2 ? INK : "#fff", size: 20, weight: 600 });
-    if (k < N) {
-      el("path", { d: `M${Xk(k) + 20},${cy - 25} Q${Xk(k) + dx / 2},${cy - 62} ${Xk(k + 1) - 20},${cy - 25}`, fill: "none", stroke: INK2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
-      el("path", { d: `M${Xk(k + 1) - 20},${cy + 25} Q${Xk(k) + dx / 2},${cy + 62} ${Xk(k) + 20},${cy + 25}`, fill: "none", stroke: INK2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
+  const C = X.chain, Q = X.posterior, N = C.N, W = 1150, H = 470;
+  const svg = svgIn($("figCore"), W, H, coreStep === 0 ? "Chain of bond counts with measured rates" : "One phage: hidden bond count and observed steps");
+  const perMin = v => v == null ? "–" : (v * 60).toFixed(1);
+  if (coreStep === 0) {
+    const defs = el("defs", {}, svg), mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
+    el("path", { d: "M0,0L10,5L0,10z", fill: INK2 }, mk);
+    const Lx = 230, x0 = 330, dx = 150, cy = 140, r = 28, Xk = k => x0 + (k - 1) * dx;
+    T(svg, Lx, cy - 60, "bond forms", { anchor: "end", fill: INK, size: 16 });
+    T(svg, Lx, cy + 76, "bond breaks", { anchor: "end", fill: INK, size: 16 });
+    T(svg, Lx, cy + 5, "bonds held", { anchor: "end", size: 15 });
+    for (let k = 1; k < N; k++) {
+      const a = Xk(k), b = Xk(k + 1), m = (a + b) / 2;
+      el("path", { d: `M${a + 18},${cy - 22} Q${m},${cy - 60} ${b - 18},${cy - 22}`, fill: "none", stroke: INK2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
+      el("path", { d: `M${b - 18},${cy + 22} Q${m},${cy + 60} ${a + 18},${cy + 22}`, fill: "none", stroke: INK2, "stroke-width": 1.5, "marker-end": "url(#arr)" }, svg);
+      const tu = T(svg, m, cy - 60, perMin(C.up[k - 1]), { anchor: "middle", fill: INK, size: 16 });
+      const td = T(svg, m, cy + 76, perMin(C.down[k]), { anchor: "middle", fill: INK, size: 16 });
+      hover(tu, () => `<b>${k} → ${k + 1}</b>: ${perMin(C.up[k - 1])} per minute while holding ${k}`);
+      hover(td, () => `<b>${k + 1} → ${k}</b>: ${perMin(C.down[k])} per minute while holding ${k + 1}`);
     }
-    const len = Math.sqrt(1 / (1 / 2.13 + k / 0.57)) * 90;
-    el("rect", { x: Xk(k) - len / 2, y: 262, width: len, height: 6, rx: 3, fill: RAMP[k] }, svg);
+    for (let k = 1; k <= N; k++) { el("circle", { cx: Xk(k), cy, r, fill: RAMP[k] }, svg); T(svg, Xk(k), cy + 7, k, { anchor: "middle", fill: k < 2 ? INK : "#fff", size: 20, weight: 600 }); }
+    // the two rules, checked column by column
+    const y0 = 275, rh = 46;
+    el("line", { x1: 0, x2: W, y1: y0 - 30, y2: y0 - 30, stroke: RULE }, svg);
+    const rows = [["free sites", Array.from({ length: N }, (_, i) => String(N - 1 - i)), INK2],
+      ["forms, per free site", C.perSite.map(perMin), INK], ["breaks, per bond", C.perBond.map(perMin), INK]];
+    rows.forEach(([lab, vals, col], j) => { const y = y0 + j * rh;
+      T(svg, Lx, y, lab, { anchor: "end", fill: col, size: 16, weight: j ? 600 : 400 });
+      vals.forEach((v, i) => T(svg, Xk(i + 1), y, v, { anchor: "middle", fill: col, size: 17, weight: j ? 600 : 400 })); });
+    T(svg, (Xk(1) + Xk(N)) / 2, y0 + 3 * rh + 8, "the same at every count: both rules hold", { anchor: "middle", size: 15 });
+    return;
   }
-  T(svg, Xk(1) + dx / 2, cy - 62, "a bond forms, faster when many sites are free", { anchor: "start" });
-  T(svg, Xk(1) + dx / 2, cy + 84, "a bond breaks, faster when many are held", { anchor: "start" });
-  T(svg, 75, 270, "typical step", { anchor: "middle" });
+  // one real phage: hidden count (top) and observed steps (bottom)
+  const n = Q.truth.length, dur = Q.frames[n - 1] + 1, P = { l: 90, r: 20 }, iw = W - P.l - P.r, Xt = f => P.l + f / dur * iw;
+  const hT = 34, hH = 132, rowH = hH / N, Yk = k => hT + (N - k + 0.5) * rowH;
+  const oT = 232, oH = 180, sMax = 3, Ys = v => oT + oH - Math.min(v, sMax) / sMax * oH;
+  T(svg, P.l, hT - 14, "Bond count (hidden)", { fill: INK, weight: 600, size: 15 });
+  T(svg, P.l, oT - 14, "Step each second, µm (observed)", { fill: INK, weight: 600, size: 15 });
+  if (coreStep === 1) {
+    for (let k = 1; k <= N; k++) { el("line", { x1: P.l, x2: W - P.r, y1: Yk(k), y2: Yk(k), stroke: RULE }, svg); T(svg, P.l - 10, Yk(k) + 5, k, { anchor: "end", size: 13 }); }
+    let i = 0; while (i < n) { let j = i; while (j + 1 < n && Q.truth[j + 1] === Q.truth[i]) j++;
+      el("line", { x1: Xt(Q.frames[i]), x2: Xt(Q.frames[j] + 1), y1: Yk(Q.truth[i]), y2: Yk(Q.truth[i]), stroke: RAMP[Q.truth[i]], "stroke-width": 6 }, svg);
+      if (j + 1 < n) el("line", { x1: Xt(Q.frames[j + 1]), x2: Xt(Q.frames[j + 1]), y1: Yk(Q.truth[j]), y2: Yk(Q.truth[j + 1]), stroke: AXIS, "stroke-width": 1 }, svg);
+      i = j + 1; }
+  } else {
+    el("rect", { x: P.l, y: hT, width: iw, height: hH, fill: "#f6f6f6" }, svg);
+    T(svg, P.l + iw / 2, hT + hH / 2 + 6, "not observed: where does the count change?", { anchor: "middle", size: 16 });
+  }
+  [0, 1, 2, 3].forEach(v => { el("line", { x1: P.l, x2: W - P.r, y1: Ys(v), y2: Ys(v), stroke: RULE }, svg); T(svg, P.l - 10, Ys(v) + 5, v, { anchor: "end", size: 13 }); });
+  if (coreStep === 1) { let d = ""; for (let i = 0; i < n; i++) { const y = Ys(C.rms[Q.truth[i] - 1]).toFixed(1); d += (i ? "L" : "M") + Xt(Q.frames[i]).toFixed(1) + "," + y + "L" + Xt(Q.frames[i] + 1).toFixed(1) + "," + y; }
+    el("path", { d, fill: "none", stroke: INK, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg); }
+  Q.steps.forEach((v, i) => { if (v != null) el("circle", { cx: Xt(Q.frames[i] + 0.5), cy: Ys(v), r: 3.2, fill: coreStep === 1 ? RAMP[Q.truth[i]] : INK2 }, svg); });
+  ticks(0, dur, 5).forEach(t => T(svg, Xt(t), H - 26, t, { anchor: "middle", size: 13 }));
+  T(svg, P.l + iw / 2, H - 4, "time (s)", { anchor: "middle", size: 13 });
+  const hit = el("rect", { x: P.l, y: hT, width: iw, height: oT + oH - hT, fill: "transparent" }, svg);
+  hit.addEventListener("mousemove", ev => { const rc = svg.getBoundingClientRect(), f = ((ev.clientX - rc.left) / rc.width * W - P.l) / iw * dur;
+    let i = Q.frames.findIndex(x => x >= Math.floor(f)); if (i < 0) i = n - 1;
+    showTip(ev, `<b>${Q.frames[i] * Q.dt} s</b>: step ${Q.steps[i] == null ? "missing" : Q.steps[i].toFixed(2) + " µm"}` + (coreStep === 1 ? `<br>true count ${Q.truth[i]}, typical step ${C.rms[Q.truth[i] - 1].toFixed(2)} µm` : "")); });
+  hit.addEventListener("mouseleave", hideTip);
+}
+function coreNote() {
+  const C = X.chain, n = X.posterior.truth.length;
+  $("coreNote").innerHTML = coreStep === 0
+    ? `<span>Changes per minute, counted in the true bond counts of movie ${C.movieId}.</span> <button type="button" id="coreBtn">Follow one phage</button>`
+    : coreStep === 1
+    ? `<span class="key"><i class="dash" style="border-color:var(--ink)"></i>typical step at the true count</span><span>One phage, ${n} seconds. Single steps scatter widely, so the count only shows over many steps.</span> <button type="button" id="coreBtn">Hide the count</button>`
+    : `<span class="gain">This is all the camera gives us. ${FIRST}, our first engine, is this chain with a mobility of its own for every track: ${pct(B.pooled.src)} of counts exactly right.</span>`;
+  const b = $("coreBtn"); if (b) b.onclick = () => setStep(coreStep + 1);
+}
+
+// ---------------- the full model ----------------
+let modelStep = 0;
+function figModel() {
+  $("specModel").style.display = modelStep ? "none" : "";
+  $("specFit").style.display = modelStep ? "" : "none";
+  $("modelNote").innerHTML = modelStep === 0 ? `<button type="button" id="modelBtn">How it is fitted</button>`
+    : `<span>One physics-based start per movie, no multistart; only the depletion strength, the parameter most prone to several optima, gets five starting values.</span>`;
+  const b = $("modelBtn"); if (b) b.onclick = () => setStep(1);
 }
 
 // ---------------- piece 1 ----------------
@@ -579,6 +704,7 @@ function figP5() {
 // ---------------- learning ----------------
 const LAB = DM.labels.map(l => l === "polished" ? `${FIRST}, final` : l.replace("EM ", "")), NSNAP = LAB.length;
 $("learnText").textContent = `Left, the truth. Right, what the model believes: first ${FIRST}, round by round from rates read off the step sizes, then Exodia. Neither ever sees the left panel.`;
+const misses = R.guess.map(g => { let one = 0, far = 0; for (let i = 0; i < R.n; i++) { const d = Math.abs(g[i] - R.truth[i]); if (d === 1) one++; else if (d > 1) far++; } return { one: one / R.n, far: far / R.n }; });
 const changes = R.guess.map((g, j) => { if (!j) return null; const p = R.guess[j - 1]; let c = 0, up = 0, down = 0;
   for (let i = 0; i < R.n; i++) if (g[i] !== p[i]) { c++; const a = g[i] === R.truth[i], b = p[i] === R.truth[i]; if (a && !b) up++; else if (b && !a) down++; }
   return { c, up, down }; });
@@ -599,14 +725,19 @@ function learnChart() {
 const learnSet = seg($("learnSeg"), LAB, j => setLearn(j));
 seg($("ringSeg"), ["wrong guesses", "changes from the step before"], j => { ringMode = j; setLearn(learnSnap); });
 function setLearn(j) { learnSnap = j; learnSet(j);
+  $("ringKey").innerHTML = ringMode === 0
+    ? `<span class="key"><i class="ring" style="border-color:#9a9a9a;border-width:1px"></i>off by one</span><span class="key"><i class="ring" style="border-color:var(--ink);border-width:2.5px"></i>off by two or more</span><span>no ring: right</span>`
+    : `<span class="key"><i class="ring" style="border-color:var(--orange);border-width:2px"></i>guess changed since the step before</span>`;
   $("learnTitle").textContent = j === 0 ? "Guess before any fitting" : j === NSNAP - 1 ? "Exodia" : j === NSNAP - 2 ? `${FIRST}, after a final polish` : `${FIRST}, after ${LAB[j]} round${LAB[j] === "1" ? "" : "s"}`;
   $("learnR").textContent = `${pct(DM.exact[j])} of the movie right`;
   learnChart();
-  const c = changes[j], pos = R.n.toLocaleString("en");
-  $("learnStat").innerHTML = j === 0 ? `Before fitting, the guess comes from rates read off the step sizes alone. Over these 30 minutes there are ${pos} positions.`
+  const c = changes[j], pos = R.n.toLocaleString("en"), ms = misses[j];
+  const missLine = `<p style="margin:0 0 8px">Off by one: <b>${pct(ms.one, 0)}</b> of positions. Off by two or more: <b>${pct(ms.far, 1)}</b>.</p>`;
+  $("learnStat").innerHTML = missLine + (j === 0 ? `Fitting barely changes the off-by-one share; it removes the big misses. Over these 30 minutes there are ${pos} positions.`
     : `Compared with the step before, <b>${c.c.toLocaleString("en")}</b> of ${pos} positions changed (${pct(c.c / R.n)}): <b>${c.up.toLocaleString("en")}</b> became right, <b>${c.down.toLocaleString("en")}</b> became wrong.`
       + (c.down > 0.6 * c.up ? ` Most are close calls between neighbouring counts, so nearly as many turn wrong as turn right.` : "")
-      + (ringMode === 0 ? ` Switch the rings to “changes from the step before” to see them.` : ` They carry an orange ring.`);
+      + (ringMode === 0 ? ` Switch the rings to “changes from the step before” to see them.` : ` They carry an orange ring.`))
+    + (j > 0 ? "" : "");
 }
 setLearn(0);
 
@@ -617,7 +748,7 @@ $("limitText").textContent = `Exodia gets ${pct(DOC.exodia_max_score_py.share_ex
 function figLimit() {
   const host = $("figLimit"); host.innerHTML = "";
   const Pp = B.pooled, rows = [["Always guess the most common count", Pp.always_mode], ["Speed over a rolling 31-frame window", Pp.rolling_baseline],
-    ["A basic chain model, handed the true rates", Pp.oracle_rate_hmm], [`Our first engine, ${FIRST}`, Pp.src], ["Exodia", Pp.exodia]];
+    ["A basic chain model, handed the true rates", Pp.oracle_rate_hmm], [FIRST, Pp.src], ["Exodia", Pp.exodia]];
   const W = limStep ? 640 : 900, rh = 62, P = { l: 10, r: 80, t: 10, b: 54 }, H = P.t + P.b + rh * rows.length;
   const wrap = host.appendChild(document.createElement("div"));
   const svg = svgIn(wrap, W, H, "Share of bond counts exactly right"), iw = W - P.l - P.r, Xv = v => P.l + v / 0.7 * iw;
@@ -756,10 +887,10 @@ $("endText").textContent = `${pct(DOC.exodia_max_score_py.share_exact)} of bond 
 // ---------------- deck engine ----------------
 const slides = [...document.querySelectorAll(".slide")];
 const render = {
-  "s-steps": () => figSteps(1), "s-law": figLaw, "s-task": figTask, "s-core": figCore, "s-p1": figP1, "s-p2": figP2,
+  "s-steps": () => figSteps(1), "s-law": figLaw, "s-task": figTask, "s-core": () => { figCore(); coreNote(); }, "s-model": figModel, "s-p1": figP1, "s-p2": figP2,
   "s-p3": figP3, "s-p4": figP4, "s-p5": figP5, "s-limit": figLimit, "s-payoff": figPayoff, "s-rates": figRates, "s-unseen": figUnseen, "s-open": figOpen,
 };
-const stepHook = { "s-p3": s => { p3Step = s; figP3(); }, "s-p4": s => { p4Step = s; figP4(); }, "s-limit": s => { limStep = s; figLimit(); } };
+const stepHook = { "s-model": s => { modelStep = s; figModel(); }, "s-core": s => { coreStep = s; figCore(); coreNote(); }, "s-p3": s => { p3Step = s; figP3(); }, "s-p4": s => { p4Step = s; figP4(); }, "s-limit": s => { limStep = s; figLimit(); } };
 let cur = 0, step = 0, frame = 300, last = null;
 function sizeMovies() {
   const fit = (cv, slide, two) => { const f = slide.querySelector(".fig"); if (!f || !f.clientHeight) return;
