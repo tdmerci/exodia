@@ -25,8 +25,8 @@ Three of the ideas below have since been run; scripts and results are in `experi
   thinned to 5 s with the production 3D settings. 5 s vs 1 s: kon -2.3% ± 1.2% / +0.9% ± 2.3%,
   kloss -1.3% / +0.3%, D_anchor -1.2%; both frame rates sit within about +3-6% of the truth.
   **Exodia has no frame-time bias on data that follow its model**, so the real-data shift at 5 s
-  comes from something real movies contain and the model does not, for example the wobble around
-  the anchors that the challenge README mentions. Which frame rate gives the right rates on real
+  comes from something real movies contain and the model does not (anchor wobble, the first
+  candidate, is ruled out in the next item). Which frame rate gives the right rates on real
   data is open, and there is no basis yet for correcting the C11 (dt = 5 s) fits.
 - **Anchor wobble does not explain it** (same script, `--variants`). Real C10 movies show apparent
   noise growing with the frame time (JJR17E 15 nm at 0.2 s, 33 nm on its 1 s copy; XMOURZ 18 to
