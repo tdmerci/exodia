@@ -33,8 +33,16 @@ Bayes decoding.
 | `cache/exodia/` | the 150 cached fits and decode markers written by the runner |
 | `logs/` | full-run log and example-movie log with the `score.py` numbers |
 
-The 150 bond files (580 MB) are not in the repository. They are on Gregor's laptop and on the
-server, and can be regenerated from the cached fits by rerunning the command above with
+The 150 bond files (580 MB, one per movie: `track_id, frame, bonds`) are kept off `main` so a
+clone stays small. They are archived on GitHub under the ref `refs/archive/exodia-full-run`
+(commit `84e3594`), which a normal clone does not download. To get them:
+
+```bash
+git fetch origin refs/archive/exodia-full-run:refs/archive/exodia-full-run
+git checkout refs/archive/exodia-full-run -- results/exodia_full_run/bonds
+```
+
+They can also be regenerated from the cached fits by rerunning the command above with
 `--out-dir` pointing at a copy of this folder.
 
 ## Open points on the cut-or-not calls
