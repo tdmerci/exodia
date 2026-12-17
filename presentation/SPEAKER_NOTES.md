@@ -112,13 +112,11 @@ Together on bonds: +0.88 points (55.8% → 56.7%). On rates: mean error ~10% →
 
 **Q: How many positions per movie?** About 375,000 on average (56.2 M over 150 movies).
 
-### 6. A hidden chain of bond counts (three steps)
+### 6. A hidden chain of bond counts (two steps)
 
 **Say (step 1):** "We never see the bond count, only how far the phage moves each second. The count follows a chain with two rules: every free site binds at the same rate, and every bond breaks at the same rate. The numbers on the arrows are changes per minute, counted in the true bond counts of one movie. Binding slows as sites fill up and breaking speeds up as bonds add up. Divide by free sites, or by bonds held, and you get the table below: about 1 per minute per free site and 0.8 per minute per bond, the same at every count. So the true data confirms both rules."
 
-**Say (step 2, "Follow one phage"):** "One real phage, 205 seconds. Top: its true bond count, which the model never sees. Bottom: the step it takes each second; the dashed line is the typical step at its true count. Single steps scatter widely around it, so the count only shows over many steps."
-
-**Say (step 3, "Hide the count"):** "This is all the camera gives us. Where does the count change? Our first engine, Scout, is this model with a mobility of its own for every track: 55.8% exactly right. Exodia adds five pieces to it."
+**Say (step 2, "Follow one phage"):** "One real phage, 205 seconds. Top: its true bond count. Bottom: the step it takes each second, which is all the model sees; the dashed line is the typical step at the true count. Single steps scatter widely around it, so the count only shows over many steps. Our first engine, Scout, is this chain with a mobility of its own for every track: 55.8% exactly right. Exodia adds five pieces to it."
 
 **Have ready:** movie 8PXAOX. Binding per free site 0.9–1.1 per minute (0.015–0.019/s) at every count; breaking per bond about 0.8 per minute (0.013–0.014/s). Changes per minute while at k: up 4.5, 3.8, 2.9, 2.0, 1.1; down 1.7, 2.4, 3.2, 4.0, 4.5. Of the 529 tracks, 387 end while holding one bond (the phage leaves); the rest end at the movie's edge or when the tracker loses them. Typical step 1.35 µm at 1 bond, 0.61 µm at 6.
 
