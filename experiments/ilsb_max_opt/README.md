@@ -7,7 +7,8 @@ Systematic, zero-leakage exploration of **26 distinct optimization approaches (`
 ## 1. Final Shipped Submission: `Exodia-Max`
 
 Location on ILSB: `/studwork/work/e11916453/runs/submission_exodia_max/`  
-Summary CSVs mirrored locally in `submission_summary/` (`params_data.csv`, `params_test.csv`, `test_regimes_diagnostic.csv`).  
+Summary CSVs mirrored locally in `submission_summary/` (`params_data.csv`, `params_test.csv`, `test_regimes_diagnostic.csv`); the 150 bond files are on the server only.  
+This is the submitted result; the presentation ([presentation/index.html](../../presentation/index.html)) reports it.  
 Official `pipeline/validate.py` verdict: **`valid: true` · `0 errors` · `0 warnings` · `150/150 movies` · `56,212,606 bond rows`**.
 
 ### Strictly Verified Upgrades Promoted into `Exodia-Max`

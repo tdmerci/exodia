@@ -3,6 +3,11 @@
 Goal: explore, for its own sake, how far learning-based and search-based methods can go on the
 phage problem when training data is unlimited. Not required for the hackathon submission.
 
+**Status, 17 Dec:** carried out on the ILSB server on 16 Dec (28,000 movies). Results are in
+[results/server_exploration/README.md](../../results/server_exploration/README.md), and the sets were
+reused by the Exodia-Max sweep ([ilsb_max_opt/README.md](../ilsb_max_opt/README.md)). The rest of
+this file is the plan as written beforehand.
+
 Status on 16 Dec: a 3,000-movie dataset (15 GB) exists on the laptop, made by
 `build_templates.py` + `generate.py`. Nothing has been set up on the server yet.
 

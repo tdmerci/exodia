@@ -47,6 +47,11 @@ They can also be regenerated from the cached fits by rerunning the command above
 
 ## Open points on the cut-or-not calls
 
+*Resolved in the submitted Exodia-Max (17 Dec):* its condition consistency check sets `88MJZE` to no
+cutting and `H96AER`, `ZXGGYM` to cutting, and its regime classifier moves `276F6K` to C12 and
+gives 5 test movies to 13 of the 15 conditions. See
+[experiments/ilsb_max_opt/README.md](../../experiments/ilsb_max_opt/README.md). The points as found:
+
 1. `data/` movie `88MJZE` is condition C12 (the non-cutting mutant) but gets `kdig = 0.0014`.
    The other four C12 movies get 0. Exodia decides per movie and does not use the known condition.
 2. The five C04 `data/` movies get mixed calls: `H96AER` and `ZXGGYM` get `kdig = 0`, the other

@@ -1,8 +1,10 @@
-# Improvement ideas — 16 Dec 2026, evening
+# Improvement ideas — written 16 Dec 2026, updated 17 Dec after the submission
 
-Ideas only; none of this is built, except the three listed under *Tested on 17 Dec*. Written after merging `main-v2` and scoring the Exodia engine on
-the six example movies (see [HANDOVER.md](HANDOVER.md) for the numbers). Each item says what it
-would improve and what is already known about it.
+Written after merging `main-v2` and scoring the Exodia engine on the six example movies (see
+[HANDOVER.md](HANDOVER.md) for the numbers). Each item says what it would improve and what is
+already known about it. Items marked *Done* or *Tested* were carried out on 16–17 Dec, either in the
+checks below or in the Exodia-Max sweep on the ILSB server ([experiments/ilsb_max_opt/README.md](experiments/ilsb_max_opt/README.md));
+everything else is still open.
 
 ## Tested on 17 Dec
 
@@ -41,7 +43,7 @@ Three of the ideas below have since been run; scripts and results are in `experi
   that are not Markov (e.g. rates that change with time since landing), and mobility that varies
   within a track.
 
-## If only three get done
+## If only three get done (still open)
 
 1. **Synthetic-twin check for N = 18 and `dt = 0.2 s`** (section 3) — 15 of 75 test movies sit in
    regimes with no labelled example, and C10 alone is 32% of all test bond positions.
@@ -53,7 +55,9 @@ Three of the ideas below have since been run; scripts and results are in `experi
 
 - **Tune the decision rule per regime.** The `bayes` rule minimises `E|k - k_hat| - lam * P(k = k_hat)`
   with one fixed `lam = 1`, `T = 1`. `main-v2` measured 0.5672 exact at `T = 0.7`. N = 18 movies
-  have three times as many states and probably want a different trade-off than N = 6.
+  have three times as many states and probably want a different trade-off than N = 6. *Partly done:
+  Exodia-Max uses `lam = 1.5` for all movies (M26); exact dynamic-programming thresholds per regime
+  (M23) were worse on the real examples than decoding the full posterior.*
 - **Blend engines.** `main-v2`'s LOMO-selected `0.95 * Exodia + 0.05 * (1D source/destination)` blend
   has the best MAE so far (0.4609, 0.5670 exact). A blend with the `src/` posteriors is untested;
   the two make different errors (destination-indexed vs edge-indexed emission). *Tested 17 Dec: no
@@ -61,7 +65,8 @@ Three of the ideas below have since been run; scripts and results are in `experi
 - **Spend quadrature where it pays.** Exodia reaches about 89% (exact) / 93% (MAE) of the
   per-particle Bayes ceiling on synthetic movies, and the remaining gap is attributed to per-track
   heterogeneity. A finer per-track grid on long tracks only, where the per-track estimate is well
-  determined, is the one place left to gain.
+  determined, is the one place left to gain. *Done in part: a finer 9×3×3 second-pass grid on all
+  movies (M20/M26) is in Exodia-Max (+0.0001 exact).*
 
 ## 2. Kinetics (Exodia 4-parameter mean 0.0110 with `sd = 0.12`)
 
@@ -101,18 +106,22 @@ Three of the ideas below have since been run; scripts and results are in `experi
 ## 4. Regime identification on `test/`
 
 - **Fit the top two hypotheses for low-confidence movies** and keep the higher likelihood instead
-  of trusting the classifier. `PK0NP6` (`C04` 0.86 / `C12` 0.14) is the obvious case.
+  of trusting the classifier. `PK0NP6` (`C04` 0.86 / `C12` 0.14) is the obvious case. *Exodia-Max's
+  classifier now gives `PK0NP6` C04 at 0.96, and the condition consistency check sets it to cutting.*
 - **Explain the uneven class counts.** Both classifiers assign 6 / 6 / 6 / 3 / 4 movies to
   `C04` / `C06` / `C09` / `C05` / `C12` instead of 5 each. If the test split is balanced, a
   constrained assignment (the Sinkhorn variant in `experiments/crazy_regime_sinkhorn.py`, 97.3%
-  LOMO) would move the three marginal movies.
+  LOMO) would move the three marginal movies. *Done: Exodia-Max uses it (M25); 13 of 15 conditions
+  now get exactly 5 test movies.*
 - **Use Exodia's own active/inactive call as a cross-check on `C12`.** It decides from the movie's
-  depletion signal, not from the label, and got both `kdig = 0` examples right.
+  depletion signal, not from the label, and got both `kdig = 0` examples right. *Done in another
+  form: Exodia-Max combines the per-movie calls within each condition (majority vote and Stouffer z,
+  M26d) and corrected 6 movies.*
 
 ## 5. Safety before the freeze
 
-- **Produce a fallback submission first.** Nothing final exists yet; the Gate-1 floor submission
-  in `runs/v2/submission_fallback/` is the only validated one.
+- **Produce a fallback submission first.** *Done: the full Exodia run (16 Dec) and Exodia-Max are
+  both validated 150-movie submissions; Exodia-Max was submitted.*
 - **Compare the two engines on `data/`.** Where `src/` and Exodia both have a fit, large
   disagreement in a parameter is a cheap anomaly detector for either engine.
 - **Find out why the `src.run_all` workers died** (`WinError 5` at spawn) before relying on an
@@ -122,10 +131,12 @@ Three of the ideas below have since been run; scripts and results are in `experi
 
 - **One figure of the gap to the ceiling:** rolling baseline, 1D HMM, Exodia, movie-level oracle,
   particle-level oracle. It makes the "89% of what is knowable" point in one picture
-  (`experiments/figures/wild_bayes_ceiling.png` is a starting point).
+  (`experiments/figures/wild_bayes_ceiling.png` is a starting point). *Done in
+  `presentation/index.html`, section 4.*
 - **Lead with the forensic negatives.** No lipid rafts, no trail effect, no motion blur on C10,
   i.i.d. frame dropout: each is a modelling assumption defended with a number.
 - **Show the conservative kinetics figure next to the tight-prior one**, and say which was tuned.
+  *Done as a caveat next to the kinetics figure in `presentation/index.html`, section 5.*
 
 ## 7. After the hackathon
 

@@ -51,6 +51,26 @@ DOCUMENTED = {
     "neural_decoders_real": {"best": 0.5635, "worst": 0.5618, "source": "experiments/ilsb_max_opt/README.md (M13-M17)"},
     "blur_test": {"R": -0.00026, "se": 0.00189, "blur_value": 1 / 6, "source": "experiments/EXPERIMENTS.md, Part V"},
     "total_positions": {"value": 56_212_606, "source": "experiments/ilsb_max_opt/results/exodia_max_build_summary.json"},
+    # the five pieces of the Exodia engine and what each one measurably changed
+    "exodia_pieces": {
+        "v1_bonds": 0.5583,  # plain 1D CT-HMM (pipeline v1), EXPERIMENTS.md Part II rank 11
+        "gains_pp": {"heterogeneity": 0.55, "edge": 0.04, "quadrature": 0.18, "bayes": 0.11},  # Part II, key insight 1
+        "edge": {"w_dest": 0.5004, "w_se": 0.0123, "transitions": 60005},  # Part V section 2
+        "heterogeneity": {"sigma_lnD": 0.135},  # HANDOVER.md settled finding 7
+        "truncation": {"movies": 156, "tracks_eq5": 838, "kloss_before": 0.0111, "kloss_after": 0.0043},  # Part III, breakthrough 2
+        "depletion": {"movie": "X6BIQ3", "koff_before": 0.3035, "koff_after": 0.0276,
+                      "kdig_before": 0.2924, "kdig_after": 0.0062},  # Part III, breakthrough 3
+        "decode": {"bwpu3z_quad_gain_pp": 0.40},  # Part II, key insight 1
+        "mean4_before": 0.0764, "mean4_after": 0.0110,  # v1 baseline vs Exodia (sd 0.12), Parts III and V
+        "source": "experiments/EXPERIMENTS.md Parts II, III, V; HANDOVER.md settled finding 7",
+    },
+    # rate errors (mean |log10 err| on examples_kinetics) of the first engine (src/, "Scout" in the deck) and Exodia
+    "engines": {
+        "first": {"kon": 0.0284, "koff": 0.0811, "kdig": 0.0365, "D_anchor": 0.0201, "bonds": 0.5577},
+        "exodia": {"kon": 0.0047, "koff": 0.0115, "kdig": 0.0059, "D_anchor": 0.0219, "bonds": 0.56693},
+        "exodia_neutral_prior": {"koff": 0.0609, "kdig": 0.0239},
+        "source": "HANDOVER.md, engine comparison on the example movies",
+    },
 }
 
 
@@ -161,16 +181,16 @@ def bond_movie_stats(log: dict) -> tuple[dict, dict]:
             # gap-free runs of >= 25 steps, the one whose mean squared step is the median
             seg_len, examples = 25, []
             starts = np.concatenate(([0], brk + 1))
-            for k in (1, 3, 6):
+            for k in range(1, N + 1):
                 cands = []
                 for a, n in zip(starts, runs):
                     if truth[a] == k and n > seg_len and np.all(np.diff(m.frame[a:a + seg_len + 1]) == 1):
                         xs, ys = m.x_um[a:a + seg_len + 1], m.y_um[a:a + seg_len + 1]
                         cands.append((float(np.mean(np.diff(xs) ** 2 + np.diff(ys) ** 2)), xs - xs[0], ys - ys[0]))
                 cands.sort(key=lambda c: c[0])
-                _, xs, ys = cands[len(cands) // 2]
+                ms, xs, ys = cands[len(cands) // 2]
                 examples.append({"k": k, "x": np.round(xs, 3).tolist(), "y": np.round(ys, 3).tolist(),
-                                 "candidates": len(cands)})
+                                 "candidates": len(cands), "rmsStep": float(np.sqrt(ms))})
             f0, f1 = DEMO_FRAMES
             keep = (m.frame >= f0) & (m.frame < f1)
             frame = m.frame[keep] - f0
@@ -213,6 +233,117 @@ def bond_movie_stats(log: dict) -> tuple[dict, dict]:
         "confusion": conf_total.tolist(),
     }
     return {"per_movie": per_movie, "pooled": pooled_stats, "order": BOND_MOVIES}, demo
+
+
+def deck_extras() -> dict:
+    """Data for the Exodia-piece slides, all computed from the dataset and result files."""
+    import glob
+
+    import pyarrow.parquet as pq
+
+    rng = np.random.default_rng(0)
+    pairs, spread_obs, spread_null = {}, [], []
+    post = None
+    for mid in BOND_MOVIES:
+        m = load_movie("examples_bonds", mid)
+        k = m.bonds.astype(int)
+        N = int(m.max_multivalency)
+        same = (np.diff(m.track_id) == 0) & (np.diff(m.frame) == 1)
+        r2 = np.diff(m.x_um) ** 2 + np.diff(m.y_um) ** 2
+        d = r2 / (4 * m.dt_s)
+        ks, kd = k[:-1], k[1:]
+        stay = {a: same & (ks == a) & (kd == a) for a in range(1, N + 1)}
+        D = {a: float(d[stay[a]].mean()) for a in range(1, N + 1)}
+        # piece 1: on steps where the count changes by one, where between D(start) and D(end) does
+        # the measured diffusion sit? 0 = start, 1 = end (per transition type, inverse-variance pooled)
+        for a in range(1, N + 1):
+            for b in (a - 1, a + 1):
+                if not 1 <= b <= N:
+                    continue
+                sel = same & (ks == a) & (kd == b)
+                n = int(sel.sum())
+                if n < 30:
+                    continue
+                obs, se = float(d[sel].mean()), float(d[sel].std(ddof=1) / np.sqrt(n))
+                pairs.setdefault((a, b), []).append(((obs - D[a]) / (D[b] - D[a]), se / abs(D[b] - D[a]), n))
+        # piece 2: each track's mean squared step at a fixed true count, relative to the movie's mean
+        # at that count (tracks with >= 30 such steps), against the spread that noise alone would give
+        for a in range(1, N + 1):
+            idx = np.flatnonzero(stay[a])
+            tr = m.track_id[idx]
+            order = np.argsort(tr, kind="stable")
+            tr, idx = tr[order], idx[order]
+            cuts = np.flatnonzero(np.diff(tr)) + 1
+            mean_a = r2[idx].mean()
+            for grp in np.split(idx, cuts):
+                if len(grp) >= 30:
+                    spread_obs.append(np.log(r2[grp].mean() / mean_a))
+                    spread_null.append(np.log(rng.exponential(1.0, len(grp)).mean()))
+        # piece 5: one real track's bond-count probabilities (Exodia posterior)
+        if mid == DEMO_MOVIE:
+            z = np.load(ROOT / "runs" / "quick_exp" / "blend" / f"exodia__{mid}.npz")
+            gamma = z["gamma"]
+            k_ex = decode_bayes(gamma)
+            best = None
+            for t in np.unique(m.track_id):
+                rows = np.flatnonzero(m.track_id == t)
+                if not 140 <= len(rows) <= 220:
+                    continue
+                changes = int(np.sum(np.diff(k[rows]) != 0))
+                acc = float(np.mean(k_ex[rows] == k[rows]))
+                levels = len(np.unique(k[rows]))
+                if changes >= 4 and levels >= 3 and 0.5 <= acc <= 0.75:
+                    score = abs(acc - 0.6) - 0.01 * levels
+                    if best is None or score < best[0]:
+                        best = (score, t, rows)
+            _, t, rows = best
+            post = {"movieId": mid, "track": int(t), "frames": (m.frame[rows] - m.frame[rows][0]).tolist(),
+                    "dt": float(m.dt_s), "N": N,
+                    "gamma": [[round(float(p), 3) for p in r] for r in gamma[rows]], "truth": k[rows].tolist(), "decoded": k_ex[rows].tolist(),
+                    "exact": float(np.mean(k_ex[rows] == k[rows]))}
+    pair_rows = []
+    for (a, b), v in sorted(pairs.items()):
+        v = np.array(v)
+        wt = 1 / v[:, 1] ** 2
+        pair_rows.append({"from": a, "to": b, "w": float((v[:, 0] * wt).sum() / wt.sum()),
+                          "se": float(1 / np.sqrt(wt.sum())), "n": int(v[:, 2].sum())})
+    pr = np.array([[r["w"], r["se"]] for r in pair_rows])
+    wt = 1 / pr[:, 1] ** 2
+    edge = {"pairs": pair_rows, "w": float((pr[:, 0] * wt).sum() / wt.sum()), "se": float(1 / np.sqrt(wt.sum())),
+            "n": int(sum(r["n"] for r in pair_rows))}
+    so, sn = np.array(spread_obs), np.array(spread_null)
+    bins = np.linspace(-1.2, 1.2, 41)
+    spread = {"bins": bins.tolist(), "obs": np.histogram(so, bins)[0].tolist(), "null": np.histogram(sn, bins)[0].tolist(),
+              "sdObs": float(so.std()), "sdNull": float(sn.std()),
+              "sdPhage": float(np.sqrt(max(so.var() - sn.var(), 0))), "n": int(len(so))}
+    # piece 3: track lengths in all 156 movies
+    cnt = np.zeros(61, np.int64)
+    for split in ("data", "test", "examples_bonds", "examples_kinetics"):
+        for f in glob.glob(str(PUBLIC_DIR / split / "tracks" / "*.parquet")):
+            t = pq.read_table(f, columns=["track_id"]).column(0).to_numpy()
+            _, n = np.unique(t, return_counts=True)
+            np.add.at(cnt, np.minimum(n, 60), 1)
+    L = np.arange(5, 21)
+    slope, icpt = np.polyfit(L, np.log(cnt[5:21]), 1)  # trend of lengths 5-20, carried on to 1-4
+    lengths = {"counts": cnt[:31].tolist(), "total": int(cnt.sum()), "movies": 156,
+               "expected": {int(l): float(np.exp(icpt + slope * l)) for l in range(1, 5)}}
+    # piece 4: fitted cutting rate per known-condition movie, Exodia's own per-movie call (full run)
+    # and after Exodia-Max's per-condition consistency check
+    mv = pd.read_csv(PUBLIC_DIR / "data" / "movies.csv")[["movie_id", "condition_id"]]
+    full = pd.read_csv(ROOT / "results" / "exodia_full_run" / "params_data.csv")[["movie_id", "kdig", "koff"]]
+    mx = pd.read_csv(ROOT / "experiments" / "ilsb_max_opt" / "submission_summary" / "params_data.csv")[["movie_id", "kdig"]]
+    kd = mv.merge(full, on="movie_id").merge(mx.rename(columns={"kdig": "kdig_max"}), on="movie_id")
+    kdig = [{"id": r.movie_id, "c": r.condition_id, "kdig": float(r.kdig), "kdigMax": float(r.kdig_max)} for r in kd.itertuples()]
+    # overview of the movies
+    movies = []
+    cond = pd.read_csv(PUBLIC_DIR / "conditions.csv").set_index("condition_id")
+    for split in ("examples_bonds", "examples_kinetics", "data", "test"):
+        for r in pd.read_csv(PUBLIC_DIR / split / "movies.csv").itertuples():
+            c = getattr(r, "condition_id", None) if split != "test" else None
+            movies.append({"id": r.movie_id, "split": split, "c": c, "dt": float(r.dt_s), "tracks": int(r.n_tracks),
+                           "particle": str(cond.loc[c, "particle"]) if c else None,
+                           "N": int(cond.loc[c, "max_multivalency"]) if c else None})
+    return {"edge": edge, "spread": spread, "lengths": lengths, "kdig": kdig, "posterior": post, "movies": movies}
 
 
 def kinetics(log: dict) -> list[dict]:
@@ -290,8 +421,15 @@ def main() -> None:
         "kinetics": kinetics(log),
         "unseen": unseen(),
         "robustness": robustness(),
+        "deck": deck_extras(),
     }
-    html = (HERE / "template.html").read_text(encoding="utf-8").replace(
+    fonts = "".join(
+        f"@font-face{{font-family:'Plex';src:url(data:font/woff2;base64,"
+        f"{base64.b64encode((HERE / 'fonts' / (name + '.woff2')).read_bytes()).decode()}) format('woff2');"
+        f"font-weight:{weight};font-style:{style};font-display:block}}"
+        for name, weight, style in (("IBMPlexSans-Regular", 400, "normal"), ("IBMPlexSans-Italic", 400, "italic"),
+                                    ("IBMPlexSans-SemiBold", 600, "normal")))
+    html = (HERE / "template.html").read_text(encoding="utf-8").replace("/*__FONTS__*/", fonts).replace(
         "/*__DATA__*/null", json.dumps(data, separators=(",", ":"), default=float))
     out = HERE / "index.html"
     out.write_text(html, encoding="utf-8")

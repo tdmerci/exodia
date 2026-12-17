@@ -1,5 +1,10 @@
 # Running the pipeline on JupyterHub
 
+> **Note (17 Dec):** this guide covers the `src/` engine. The submission came from the Exodia engine,
+> run on the ILSB server with `pipeline.run --mode full --engine exodia` and then
+> `experiments/ilsb_max_opt/build_exodia_max.py`; see [HANDOVER.md](../HANDOVER.md). The full test
+> suite now has 24 tests, not the 13 mentioned below.
+
 Each fit runs `src.fit.fit_movie` (gap-aware EM with per-track random diffusion scale $\tau = 0.14$ +
 L-BFGS-B direct-likelihood polish, on by default). Two `test/` modes are available:
 

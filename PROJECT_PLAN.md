@@ -7,6 +7,10 @@ hydrodynamic and biophysical foundations in [LITERATURE_REVIEW.md](LITERATURE_RE
 ground-truth verification experiments run against `examples_bonds/`, `examples_kinetics/`, and `data/`.
 All diagnostic scripts live in `scratch/`.
 
+> [!NOTE]
+> **Historical document (17 Dec).** The project is finished: the submission is Exodia-Max and the
+> current state is in [README.md](README.md) and [HANDOVER.md](HANDOVER.md). The physics and the ground-truth verification (§1–§4, findings A–I) still hold; the plan and status sections are as of 15–16 Dec.
+
 > [!IMPORTANT]
 > **16 Dec Implementation Status:** For the live pipeline state, achieved benchmark scores, and
 > remaining batch-run commands, see [HANDOVER.md](HANDOVER.md) and [WORKPLAN.md](WORKPLAN.md).

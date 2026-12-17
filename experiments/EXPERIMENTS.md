@@ -3,6 +3,8 @@
 **Branch:** `exp/ngsolve-and-ml` (branched cleanly off `feat/step-by-step-pipeline`, leaving `main` and `feat/step-by-step-pipeline` untouched)  
 **Environment:** Python 3.12.15 (`.venv-exp`), `ngsolve 6.2.2608`, `netgen-mesher 6.2.2608`, `torch 2.15.0`, `scikit-learn 1.10.0`, `scipy 1.18.1`, `matplotlib 3.11.2`.
 
+> **Status, 17 Dec:** all of this is on `main` (the branches named above were merged and deleted on 17 Dec). The submitted Exodia-Max builds on the stack below; see [ilsb_max_opt/README.md](ilsb_max_opt/README.md). The 17 Dec checks (`engine_blend.py`, `c10_frame_rate.py`, `frame_rate_synthetic.py`) are written up in [IDEAS.md](../IDEAS.md).
+>
 > **Status, 16 Dec evening:** these experiments are merged (branch `combine/main-v2`). The recommended stack below is available as a production engine: `pipeline/exodia.py`, run with `python -m pipeline.run --mode examples|full --engine exodia`. It reproduces the Round-3 Exodia numbers on the example movies (`0.5668 / 0.4615` bonds; `kon 0.0047`, `koff 0.0115`, `kdig 0.0059`, `D_anchor 0.0219`). Use the wrapper rather than `run_exodia_movie` for anything involving `dt = 0.2 s` movies (see the note in Part V §1). `v2_stress_n18_c10.py`, `v2_danchor_audit.py` and `dl_synth/` are committed without results files.
 
 All **11 experimental scripts** across **2 waves of parallel agents** were verified with zero data leakage against `public/score.py`, logged in `experiments/results_*.json`, and summarized in [`leaderboard.json`](leaderboard.json).
