@@ -159,9 +159,9 @@ body.all footer nav { display: none; }
         <div class="def"><i>k</i>(<i>t</i>) from 1 to <i>N</i>, a continuous-time Markov chain. A bond forms at
         <i>k</i><sub>on</sub>·<i>c</i>(<i>t</i>)·(<i>N</i> − <i>k</i>) and breaks at <i>k</i><sub>loss</sub>·<i>k</i>; losing the last one ends the track.</div>
         <div class="tag">core</div></div>
-      <div class="row"><div class="lab">Free sites</div>
+      <div class="row"><div class="lab">LPS left</div>
         <div class="def"><i>c</i>(<i>t</i>) = e<sup>−<i>u</i>·<i>E</i>(<i>t</i>)</sup> <span class="q">starts at 1 and falls with
-        the bond-time <i>E</i>(<i>t</i>) used so far, because every cut removes a site.</span></div>
+        the bond-time <i>E</i>(<i>t</i>) used so far, because every cut destroys the LPS molecule that was held.</span></div>
         <div class="tag">piece 4</div></div>
       <div class="row"><div class="lab">Each phage</div>
         <div class="def">Its own mobility and its own binding and breaking speed, log-normal around the movie's values
@@ -241,10 +241,10 @@ body.all footer nav { display: none; }
 <section class="slide" id="s-p4" data-steps="2">
   <div class="txt">
     <div class="over">Exodia, piece 4 of 5</div>
-    <h2>Cutting uses up the binding sites</h2>
-    <p>The tailspikes also cut the LPS they grip, and each cut removes a binding site. The only trace of cutting
-    is binding that slows as sites run out, so Exodia models that decline inside the fit. It is never told which
-    movies come from the mutant that cannot cut.</p>
+    <h2>Cutting uses up the LPS</h2>
+    <p>The tailspikes also cut the LPS they grip: the phage's site is free again, but that LPS molecule is gone.
+    The only trace of cutting is binding that slows as the membrane runs out of LPS, so Exodia models that decline
+    inside the fit. It is never told which movies come from the mutant that cannot cut.</p>
   </div>
   <div class="fig" id="figP4"></div>
   <div class="under" id="p4Note"></div>
@@ -783,7 +783,7 @@ function figPayoff() {
   const host = $("figPayoff"); host.innerHTML = "";
   // left: bond accuracy gain by piece
   const G = DOC.exodia_pieces.gains_pp, pieces = [["1  Bonds change between frames", G.edge], ["2  No two phages are alike", G.heterogeneity], ["3  Short tracks are hidden", null],
-    ["4  Cutting uses up sites", null], ["5  Decide the way the score counts", G.quadrature + G.bayes]];
+    ["4  Cutting uses up LPS", null], ["5  Decide the way the score counts", G.quadrature + G.bayes]];
   const W1 = 520, rh = 52, P1 = { l: 10, r: 60, t: 40, b: 40 }, H1 = P1.t + P1.b + rh * pieces.length;
   const a = svgIn(host.appendChild(document.createElement("div")), W1, H1, "Bond accuracy gain per piece"), iw1 = W1 - P1.l - P1.r, Xg = v => P1.l + v / 0.7 * iw1;
   T(a, P1.l, 18, "Bond counts: percentage points gained", { fill: INK, weight: 600 });
